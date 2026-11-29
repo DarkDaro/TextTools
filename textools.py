@@ -419,6 +419,19 @@ def main():
     p_sm = sub.add_parser("smoke",
                           help="смоук-прогон всех подкоманд на полигоне")
 
+    # 30.11: усиленная чистка мусорных символов — node-скрипт
+    # tools/clean-chars.mjs подключён отдельной командой (отчёт
+    # по умолчанию, --fix правит файлы на месте)
+    p_cc = sub.add_parser("clean-chars",
+                          help="усиленная чистка мусорных символов: "
+                               "CJK, невидимые, управляющие (нужен node)")
+    p_cc.add_argument("--fix", action="store_true",
+                      help="почистить файлы на месте")
+    p_cc.add_argument("--emoji", action="store_true",
+                      help="считать эмодзи мусором тоже")
+    p_cc.add_argument("path", nargs="?", default=None,
+                      help="файл или папка (по умолчанию — текущая)")
+
     args = ap.parse_args()
 
     here = Path(__file__).parent
@@ -697,6 +710,21 @@ def main():
         sys.path.insert(0, str(here))
         from tools import cli_smoke
         sys.exit(cli_smoke.main([]))
+    elif args.cmd == "clean-chars":
+        import shutil
+        import subprocess
+        node = shutil.which("node")
+        if not node:
+            print("clean-chars: node не найден в PATH")
+            sys.exit(2)
+        opts = [str(here / "tools" / "clean-chars.mjs")]
+        if args.fix:
+            opts.append("--fix")
+        if args.emoji:
+            opts.append("--emoji")
+        if args.path:
+            opts.append(args.path)
+        sys.exit(subprocess.run([node, *opts]).returncode)
     elif args.cmd == "doctor":
         sys.path.insert(0, str(here))
         from tools import app_check
