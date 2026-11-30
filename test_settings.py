@@ -6,7 +6,9 @@
   3) тема переключается и запоминается;
   4) у всех кнопок действий есть команда (кликабельность);
   5) поля на одном ключе конфига (md_vault) синхронизированы;
-  6) история путей ограничена настройкой path_history_limit.
+  6) история путей ограничена настройкой path_history_limit;
+  7) справочник gui_config.example.json покрывает все ключи полей,
+     без устаревших ключей (30.11, после дрейфа в 95 ключей).
 
 Запуск: python test_settings.py   (окно открывается, как в test_gui.py)
 Выход: 0 — все проверки зелёные, 1 — есть провалы.
@@ -202,6 +204,29 @@ def main():
                   st._lang_label("en") == "English"
                   and st._lang_label("ru") == "Русский"
                   and st._lang_label("de") == "Русский")
+
+        # 9. справочник ключей: gui_config.example.json покрывает все
+        # ключи полей живого приложения (30.11). Дрейф уже случался:
+        # 95 из 135 ключей не были описаны — пользователь не знал,
+        # что конфиг можно настраивать заранее, руками.
+        print("[9] справочник ключей (gui_config.example.json)")
+        example_path = HERE / "gui_config.example.json"
+        example = json.loads(example_path.read_text(encoding="utf-8"))
+        ex_keys = {k for k in example if not k.startswith("_")}
+        # ключи без поля интерфейса: переключатели тем/языков/пресета,
+        # состояние таймера, шрифт журнала
+        RUNTIME_KEYS = {"theme", "text_lang", "ui_lang", "script_preset",
+                        "pomo.stats", "ui.log_font"}
+        field_keys = {w.key for w in walk(app)
+                      if isinstance(w, (widgets_ctk.PathField,
+                                        widgets_ctk.EntryField,
+                                        widgets_ctk.CheckField))}
+        undocumented = sorted(field_keys - ex_keys)
+        check("example.json описывает все ключи полей",
+              not undocumented, str(undocumented[:8]))
+        stale = sorted(ex_keys - field_keys - RUNTIME_KEYS)
+        check("в example.json нет устаревших ключей",
+              not stale, str(stale[:8]))
 
         app.destroy()
     finally:
