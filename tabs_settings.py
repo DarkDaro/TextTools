@@ -751,6 +751,19 @@ class SettingsTab(ctk.CTkFrame):
         from gui_ctk import _app
         _app.log_line(msg, tag)
 
+    # 30.11: тост для «молчащих» кнопок. До этого сбой уезжал только
+    # в журнал вкладки «Журнал», которую пользователь в этот момент
+    # не смотрит, — кнопка выглядела сломанной или молчащей.
+    def _toast(self, msg, level="err"):
+        """Журнал + тост в углу экрана: сбой видно сразу, без поиска
+        по журналу. level — «err», «warn» или «info»."""
+        self._log(msg if msg.endswith("\n") else msg + "\n", level)
+        try:
+            from gui_ctk import _app
+            _app.toast(msg.strip(), level)
+        except Exception:
+            pass
+
     # --- проверки полей (24.10) ---
 
     def _check_vault(self, _e=None):
@@ -887,14 +900,20 @@ class SettingsTab(ctk.CTkFrame):
         """Язык текстов пишется в конфиг сразу; инструменты прочитают
         его при следующем запуске (core.lang читает gui_config.json)."""
         CFG.set("text_lang", LANG_LABELS.get(label, "ru"))
-        self._log(f"Язык текстов: {LANG_LABELS.get(label, 'ru')}")
+        # 30.11: ответ тостом — переключение выглядело молчащим
+        self._toast(f"Язык текстов: {LANG_LABELS.get(label, 'ru')} "
+                    "(правила применит следующий запуск инструментов)",
+                    "info")
 
     def _on_ui_lang(self, label):
         """Язык интерфейса пишется в конфиг; подмену строк берёт
         core.i18n (перевод вкладок — по пайплайну docs/LOC_PLAN.md)."""
         CFG.set("ui_lang", LANG_LABELS.get(label, "ru"))
-        self._log(f"Язык интерфейса: {LANG_LABELS.get(label, 'ru')} "
-                  "(строки вкладок подменяются по мере перевода)")
+        # 30.11: ответ тостом — перевод виден по мере пайплайна,
+        # а до того кнопка выглядела молчащей
+        self._toast(f"Язык интерфейса: {LANG_LABELS.get(label, 'ru')} — "
+                    "вкладки переводятся по пайплайну (docs/LOC_PLAN.md), "
+                    "часть строк пока на русском", "info")
 
     # --- вид и журнал (06.11) ---
 
@@ -902,7 +921,11 @@ class SettingsTab(ctk.CTkFrame):
         """Тема в карточке «Вид и журнал»: тот же обработчик, что и в
         шапке; переключатель в шапке синхронизируется внутри."""
         from gui_ctk import _app
-        _app._on_theme_change("dark" if label == "Тёмная" else "light")
+        try:
+            _app._on_theme_change("dark" if label == "Тёмная" else "light")
+        except Exception as e:
+            # 30.11: сбой темы не должен молча тонуть в stderr
+            self._toast(f"Тема не переключилась: {e}")
 
     def _apply_log_wrap(self, *_):
         """Перенос строк журнала включается/выключается на лету."""
@@ -1023,12 +1046,12 @@ class SettingsTab(ctk.CTkFrame):
             self.update()
             self._log("Сведения о системе скопированы в буфер обмена.\n", "ok")
         except Exception as e:
-            self._log(f"Не удалось скопировать сведения: {e}\n", "err")
+            self._toast(f"Не удалось скопировать сведения: {e}")
 
     def _open_readme(self):
         readme = DOC_DIR / "README.md"  # 26.10: DOC_DIR (frozen-safe)
         if not readme.exists():
-            self._log(f"README не найден: {readme}\n", "warn")
+            self._toast(f"README не найден: {readme}", "warn")
             return
         import os
         import subprocess
@@ -1039,7 +1062,7 @@ class SettingsTab(ctk.CTkFrame):
                 opener = "open" if sys.platform == "darwin" else "xdg-open"
                 subprocess.Popen([opener, str(readme)])
         except Exception as e:
-            self._log(f"Не удалось открыть README: {e}\n", "err")
+            self._toast(f"Не удалось открыть README: {e}")
 
     def _open_project_dir(self):
         self._open_in_file_manager(APP_DIR)  # 26.10: APP_DIR (frozen-safe)
@@ -1174,12 +1197,13 @@ class SettingsTab(ctk.CTkFrame):
             self._log("Настройки сохранены: ", "ok")
             self._log(f"{CONFIG_FILE}\n")
         except Exception as e:
-            self._log(f"Ошибка сохранения: {e}\n", "err")
+            self._toast(f"Ошибка сохранения настроек: {e}")
 
     def _run_backup(self):
         from gui_ctk import run_internal
         if not self.f_bak_dir.get():
-            self._log("Укажите папку хранилища.\n")
+            # 30.11: подсказка тостом — раньше её было не видно
+            self._toast("Укажите папку хранилища.", "warn")
             return
         args = ["--input", self.f_bak_dir.get()]
         if self.f_bak_file.get():
@@ -1191,12 +1215,12 @@ class SettingsTab(ctk.CTkFrame):
     def _run_archive(self):
         from gui_ctk import run_internal
         if not self.f_bak_dir.get():
-            self._log("Укажите папку хранилища.\n")
+            self._toast("Укажите папку хранилища.", "warn")
             return
         days = self.f_bak_days.get() or "30"
         if not days.isdigit() or int(days) < 1:
-            self._log("«Старше (дней)»: введите целое число 1 или больше.\n",
-                      "warn")
+            self._toast("«Старше (дней)»: введите целое число 1 или больше.",
+                        "warn")
             return
         args = ["--input", self.f_bak_dir.get(), "--days", days]
         if self.c_bak_move.get():
@@ -1225,7 +1249,7 @@ class SettingsTab(ctk.CTkFrame):
                 opener = "open" if sys.platform == "darwin" else "xdg-open"
                 subprocess.Popen([opener, str(path)])
         except Exception as e:
-            self._log(f"Не удалось открыть файл: {e}\n", "err")
+            self._toast(f"Не удалось открыть файл: {e}")
 
     def _open_in_file_manager(self, path):
         """Папка в проводнике: explorer на Windows, системный способ
@@ -1238,7 +1262,7 @@ class SettingsTab(ctk.CTkFrame):
                 opener = "open" if sys.platform == "darwin" else "xdg-open"
                 subprocess.Popen([opener, str(path)])
         except Exception as e:
-            self._log(f"Не удалось открыть папку: {e}\n", "err")
+            self._toast(f"Не удалось открыть папку: {e}")
 
     def _open_config(self):
         self._open_text_file(CONFIG_FILE)
@@ -1246,7 +1270,8 @@ class SettingsTab(ctk.CTkFrame):
     def _open_history(self):
         from gui_ctk import HISTORY_FILE
         if not HISTORY_FILE.exists():
-            self._log("Журнал пуст — ещё ни одной операции не было.\n")
+            self._toast("Журнал пуст — ещё ни одной операции не было.",
+                        "info")
             return
         self._open_text_file(HISTORY_FILE)
 
@@ -1263,7 +1288,7 @@ class SettingsTab(ctk.CTkFrame):
             self._log("Размер окна сброшен, окно поставлено по центру.\n",
                       "ok")
         except Exception as e:
-            self._log(f"Не удалось сбросить размер окна: {e}\n", "err")
+            self._toast(f"Не удалось сбросить размер окна: {e}")
 
     def _open_guide(self):
         # 24.10: пошаговая инструкция по окну рядом с программой
@@ -1271,7 +1296,7 @@ class SettingsTab(ctk.CTkFrame):
         import subprocess
         guide = DOC_DIR / "GUI_GUIDE.md"  # 26.10: DOC_DIR (frozen-safe)
         if not guide.exists():
-            self._log(f"Инструкция не найдена: {guide}\n", "warn")
+            self._toast(f"Инструкция не найдена: {guide}", "warn")
             return
         try:
             if sys.platform == "win32":
@@ -1317,7 +1342,7 @@ class SettingsTab(ctk.CTkFrame):
             try:
                 CONFIG_FILE.unlink()
             except Exception as e:
-                self._log(f"Ошибка сброса: {e}\n", "err")
+                self._toast(f"Ошибка сброса настроек: {e}")
                 return
         # 20.10: конфиг в памяти тоже сбрасываем — иначе следующий ввод
         # в любом поле молча восстановит старые настройки
