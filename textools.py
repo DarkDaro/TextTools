@@ -60,7 +60,10 @@ import argparse
 # (git fetch/merge, запасной zip), кнопки «Обновление и целостность»
 # на «Настройках», шаг doctor в update.bat v5; core/fuse.py —
 # предохранители от зависаний (лимит МБ, бюджет времени, stop.flag)
-__version__ = "1.9.2"
+# 30.11: 1.10.0 — make_shortcuts.bat (ярлыки одним кликом), тосты
+# для молчащих кнопок «Настроек», README перелинкован (манифест —
+# в docs/PHILOSOPHY.md), BOM в ps1 и chcp 65001 в лаунчере
+__version__ = "1.10.0"
 
 
 def main():
