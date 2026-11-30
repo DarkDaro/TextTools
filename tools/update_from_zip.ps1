@@ -1,4 +1,4 @@
-# TextTools: обновление zip-копии с GitHub без git.
+﻿# TextTools: обновление zip-копии с GitHub без git.
 # Скачивает archive/refs/heads/main.zip, копирует файлы поверх,
 # НЕ удаляя ничего и НЕ трогая личные данные (gui_config.json,
 # logs/, reports/, сам update.bat). Git-копии пользуются git pull,
