@@ -555,7 +555,8 @@ def tool_cmd(modname, *rest):
     if getattr(sys, "frozen", False):
         return [sys.executable, "--tool-run", modname, *rest]
     paths = {"find_cjk": HERE / "core" / "find_cjk.py",
-             "phrase_check": HERE / "tools" / "phrase_check.py"}
+             "phrase_check": HERE / "tools" / "phrase_check.py",
+             "parasite_clean": HERE / "tools" / "parasite_clean.py"}
     return [sys.executable, str(paths[modname]), *rest]
 
 

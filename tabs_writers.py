@@ -195,6 +195,22 @@ class WritersTab(ctk.CTkFrame):
                      tooltip="Объём, средняя длина предложения, доля диалогов, "
                              "частотные слова-паразиты на 1000 слов."
                      ).pack(side="left")
+        # 30.11: чистка слов-паразитов (parasite_clean) — словарь
+        # tools/parasites.yaml, движок замен штампов, отчёт по умолчанию
+        row4b = button_row(s4.inner, pady=(4, 0))
+        self.c_par_dry = CheckField(row4b, "Только отчёт (не менять)",
+                                    "par_dry", CFG, default=True,
+                                    tooltip="ВКЛ — отчёт: где и сколько паразитов. "
+                                            "ВЫКЛ — чистка: паразиты удаляются "
+                                            "с бэкапом .bak (движок чистки штампов).")
+        self.c_par_dry.pack(side="left", padx=(0, 12))
+        ActionButton(row4b, "Почистить паразитов", self._run_parasites,
+                     kind="primary", width=200,
+                     tooltip="Слова-паразиты из tools/parasites.yaml "
+                             "(дописывайте свои в файл!). Слабые кандидаты "
+                             "(«даже», «только», «еще») лучше чистить "
+                             "выборочно — CLI: --words «очень, как бы»."
+                     ).pack(side="left")
 
         # --- 5. ё/е-аудит (переехал из «Имён персонажей») ---
         s5 = Section(parent, "5. Ё/Е-аудит",
@@ -514,6 +530,23 @@ class WritersTab(ctk.CTkFrame):
         if self.c_stats_csv.get():
             args.append("--csv")
         run_internal("text_stats", args)
+
+    def _run_parasites(self):
+        # 30.11: отчёт/чистка слов-паразитов (parasite_clean); словарь
+        # tools/parasites.yaml, сухой отчёт по умолчанию, чистка с .bak
+        from gui_ctk import run_cmd, _app, tool_cmd
+        p = self.f_stats.get()
+        if not p:
+            _app.log_line("Укажите папку или файл для паразитов.\n")
+            return
+        if self.c_par_dry.get():
+            cmd = tool_cmd("parasite_clean", "--input", p)
+            _app.log_line(f"Отчёт по паразитам: {p}...\n")
+        else:
+            cmd = tool_cmd("parasite_clean", "--input", p, "--clean",
+                           "--yes")
+            _app.log_line(f"ЧИСТКА паразитов (с .bak): {p}...\n")
+        run_cmd(cmd)
 
     def _run_review(self, path):
         # 01.10: витрина — subprocess собирает вхождения, диалог даёт выбрать.

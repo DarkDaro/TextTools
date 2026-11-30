@@ -28,6 +28,7 @@ textools — единый CLI текстовых инструментов.
   whitespace         чистка пробелов и пустых строк
   separators         чистка мусорных разделителей (///// **** =====)
   phrase-check       поиск и чистка фраз-штампов (--clean из консоли)
+  parasites          слова-паразиты: отчёт и чистка (--clean, словарь YAML)
   yo                 ё/е-аудит: словарные пары, омографы, имена из реестра
   export-docx        глава .md → Word .docx (для беты и редакторов)
   check-all          профиль «проверить всё»: 6 проверок одним прогоном
@@ -283,6 +284,26 @@ def main():
                      help="не делать бэкапы при чистке")
     p16.add_argument("--json", dest="json_out",
                      help="отчёт поиска в JSON («-» — в stdout)")
+
+    # 30.11: чистка слов-паразитов — словарь tools/parasites.yaml
+    p_par = sub.add_parser("parasites",
+                           help="слова-паразиты: отчёт и чистка (--clean)")
+    p_par.add_argument("--input", required=True,
+                       help="папка или файл .md/.txt/.html/.docx")
+    p_par.add_argument("--words",
+                       help="только эти слова/фразы (через запятую)")
+    p_par.add_argument("--lang", choices=["ru", "en"],
+                       help="словарь языка (по умолчанию — из настроек)")
+    p_par.add_argument("--clean", action="store_true",
+                       help="режим чистки (по умолчанию — отчёт)")
+    p_par.add_argument("--dry-run", action="store_true",
+                       help="чистка: только показать план замен")
+    p_par.add_argument("--yes", action="store_true",
+                       help="реальная правка файлов (с .bak)")
+    p_par.add_argument("--no-backup", action="store_true",
+                       help="не делать бэкапы при чистке")
+    p_par.add_argument("--limit", type=int,
+                       help="обработать не больше N файлов")
 
     # 05.11: ё/е-аудит был в GUI и прямым вызовом tools/yo_audit.py,
     # а в textools.py подкоманды не было — по --help команду не найти
@@ -645,6 +666,19 @@ def main():
         if args.json_out:
             opts += ["--json", args.json_out]
         sys.exit(phrase_check.main(opts))
+    elif args.cmd == "parasites":
+        sys.path.insert(0, str(here))
+        from tools import parasite_clean
+        opts = ["--input", args.input,
+                *(["--words", args.words] if args.words else []),
+                *(["--lang", args.lang] if args.lang else []),
+                *(["--clean"] if args.clean else []),
+                *(["--dry-run"] if args.dry_run else []),
+                *(["--yes"] if args.yes else []),
+                *(["--no-backup"] if args.no_backup else []),
+                *(["--limit", str(args.limit)]
+                  if args.limit is not None else [])]
+        sys.exit(parasite_clean.main(opts))
     elif args.cmd == "yo":
         sys.path.insert(0, str(here))
         from tools import yo_audit
