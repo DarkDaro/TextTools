@@ -21,3 +21,28 @@
 словарями OpenCorpora — ставится из requirements.txt один раз, дальше
 работает офлайн. Без pymorphy3 правило `word:` ищет точное написание —
 утилита остаётся работоспособной.
+
+## Словники из питона в YAML (30.11)
+
+Встроенные словники переехали из питон-литералов в YAML и правятся
+как обычные файлы; читает их `core/dictload.py` при каждом запуске:
+
+- `tools/parasites.yaml` / `parasites_en.yaml` — слова-паразиты
+  (статистика + чистка `parasites`); русский пополнен до ~110 позиций,
+  основа — классические списки паразитов и усилителей разговорной речи.
+- `tools/phrases_builtin.yaml` и `tools/phrases_clean_builtin.yaml` —
+  встроенные штампы и карта их чистки; пользовательские
+  `tools/phrases.yaml` / `phrases_clean.yaml` добавляются поверх.
+- `tools/yo_builtin.yaml` — словарные пары и омографы ё/е-аудита
+  (пары «без ё|с ё»); пользовательский `tools/yo_dict.yaml` заменяет
+  его полностью.
+- `data/stopwords_ru.yaml`, `data/stopwords_en.yaml` — стоп-слова
+  частотного анализа (text_parser).
+- `data/function_words_ru.yaml`, `data/function_words_en.yaml` —
+  служебные слова стилистики (style_report).
+- `data/nbsp_words.yaml`, `data/nbsp_abbr.yaml` — неразрывные пробелы:
+  предлоги/союзы и сокращения (типографика).
+
+Файлы не найдены или битые — предупреждение и пустой список, работа
+не останавливается; наличие файлов проверяет doctor (app_check).
+
