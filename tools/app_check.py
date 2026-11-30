@@ -38,6 +38,11 @@ REQUIRED_FILES = [
     "tabs_replace.py", "tabs_settings.py", "core/find_cjk.py",
     "requirements.txt", "pyproject.toml", "LICENSE", "README.md",
     "tools/phrases.yaml", "tools/phrases_clean.yaml", "tools/parasites.yaml",
+    "tools/parasites_en.yaml", "tools/phrases_builtin.yaml",
+    "tools/phrases_clean_builtin.yaml", "tools/yo_builtin.yaml",
+    "data/stopwords_ru.yaml", "data/stopwords_en.yaml",
+    "data/function_words_ru.yaml", "data/function_words_en.yaml",
+    "data/nbsp_words.yaml", "data/nbsp_abbr.yaml",
     "data/resolve_db.yaml", "data/pathos_db.yaml",
     "data/name_alerts.yaml", "data/SOURCES.md",
 ]

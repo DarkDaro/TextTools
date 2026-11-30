@@ -40,6 +40,7 @@ from core.report import write_report
 from core import name_registry as nr
 # 26.10: tp не используется (мёртвый импорт) — отключён
 # from core import text_parser as tp
+from core import dictload  # 30.11: встроенный словарь — tools/yo_builtin.yaml
 
 SKIP_DIRS = {".git", ".obsidian", ".trash", "reports", "__pycache__",
              "md_replace_backups", ".smart-env"}
@@ -48,24 +49,10 @@ FRAG_LEN = 70
 
 DICT_FILE = Path(__file__).parent / "yo_dict.yaml"
 
-BUILTIN = {
-    # смысл зависит от написания: только витрина, решение по контексту
-    "омографы": [
-        ("все", "всё"),
-        ("мел", "мёл"),          # мел (порошок) vs мёл (месить)
-        ("небо", "нёбо"),
-        ("ведро", "вёдро"),
-        ("падеж", "падёж"),
-    ],
-    # в проекте принят вариант с ё (обычная практика прозы)
-    "словарные": [
-        ("черный", "чёрный"), ("желтый", "жёлтый"),
-        ("зеленый", "зелёный"), ("легкий", "лёгкий"),
-        ("жесткий", "жёсткий"), ("шепот", "шёпот"),
-        ("объем", "объём"), ("желоб", "жёлоб"),
-        ("шел", "шёл"),
-    ],
-}
+# 30.11: встроенный словарь вынесен в tools/yo_builtin.yaml
+# (core/dictload, пары строками «е|ё»); yo_dict.yaml полностью
+# заменяет его, как и было. Нормализация пар — после _norm_pair ниже.
+_RAW_BUILTIN = dictload.load_mapping("tools/yo_builtin.yaml")
 
 
 def _norm_pair(entry):
@@ -74,6 +61,15 @@ def _norm_pair(entry):
     if len(parts) == 2 and all(parts):
         return parts[0], parts[1]
     return None
+
+
+def _builtin_pairs(seq):
+    """['е|ё', ...] -> [(е, ё), ...]; битые строки отбрасываются."""
+    return [p for p in (_norm_pair(x) for x in seq) if p]
+
+
+# 30.11: BUILTIN прежней структуры {категория: [(е, ё), ...]}
+BUILTIN = {k: _builtin_pairs(v) for k, v in _RAW_BUILTIN.items()}
 
 
 def load_dict(dict_path=None):

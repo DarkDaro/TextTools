@@ -28,6 +28,7 @@ from core.report import write_report
 from core import lang as lang_mod
 from core import text_parser as tp
 from core import name_registry as nr  # 20.10: реестр имён (был не импортирован)
+from core import dictload  # 30.11: служебные слова — data/function_words*.yaml
 
 SKIP_DIRS = {".git", ".obsidian", ".trash", "reports", "__pycache__",
              "md_replace_backups", ".smart-env"}  # 20.10: бэкапы не сканируем
@@ -40,37 +41,14 @@ PER_WORD_CAP = 3       # находок на одно слово (иначе з�
 FRAG_LEN = 60          # длина фрагмента повтора
 SENT_START_LEN = 100   # длина начала длинного предложения
 
-# чисто служебные слова — их повторы не стилистическая проблема
-FUNCTION_WORDS = {
-    "который", "которая", "которое", "которые", "которого", "которой",
-    "которым", "которую", "которых", "которыми",
-    "этот", "эта", "это", "эти", "этого", "этой", "этих", "этим", "этими",
-    "такой", "такая", "такое", "такие", "такого", "такой",
-    "весь", "вся", "все", "всего", "всей", "всех", "всем", "всеми",
-    "себя", "себе", "собой",
-    "когда", "если", "чтобы", "потому", "поэтому", "затем", "тогда",
-    "тоже", "также", "причем", "хотя", "ведь", "либо",
-    "быть", "был", "была", "было", "были", "будет", "будут", "буду",
-    "есть", "моей", "мой", "моя", "твой", "твоя", "наш", "наша", "ваш",
-    "ваша", "ихний", "него", "нее", "ней", "ними", "им", "их", "ему",
-    "тут", "там", "здесь", "здеся",
-    "при", "под", "над", "про", "без", "тем", "том", "так", "сей",
-    "оба", "обе", "три", "два", "сто",
-}
+# чисто служебные слова — их повторы не стилистическая проблема.
+# 30.11: вынесены в data/function_words_ru.yaml / _en.yaml (core/dictload)
+FUNCTION_WORDS = dictload.load_set("data/function_words_ru.yaml")
 
 # 18.11: английские служебные слова (docs/LOC_PLAN.md). Короткие
 # предлоги (a, of, to...) отсекает WORD_MIN_LEN, остальные — здесь.
-FUNCTION_WORDS_EN = {
-    "which", "that", "this", "these", "those", "whose", "when", "if",
-    "because", "so", "then", "also", "too", "though", "although",
-    "while", "was", "were", "been", "being", "are", "have", "has",
-    "had", "will", "would", "can", "could", "should", "shall",
-    "may", "might", "must", "does", "did", "the", "and", "but",
-    "not", "nor", "for", "with", "from", "him", "her", "his", "hers",
-    "its", "our", "ours", "their", "theirs", "them", "they", "she",
-    "you", "your", "yours", "who", "whom", "what", "where", "there",
-    "here", "both", "two", "three", "one", "ten", "hundred", "unto",
-}
+# 30.11: вынесены в data/function_words_en.yaml (core/dictload)
+FUNCTION_WORDS_EN = dictload.load_set("data/function_words_en.yaml")
 STOPWORDS = tp.STOPLIST | FUNCTION_WORDS
 
 

@@ -31,21 +31,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from core.report import write_report
 from core import lang as lang_mod
 from core import text_parser as tp
+from core import dictload
 
-# классические слова-паразиты и усилители (сравнение без ё, по границам слов)
-PARASITES = [
-    "просто", "очень", "конечно", "в общем", "как бы", "собственно",
-    "на самом деле", "в принципе", "короче", "типа", "как будто",
-    "именно", "даже", "вот", "уже", "еще", "только", "потом", "итак",
-]
-# 18.11: английский встроенный список (docs/LOC_PLAN.md)
-PARASITES_EN = [
-    "just", "very", "really", "quite", "rather", "somewhat",
-    "actually", "basically", "literally", "totally", "definitely",
-    "obviously", "simply", "suddenly", "somehow", "kind of",
-    "sort of", "of course", "in fact",
-]
-# 03.10: свой список (полностью заменяет встроенный)
+# 30.11: слова-паразиты и усилители вынесены в tools/parasites.yaml (ru)
+# и tools/parasites_en.yaml (en) — правьте YAML, питон словников не
+# хранит (core/dictload). Сравнение без ё, по границам слов.
+PARASITES = dictload.load_list("tools/parasites.yaml")
+PARASITES_EN = dictload.load_list("tools/parasites_en.yaml")
+# 30.11: файлы выше — единственный источник словаря: их перечитывает
+# и статистика, и parasite_clean при каждом запуске
 PARASITE_FILE = Path(__file__).resolve().parent / "parasites.yaml"
 # 18.11: английский аналог — файл необязателен
 PARASITE_FILE_EN = Path(__file__).resolve().parent / "parasites_en.yaml"

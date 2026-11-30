@@ -8,6 +8,8 @@ import shutil
 import sys
 from pathlib import Path
 
+from core import dictload  # 30.11: стоп-слова — data/stopwords_*.yaml
+
 # 22.09: docx — бинарный zip, читается через docx_io
 TEXT_EXTS = (".md", ".txt", ".docx")
 # 07.11: html для аналитических инструментов (статистика, стиль, штампы,
@@ -35,56 +37,14 @@ def backup_once(f):
     if not bak.exists():
         shutil.copy2(f, bak)
 
-# Слова, которые часто встречаются с заглавной буквы, но не имена
-# (начало диалога, обращения, месяцы, и т.д.)
-STOPLIST_RU = {
-    # местоимения / частые слова в начале реплик
-    "я", "он", "она", "оно", "они", "мы", "вы", "ты", "это", "этот", "эта",
-    "как", "так", "что", "чтобы", "кто", "все", "всё", "весь", "вся",
-    "но", "ну", "да", "нет", "не", "ни", "уже", "ещё", "еще", "только",
-    "там", "тут", "здесь", "теперь", "потом", "тогда", "когда", "если",
-    "может", "можно", "нужно", "надо", "хочу", "буду", "будет", "быть",
-    # обращения и титулы-слова (сами по себе не имя)
-    "господин", "госпожа", "товарищ", "сэр", "мастер", "учитель",
-    "наставник", "старейшина", "капитан", "командир", "принц", "принцесса",
-    "король", "королева", "император", "лорд", "леди", "барон",
-    # месяцы / дни
-    "январь", "февраль", "март", "апрель", "май", "июнь", "июль",
-    "август", "сентябрь", "октябрь", "ноябрь", "декабрь",
-    "понедельник", "вторник", "среда", "четверг", "пятница", "суббота",
-    # служебное
-    "прим", "внимание", "итог", "итоги", "заметка", "главное", "вопрос",
-    "ответ", "пример", "часть", "глава", "раздел", "день", "ночь", "утро",
-    "вечер", "год", "месяц", "неделя",
-}
+# 30.11: слова, которые часто встречаются с заглавной буквы, но не
+# имена (начало диалога, обращения, месяцы и т.д.), вынесены в
+# data/stopwords_ru.yaml / data/stopwords_en.yaml (core/dictload).
+STOPLIST_RU = dictload.load_set("data/stopwords_ru.yaml")
 
-# 18.11: английский стоп-лист (docs/LOC_PLAN.md) — те же группы слов
-STOPLIST_EN = {
-    # местоимения / частые слова в начале реплик
-    "i", "he", "she", "it", "they", "we", "you", "this", "that", "these",
-    "those", "how", "what", "who", "why", "where", "when", "all", "but",
-    "yes", "no", "not", "yet", "still", "just", "only", "there", "here",
-    "then", "now", "later", "soon", "maybe", "perhaps", "can", "could",
-    "should", "would", "will", "shall", "must", "and", "or", "so", "if",
-    "because", "as", "once", "everything", "nothing", "something",
-    "everyone", "nobody", "somebody", "anyone", "did", "does", "done",
-    "get", "got", "have", "has", "had", "was", "were", "been", "being",
-    # обращения и титулы-слова (сами по себе не имя)
-    "mister", "mistress", "sir", "madam", "master", "teacher", "mentor",
-    "elder", "captain", "commander", "prince", "princess", "king", "queen",
-    "emperor", "lord", "lady", "baron", "general", "doctor", "doc",
-    "professor", "colonel", "sergeant", "lieutenant", "officer", "sheriff",
-    "mrs", "miss",
-    # месяцы / дни
-    "january", "february", "march", "april", "may", "june", "july",
-    "august", "september", "october", "november", "december",
-    "monday", "tuesday", "wednesday", "thursday", "friday", "saturday",
-    "sunday",
-    # служебное
-    "note", "notes", "warning", "summary", "answer", "example", "part",
-    "chapter", "section", "day", "night", "morning", "evening", "year",
-    "month", "week",
-}
+# 18.11: английский стоп-лист (docs/LOC_PLAN.md) — те же группы слов;
+# 30.11: data/stopwords_en.yaml (core/dictload)
+STOPLIST_EN = dictload.load_set("data/stopwords_en.yaml")
 
 # Объединение — прежнее имя: подписчики (style_report, cast_list) и
 # старые вызовы без lang работают как раньше. Выбор по языку делает

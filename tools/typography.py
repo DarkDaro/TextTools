@@ -55,6 +55,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from core.report import write_report
 from core import text_parser as tp
+from core import dictload  # 30.11: nbsp-словари — data/nbsp_*.yaml
 
 SKIP_DIRS = {".git", ".obsidian", ".trash", "reports", "__pycache__",
              "md_replace_backups", ".smart-env"}  # 20.10: бэкапы не трогаем
@@ -75,13 +76,15 @@ RE_CYR = re.compile(r"[А-Яа-яЁё]")
 # тире и дефис рядом не трогаем (диалог «— Реплика» в кавычках)
 RE_Q_SPACE_OPEN = re.compile(r"(«|„) +(?=[^\s—–-])")
 RE_Q_SPACE_CLOSE = re.compile(r"(?<=[^\s—–-]) +(»|“)")
-# короткие предлоги/союзы, после которых ставится неразрывный пробел
-NBSP_WORDS = ("в", "и", "с", "к", "о", "у", "а", "но", "не", "ни", "на",
-              "по", "за", "из", "от", "до", "об", "для", "при", "над",
-              "под", "как", "что", "же", "ли", "бы", "б")
-RE_NBSP = re.compile(
-    r"(?<![\wА-Яа-яЁё-])(" + "|".join(NBSP_WORDS) + r") (?=\S)",
-    re.IGNORECASE)
+# короткие предлоги/союзы, после которых ставится неразрывный пробел.
+# 30.11: список вынесен в data/nbsp_words.yaml (core/dictload)
+NBSP_WORDS = tuple(dictload.load_list("data/nbsp_words.yaml"))
+if NBSP_WORDS:
+    RE_NBSP = re.compile(
+        r"(?<![\wА-Яа-яЁё-])(" + "|".join(NBSP_WORDS) + r") (?=\S)",
+        re.IGNORECASE)
+else:  # словарь пуст/не найден — правило отключается, не падает
+    RE_NBSP = re.compile(r"(?!x)x")
 RE_NBSP_NUM = re.compile(r"(№) (?=\S)")
 # тире не отрывается от предыдущего слова: пробел перед « — » неразрывный
 RE_NBSP_DASH = re.compile(r"(?<=\S) (?=—(?:\s|$))")
@@ -89,11 +92,14 @@ RE_NBSP_DASH = re.compile(r"(?<=\S) (?=—(?:\s|$))")
 RE_NBSP_INIT1 = re.compile(r"(?<=[А-ЯЁ])\. (?=[А-ЯЁ])")
 RE_NBSP_INIT2 = re.compile(r"(?<=[А-ЯЁ]\.) (?=[А-ЯЁ][а-яё])")
 # сокращения держатся вместе: «т. д.», «и др.», «т. е.»…
-NBSP_ABBR = ("и др.", "и пр.", "и т. д.", "и т. п.", "и т. ч.",
-             "т. д.", "т. п.", "т. ч.", "т. е.", "т. к.", "т. н.", "т. о.")
-RE_NBSP_ABBR = re.compile(
-    r"(?<![\wА-Яа-яЁё-])(" + "|".join(re.escape(a) for a in NBSP_ABBR)
-    + r")")
+# 30.11: список вынесен в data/nbsp_abbr.yaml (core/dictload)
+NBSP_ABBR = tuple(dictload.load_list("data/nbsp_abbr.yaml"))
+if NBSP_ABBR:
+    RE_NBSP_ABBR = re.compile(
+        r"(?<![\wА-Яа-яЁё-])(" + "|".join(re.escape(a) for a in NBSP_ABBR)
+        + r")")
+else:
+    RE_NBSP_ABBR = re.compile(r"(?!x)x")
 # число не отрывается от сокращения: «1812 г.», «5 тыс.», «100 руб.»
 RE_NBSP_NUM_ABBR = re.compile(
     r"(?<=\d) (гг?\.|тыс\.|руб\.|коп\.|млн|млрд|стр\.|вв\.)")
