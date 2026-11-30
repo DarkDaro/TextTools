@@ -665,6 +665,55 @@ def main():
               tgb.check_sync(tgb.collect_map(app),
                              out=lambda s: print(f"       {s}")),
               "python test_gui_buttons.py --fix-docs")
+
+        # 30.11: регрессия «молчащих кнопок». NameError в run_internal
+        # тонал в stderr (у .pyw его никто не видит): кнопки
+        # «Обновление», doctor, смоук выглядели мёртвыми — окна занято,
+        # запуска нет, прогресс не идёт. Теперь: подпись запуска по-русски
+        # и сетка безопасности report_callback_exception.
+        print("[12] подпись запуска и сетка безопасности")
+        captured = {}
+        orig_runner_run = app.runner.run
+        orig_begin2 = app.begin_run
+        try:
+            app.begin_run = lambda: True
+
+            def fake_runner_run(cmd, cwd=None, label=None):
+                captured["cmd"] = tuple(str(x) for x in cmd)
+                captured["label"] = label
+
+            app.runner.run = fake_runner_run
+            gui_ctk.run_internal("app_check", [])
+            check("run_internal подписывает запуск по-русски",
+                  captured.get("label") == "полная проверка",
+                  str(captured.get("label")))
+            check("run_internal собирает команду на tools.<модуль>",
+                  bool(captured) and "app_check" in captured["cmd"][2],
+                  str(captured.get("cmd", ())))
+            gui_ctk.run_internal("no_such_module_xyz", [])
+            check("неизвестный модуль — подпись по имени",
+                  captured.get("label") == "no_such_module_xyz",
+                  str(captured.get("label")))
+        finally:
+            app.runner.run = orig_runner_run
+            app.begin_run = orig_begin2
+
+        toasts_before = len(gui_ctk.App._toast_stack)
+        log_before = len(app._log_panel.get_text())
+        app.report_callback_exception(
+            ValueError, ValueError("тестовый сбой callback"), None)
+        app.update()
+        check("сбой callback виден в журнале",
+              len(app._log_panel.get_text()) > log_before
+              and "Внутренняя ошибка" in app._log_panel.get_text())
+        check("сбой callback виден тостом",
+              len(gui_ctk.App._toast_stack) > toasts_before)
+        for win in list(gui_ctk.App._toast_stack):
+            try:
+                win.destroy()
+            except Exception:
+                pass
+        gui_ctk.App._toast_stack.clear()
     except Exception:
         failures.append("исключение")
         traceback.print_exc()

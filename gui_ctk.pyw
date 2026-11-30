@@ -290,6 +290,14 @@ class Runner:
         threading.Thread(target=self._worker, args=(cmd, cwd), daemon=True).start()
         if self.status_fn:
             self.status_fn(f"выполняется: {self._label}")
+        # 30.11: тост старта — нажатие всегда видно. Раньше у «тихих»
+        # запусков (updater, смоук) между кликом и готовностью не было
+        # ни строки на экране, ни прогресса, — выглядело как мёртвая кнопка.
+        if self.notify_fn:
+            try:
+                self.notify_fn(f"Запущено: {self._label}", "info")
+            except Exception:
+                pass
         self.root.after(100, self._poll)
 
     def _worker(self, cmd, cwd):
@@ -525,6 +533,20 @@ def run_cmd(cmd, label=None):
         _app.runner.run(cmd)
 
 
+# 30.11: русские подписи внутренних инструментов — статус и тосты
+# читаются по-русски, а не именем модуля
+_INTERNAL_LABELS = {
+    "app_check": "полная проверка",
+    "meta_check": "проверка документации",
+    "cli_smoke": "смоук-прогон",
+    "updater": "обновление",
+    "copy_doctor": "копия-доктор",
+    "backup_restore": "бэкапы",
+    "backup_archive": "архивация",
+    "full_check": "проверить всё",
+}
+
+
 def run_internal(modname, args):
     # 26.10 (exe): в PyInstaller one-file sys.executable — сам exe;
     # кодовая строка "-c" не работает. Заменяем self-run: exe
@@ -540,8 +562,21 @@ def run_internal(modname, args):
     # 20.10: sys.executable вместо «python» из PATH — при двух питонах
     # на машине (3.14 с пакетами / 3.15 пустой) гарантированно тот же
     # интерпретатор, что питает сам GUI
+    # 30.11: здесь стояло label=label без определения label — NameError
+    # тонал в stderr (у .pyw его никто не видит), и ВСЕ внутренние
+    # кнопки (обновление, doctor, смоук…) выглядели молчащими: окно
+    # уже занято begin_run, а запуск не начинался и прогресс не шёл.
+    label = _INTERNAL_LABELS.get(modname, modname)
     if _app.begin_run():
-        _app.runner.run(cmd, label=label)
+        try:
+            _app.runner.run(cmd, label=label)
+        except Exception:
+            # 30.11: сбой после begin_run не оставляет окно «занятым»
+            try:
+                _app._set_busy(False)
+            except Exception:
+                pass
+            raise
 
 
 _app = None
@@ -1167,6 +1202,27 @@ class App(ctk.CTk):
             win.after(_cfg_int("toast_ms", 4200, 1500, 15000), _drop)
         except Exception:
             pass  # тост никогда не мешает работе инструментов
+
+    def report_callback_exception(self, exc, val, tb):
+        """30.11: сетка безопасности tk. Раньше сбой в любом callback
+        (например NameError в run_internal) уходил в stderr, которого у
+        .pyw нет, — кнопка выглядела молчащей. Теперь: строка в журнал,
+        тост с ошибкой и traceback в stderr, если он есть."""
+        import traceback
+        msg = f"Внутренняя ошибка: {val}"
+        try:
+            self.log_line(msg + "\n", "err")
+        except Exception:
+            pass
+        try:
+            self.toast(msg, "err")
+        except Exception:
+            pass
+        try:
+            if sys.stderr is not None:
+                traceback.print_exception(exc, val, tb)
+        except Exception:
+            pass
 
     def begin_run(self):
         """24.10: старт операции — блокировка кнопок и переход в журнал.
