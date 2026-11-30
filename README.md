@@ -53,7 +53,7 @@ pymorphy3 работают на локальном диске, файлы ник
 [docs/CLI_GUI_MAP.md](docs/CLI_GUI_MAP.md) (соответствие CLI и GUI),
 [docs/LOC_PLAN.md](docs/LOC_PLAN.md) (пайплайн английского языка).
 Целая ли копия — одной командой: `python textools.py doctor`.
-Версия 1.10.0, Windows, Python 3.10+, лицензия MIT.
+Версия 1.10.1, Windows, Python 3.10+, лицензия MIT.
 
 ## Скриншоты
 
