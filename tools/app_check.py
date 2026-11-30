@@ -1,13 +1,13 @@
 """
 app_check — самопроверка целостности приложения (команда doctor).
 
-Свежая копия репозитория должна работать «из коробки». Проверка идёт
-только чтением, ничего на диск не пишется:
+По умолчанию проверка идёт только чтением, ничего на диск не пишется:
 
 1. ключевые файлы: CLI, GUI-модули, core/find_cjk, requirements.txt,
    pyproject.toml, LICENSE;
 2. папки: core, tools, wrappers, data, external, test;
-3. словари движков: tools/phrases*.yaml, tools/parasites.yaml, data/
+3. словари движков: tools/phrases*.yaml, tools/parasites*.yaml,
+   tools/*_builtin.yaml, data/*.yaml
    (yo_dict.yaml и gui_config.example.json — опциональные: их нет —
    предупреждение, не провал);
 4. зависимости Python: yaml, docx, customtkinter, pymorphy3,
@@ -18,7 +18,10 @@ app_check — самопроверка целостности приложени
 7. CLI поднимается: `python textools.py --help` отрабатывает без ошибки;
 8. по флагу --gui — «живая» проверка (TD-05): gui_ctk.pyw запускается с
    --selftest, окно строится, отрисовывается и закрывается само; сверяется
-   версия ядра и окна, число вкладок; сообщается конкретно, что не так.
+   версия ядра и окна, число вкладок; сообщается конкретно, что не так;
+9. по флагу --fix (30.11) — докачка недостающих обязательных файлов:
+   git-копия — checkout из origin/main; zip-копия — скачивание файла
+   с raw.githubusercontent (движок как у update).
 
 Код выхода: 0 — всё цело, 1 — есть провалы (предупреждения не считаются).
 """
@@ -27,10 +30,14 @@ import argparse
 import importlib
 import json
 import re
+import shutil
 import subprocess
 import sys
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+# 30.11: откуда докачивать файлы (--fix); тот же репозиторий, что и у update
+RAW_BASE = "https://raw.githubusercontent.com/DarkDaro/TextTools/main/"
 
 REQUIRED_FILES = [
     "textools.py", "gui_ctk.pyw", "widgets_ctk.py", "review_dialog.py",
@@ -214,6 +221,53 @@ def run_checks(live_gui=False):
     return res
 
 
+def fix_missing(log=print):
+    """Докачать недостающие обязательные файлы (30.11, флаг --fix).
+    git-копия: git fetch + checkout origin/main -- файлы (одной
+    командой). Не-git: скачивание файла с raw.githubusercontent через
+    движок updater (_fetch_bytes). Возвращает [(путь, восстановлен?,
+    деталь)]."""
+    missing = [rel for rel in REQUIRED_FILES
+               if not (PROJECT_ROOT / rel).is_file()]
+    if not missing:
+        return []
+    log(f"Не хватает файлов: {len(missing)} — докачиваю с GitHub...")
+    if (PROJECT_ROOT / ".git").is_dir() and shutil.which("git"):
+        err = ""
+        try:
+            subprocess.run(["git", "fetch", "origin", "main"],
+                           capture_output=True, text=True, timeout=120,
+                           cwd=str(PROJECT_ROOT))
+            r = subprocess.run(
+                ["git", "checkout", "origin/main", "--", *missing],
+                capture_output=True, text=True, timeout=60,
+                cwd=str(PROJECT_ROOT))
+            err = (r.stderr or "").strip()[:200]
+        except Exception as e:
+            err = str(e)[:200]
+        return [(rel, (PROJECT_ROOT / rel).is_file(),
+                "" if (PROJECT_ROOT / rel).is_file()
+                else (err or "git не восстановил файл"))
+                for rel in missing]
+    # не git-копия — качаем raw по одному (zip-копии без .git)
+    try:
+        from tools import updater as upd
+    except Exception as e:
+        return [(rel, False, f"raw-скачивание недоступно: {e}")
+                for rel in missing]
+    out = []
+    for rel in missing:
+        try:
+            data = upd._fetch_bytes(RAW_BASE + rel, timeout=60)
+            if not data:
+                raise ValueError("пустой ответ")
+            (PROJECT_ROOT / rel).write_bytes(data)
+            out.append((rel, True, ""))
+        except Exception as e:
+            out.append((rel, False, str(e)[:200]))
+    return out
+
+
 def main(opts=None):
     ap = argparse.ArgumentParser(
         description="целостность приложения: файлы, зависимости, "
@@ -223,14 +277,25 @@ def main(opts=None):
     ap.add_argument("--gui", action="store_true",
                     help="живая проверка: окно открывается, "
                          "отрисовывается и закрывается")
+    ap.add_argument("--fix", action="store_true",
+                    help="докачать недостающие файлы с GitHub "
+                         "(git checkout или raw-скачивание)")
     args = ap.parse_args(opts if opts is not None else [])
+
+    # при «-» stdout целиком под JSON, человеческий отчёт — в stderr
+    out = sys.stderr if args.json_out == "-" else sys.stdout
+
+    if args.fix:
+        for rel, ok, err in fix_missing(log=lambda m: print(m, file=out)):
+            if ok:
+                print(f"восстановлен: {rel}", file=out)
+            else:
+                print(f"НЕ восстановлен: {rel}" + (f" — {err}" if err else ""),
+                      file=out)
 
     res = run_checks(live_gui=args.gui)
     fails = [x for x in res if x[0] == "fail"]
     warns = [x for x in res if x[0] == "warn"]
-
-    # при «-» stdout целиком под JSON, человеческий отчёт — в stderr
-    out = sys.stderr if args.json_out == "-" else sys.stdout
 
     if args.json_out:
         doc = {

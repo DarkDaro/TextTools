@@ -43,6 +43,7 @@
 | Найти штампы / Почистить штампы | phrase_check | phrase-check | --input; чистка — витрина выбора | --clean --yes (пакет без витрины), --out |
 | Стилистический отчёт | style_report | style-report | --input, --registry, --window, --long | --out |
 | Статистика | text_stats | stats | --input, --csv, --history (18.11) | --out, --limit |
+| Почистить паразитов | parasite_clean | parasites | --input (сухой отчёт; чистка — снять галочку «Только отчёт») | --clean --yes/--dry-run, --words, --lang, --limit (30.11) |
 | Эхо-фразы | echo_finder | echo | --input, --n, --min-files, --top | --registry, --out |
 | Ё/Е-аудит (витрина) | yo_audit | yo | движок в потоке + витрина | --input, --registry, --review, --out (пакетный прогон) |
 | Типографика / Вычитка | typography | typography | --input, --fix, --nbsp; --check | — |
@@ -154,3 +155,25 @@ CLI-only у четырёх vault-команд, в GUI им соответств�
 доезжает в таймер
 мгновенно, расхождений нет. Следующий аудит — при следующем большом
 добавлении функций.
+
+## Словари проекта (YAML, 30.11)
+
+Все словники вынесены из питона в YAML и читаются `core/dictload.py`
+при каждом запуске: правишь файл — утилита уже живёт по-новому, без
+коммита кода и перезапуска. Наличие файлов проверяет doctor,
+восстановление недостающих — `doctor --fix`, новые словари при
+обновлении приходят сами (update: git merge или zip-копия).
+
+| Словарь | Файл | Кто читает | Как править |
+|---|---|---|---|
+| Паразиты ru/en | tools/parasites.yaml, tools/parasites_en.yaml | text_stats, parasite_clean | сам файл и есть пользовательский — дописывай строки |
+| Штампы | tools/phrases_builtin.yaml | phrase_check | tools/phrases.yaml добавляется поверх |
+| Чистка штампов | tools/phrases_clean_builtin.yaml | phrase_check | tools/phrases_clean.yaml добавляется поверх |
+| Ё/е-аудит | tools/yo_builtin.yaml | yo_audit | tools/yo_dict.yaml заменяет полностью |
+| Стоп-слова ru/en | data/stopwords_ru.yaml, data/stopwords_en.yaml | text_parser | правится сам файл |
+| Служебные слова ru/en | data/function_words_ru.yaml, data/function_words_en.yaml | style_report | правится сам файл |
+| Неразрывные пробелы | data/nbsp_words.yaml, data/nbsp_abbr.yaml | typography | правится сам файл (списки слов) |
+| Антирешимость | data/resolve_db.yaml | antiresolve | правится сам файл (правила) |
+| Антипафос | data/pathos_db.yaml | antiresolve | правится сам файл (правила) |
+| Алерты имён | data/name_alerts.yaml | name_check | правится сам файл |
+
