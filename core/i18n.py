@@ -2781,6 +2781,36 @@ _WRITERS = {
     },
     "writers.bg.review": {"ru": "Витрина штампов", "en": "Cliché showcase"},
     "writers.bg.yo": {"ru": "Ё/Е-аудит", "en": "Ё/Е audit"},
+    "writers.section.passive": {
+        "ru": "9. Пассивный залог — кандидаты конструкций",
+        "en": "9. Passive voice — construction candidates",
+    },
+    "writers.hint.passive": {
+        "ru": "Пассив — не ошибка: подсвечиваются кандидаты («был "
+              "построен», «строится рабочими», was eaten), а решение "
+              "по контексту — за автором. Язык текстов — из настроек "
+              "(text_lang). Файлы не меняются.",
+        "en": "Passive voice is not an error: candidates are highlighted "
+              "(«был построен», «строится рабочими», was eaten) and the "
+              "context call is yours. Text language comes from settings "
+              "(text_lang). Files are not changed.",
+    },
+    "writers.b.passive": {
+        "ru": "Найти пассив",
+        "en": "Find passive voice",
+    },
+    "writers.tip.passive": {
+        "ru": "Краткие страдательные причастия с «быть» и без, глагол "
+              "на -ся при творительном деятеля (ru); be + причастие "
+              "(en). Отчёт только читает.",
+        "en": "Short passive participles with/without «быть», «-ся» "
+              "verbs with an instrumental agent (ru); be + participle "
+              "(en). Read-only report.",
+    },
+    "writers.log.passive_run": {
+        "ru": "Пассив: сканирую {p}...\n",
+        "en": "Passive voice: scanning {p}...\n",
+    },
     "writers.log.path": {
         "ru": "Укажите папку или файл.\n",
         "en": "Specify a folder or a file.\n",

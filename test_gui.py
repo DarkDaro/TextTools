@@ -58,7 +58,7 @@ RUN_BUTTONS = {
     "Почистить штампы", "Запустить чистку эмодзи",
     "Запустить чистку мусора", "Запустить чистку пробелов",
     "Проверить кодировки", "Запустить типографику", "Заменить иконки",
-    "Экспорт в Word", "Найти эхо-фразы",
+    "Экспорт в Word", "Найти эхо-фразы", "Найти пассив",
     "Заменить",
     "Найти проблемные символы", "Починить UTF-8", "Вырезать мусор",
     "Проверить", "Заменить слово", "Запустить", "Проверить пути",
@@ -875,7 +875,9 @@ def main():
                          "Overwrite existing .docx",
                          "Chapters (folder/file):",
                          "Words in a phrase:", "Min. chapters:",
-                         "In top:", "Find echo phrases"):
+                         "In top:", "Find echo phrases",
+                         "9. Passive voice — construction candidates",
+                         "Find passive voice"):
                 check(f"«{want}» на экране",
                       want in texts,
                       str([t for t in texts if want.split()[0] in t][:4]))

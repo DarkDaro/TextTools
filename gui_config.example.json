@@ -72,6 +72,7 @@
   "cs_word_bad": "",
   "cs_word_good": "",
   "echo_input": "",
+  "passive_input": "",
   "emoji_backup": false,
   "emoji_dry_run": true,
   "emoji_invisible": false,

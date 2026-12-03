@@ -241,6 +241,35 @@ class WritersTab(ctk.CTkFrame):
                      tooltip=tr("writers.tip.echo")
                      ).pack(side="left")
 
+        # --- 9. пассивный залог (04.12: заход №1 ROADMAP, движок
+        # core/passive.py) — подсветка кандидатов, не ошибка ---
+        s8 = Section(parent, tr("writers.section.passive"),
+                     subtitle=tr("writers.fmt.word"))
+        self.f_passive = PathField(s8.inner, tr("writers.path.both"),
+                                   "passive_input", CFG, file_mode="both",
+                                   tooltip=tr("writers.tip.passive"))
+        ctk.CTkLabel(s8.inner, justify="left", anchor="w", font=FONT_SMALL,
+                     wraplength=500, text=tr("writers.hint.passive")
+        ).pack(anchor="w", pady=(0, 2))
+        row8 = button_row(s8.inner)
+        ActionButton(row8, tr("writers.b.passive"), self._run_passive,
+                     kind="safe", width=200,
+                     tooltip=tr("writers.tip.passive")
+                     ).pack(side="left")
+
+    def _run_passive(self):
+        # 04.12: кандидаты пассивного залога (заход №1 ROADMAP); язык
+        # текстов движок берёт сам — ось text_lang из настроек
+        from gui_ctk import run_cmd, tool_cmd
+        p = self.f_passive.get()
+        if not p:
+            self._log(tr("writers.log.path"))
+            return
+        self._log(tr("writers.log.passive_run").format(p=p))
+        # путь — позиционно: main() у core/passive.py с positional path,
+        # как у find_cjk (контракт CLI-ветки textools.py тот же)
+        run_cmd(tool_cmd("passive", p))
+
     def _run_typo(self):
         # 07.11: типографика переехала из «Чистки» (ключи конфига не менялись,
         # история путей переносится), добавлен режим вычитки

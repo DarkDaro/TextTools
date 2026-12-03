@@ -520,6 +520,8 @@ def run_cmd(cmd, label=None):
             base = script.name.lower()
             if base == "find_cjk.py":
                 cmd = [sys.executable, "--tool-run", "find_cjk"] + cmd[2:]
+            elif base == "passive.py":
+                cmd = [sys.executable, "--tool-run", "passive"] + cmd[2:]
             elif base == "phrase_check.py":
                 cmd = [sys.executable, "--tool-run", "phrase_check"] + cmd[2:]
             else:
@@ -599,6 +601,7 @@ def tool_cmd(modname, *rest):
     if getattr(sys, "frozen", False):
         return [sys.executable, "--tool-run", modname, *rest]
     paths = {"find_cjk": HERE / "core" / "find_cjk.py",
+             "passive": HERE / "core" / "passive.py",
              "phrase_check": HERE / "tools" / "phrase_check.py",
              "parasite_clean": HERE / "tools" / "parasite_clean.py"}
     return [sys.executable, str(paths[modname]), *rest]
@@ -1636,6 +1639,9 @@ def main():
             if modname == "find_cjk":
                 from core import find_cjk
                 sys.exit(find_cjk.main(args))
+            if modname == "passive":
+                from core import passive
+                sys.exit(passive.main(args))
             import importlib
             m = importlib.import_module(f"tools.{modname}")
             sys.exit(m.main(args))
