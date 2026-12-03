@@ -47,7 +47,6 @@ EV_START = "start"
 EV_PAUSE = "pause"
 EV_RESUME = "resume"
 EV_INTERRUPT = "interrupt"
-EV_NOTE = "note"
 EV_WORK_END = "work_end"
 EV_BREAK_END = "break_end"
 EV_WORK_START = "work_start"
@@ -250,10 +249,6 @@ class PomodoroEngine:
         reason = str(reason or "").strip() or "без причины"
         self.interruptions.append(reason)
         self._log(EV_INTERRUPT, note=reason)
-
-    def add_note(self, text):
-        """Произвольная пометка в журнал сессии."""
-        self._log(EV_NOTE, note=str(text or "").strip())
 
     def _count_interrupt_if_needed(self):
         """Правило из ревью: пауза в РАБОТЕ дольше порога (5 мин)
