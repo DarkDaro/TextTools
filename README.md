@@ -51,7 +51,9 @@ pymorphy3 работают на локальном диске, файлы ник
 [docs/AUDIT.md](docs/AUDIT.md) (отчёты аудитов),
 [docs/STATUS.md](docs/STATUS.md) (текущее состояние проекта),
 [docs/CLI_GUI_MAP.md](docs/CLI_GUI_MAP.md) (соответствие CLI и GUI),
-[docs/LOC_PLAN.md](docs/LOC_PLAN.md) (пайплайн английского языка).
+[docs/LOC_PLAN.md](docs/LOC_PLAN.md) (пайплайн английского языка),
+[docs/AUDIT_METHOD.md](docs/AUDIT_METHOD.md) (пайплайн проверки —
+переносимый опыт).
 Целая ли копия — одной командой: `python textools.py doctor`.
 Версия 1.12.0, Windows, Python 3.10+, лицензия MIT.
 

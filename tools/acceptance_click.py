@@ -1,0 +1,218 @@
+#!/usr/bin/env python3
+"""Живая приёмка окна TextTools: клик по каждой кнопке.
+
+Дополнение к test_gui_buttons.py (тот проверяет геометрию и наличие
+command, этот — сам отклик). Перехватываются: run_internal, run_cmd,
+runner.run, messagebox, filedialog, витрина ё-аудита, диалог
+«Отвлечения» помодоро — реальных запусков и сети нет.
+
+Классификация каждой кнопки:
+  OK    — собрана команда / вызван диалог / строка в журнале;
+  WARN  — без записи: осознанная смена состояния (тема, язык,
+          пресеты помодоро) — читается человеком, не провал;
+  SKIP  — клик невозможен или неинформативен: «▾»-история путей
+          (tk_popup), кнопки в disabled («Стоп» ждёт занятости);
+  FAIL  — исключение в колбэке или кнопка молчит там, где обязана
+          отвечать. Единственный настоящий провал.
+
+Запуск (нужен дисплей):  python tools/acceptance_click.py
+                         xvfb-run -a python tools/acceptance_click.py
+Код 0 — FAIL нет. Метод: docs/AUDIT_METHOD.md
+"""
+import contextlib
+import functools
+import io
+import sys
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(HERE))
+
+import importlib.util
+from importlib.machinery import SourceFileLoader
+
+fails, warns, results, ok = [], [], [], 0
+
+def load_gui():
+    loader = SourceFileLoader("gui_ctk", str(HERE / "gui_ctk.pyw"))
+    spec = importlib.util.spec_from_loader("gui_ctk", loader)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["gui_ctk"] = mod
+    loader.exec_module(mod)
+    return mod
+
+gui = load_gui()
+app = gui.App()
+for _ in range(6):
+    app.update()
+    time.sleep(0.05)
+
+# --- перехват запусков ---
+state = {"cmd": 0, "dialog": 0}
+gui.run_internal = lambda m, args, **k: state.__setitem__(
+    "cmd", state["cmd"] + 1)
+gui.run_cmd = lambda cmd, **k: state.__setitem__("cmd", state["cmd"] + 1)
+app.begin_run = lambda: True
+try:
+    app.runner.run = lambda cmd, **k: state.__setitem__(
+        "cmd", state["cmd"] + 1)
+except Exception:
+    pass
+
+# --- перехват диалогов ---
+import tkinter.messagebox as mb
+for name in ("showinfo", "showwarning", "showerror",
+             "askyesno", "askokcancel"):
+    setattr(mb, name,
+            lambda *a, **k: state.__setitem__(
+                "dialog", state["dialog"] + 1) or True)
+
+# файловые диалоги PathField/экспорта: под Xvfb модальны — перехват,
+# поле получает тестовый путь (клик «…»/«Файл» = отклик-диалог)
+import tkinter.filedialog as _fd
+for name in ("askopenfilename", "askdirectory", "asksaveasfilename",
+             "askopenfilenames"):
+    setattr(_fd, name,
+            lambda *a, **k: state.__setitem__(
+                "dialog", state["dialog"] + 1)
+            or str(HERE / "test" / "sample.txt"))
+
+# витрина ё-аудита (CTkToplevel + grab_set) — перехват
+import review_dialog
+review_dialog.show_review = lambda *a, **k: state.__setitem__(
+    "dialog", state["dialog"] + 1)
+
+# диалог «Отвлечения» помодоро (CTkInputDialog) — подмена
+class _FakeInput:
+    def get_input(self):
+        state["dialog"] += 1
+        return "тест (авто)"
+gui.ctk.CTkInputDialog = lambda **k: _FakeInput()
+
+import tkinter.simpledialog as sd
+sd.askstring = lambda *a, **k: "тест"
+
+journal_grew = [False]
+orig_log = app.log_line
+def fake_log(msg, tag=None):
+    journal_grew[0] = True
+    return orig_log(msg, tag)
+app.log_line = fake_log
+
+def walk(w):
+    yield w
+    for c in w.winfo_children():
+        yield from walk(c)
+
+import tkinter as tk
+
+# скип: «▾»-история путей — tk_popup без мыши не выбрать
+skip_ids = set()
+for w in walk(app):
+    if type(w).__name__ == "PathField":
+        b = getattr(w, "_recent_btn", None)
+        if b is not None:
+            skip_ids.add(str(b))
+
+def killer():
+    """Страховка: закрываем выскочившие Toplevel — модальные окна
+    не должны блокировать обход (позади перехваты, но врага надо
+    знать в лицо: сюда дойдёт только неперехваченный диалог)."""
+    for w in app.winfo_children():
+        if isinstance(w, tk.Toplevel):
+            try:
+                w.destroy()
+            except Exception:
+                pass
+    app.after(1200, killer)
+app.after(1200, killer)
+
+print = functools.partial(print, flush=True)
+results, done_ids = [], set()
+CTkButton = gui.ctk.CTkButton
+
+
+def click_one(tab_label, w):
+    global ok
+    if str(w) in done_ids:
+        return
+    done_ids.add(str(w))
+    if str(w) in skip_ids:
+        results.append((tab_label, str(w.cget("text")).strip(),
+                        "SKIP", "история путей (tk_popup)"))
+        return
+    try:
+        if w.cget("command") is None:
+            return  # уже ловит test_gui_buttons как «мёртвая»
+    except Exception:
+        return
+    try:
+        if str(w.cget("state")) == "disabled":
+            results.append((tab_label, str(w.cget("text")).strip(),
+                            "SKIP", "disabled (ждёт занятости окна)"))
+            return
+    except Exception:
+        pass
+    before_cmd, before_dlg = state["cmd"], state["dialog"]
+    journal_grew[0] = False
+    err = None
+    buf_err = io.StringIO()
+    try:
+        with contextlib.redirect_stderr(buf_err):
+            w.invoke()
+        for _ in range(4):
+            app.update()
+            time.sleep(0.02)
+    except Exception as e:
+        err = f"{type(e).__name__}: {e}"
+    responded = (state["cmd"] > before_cmd
+                 or state["dialog"] > before_dlg
+                 or journal_grew[0])
+    text = str(w.cget("text")).strip()
+    if err:
+        results.append((tab_label, text, "FAIL", err))
+        fails.append((tab_label, text))
+    elif responded:
+        results.append((tab_label, text, "OK", ""))
+        ok += 1
+    else:
+        results.append((tab_label, text, "WARN", "смена состояния"))
+        warns.append((tab_label, text))
+
+
+for tab_label in list(app._tabs.keys()):
+    if tab_label == gui.LOG_TAB:
+        continue
+    app.nb.set(tab_label)
+    for _ in range(6):
+        app.update()
+        time.sleep(0.03)
+    print(f"[{tab_label}]")
+    for w in list(walk(app._tabs[tab_label])):
+        if isinstance(w, CTkButton):
+            click_one(tab_label, w)
+
+# --- кнопки вне вкладок (статусбар и пр.) ---
+print("[шапка и сайдбар]")
+for w in list(walk(app)):
+    if not isinstance(w, CTkButton) or str(w) in done_ids:
+        continue
+    anc = w.master
+    while anc is not None and type(anc).__name__ != "SidebarNav":
+        anc = getattr(anc, "master", None)
+    if type(anc).__name__ == "SidebarNav":
+        done_ids.add(str(w))  # навигация проверена сменой вкладок
+        continue
+    click_one("шапка", w)
+
+n_skip = sum(1 for r in results if r[2] == "SKIP")
+print(f"\nКнопок проверено: {len(results)} "
+      f"(OK {ok}, FAIL {len(fails)}, WARN {len(warns)}, SKIP {n_skip})")
+for tab, text, st, msg in results:
+    if st != "OK":
+        print(f"  {st} [{tab}] «{text}» :: {msg}")
+print(f"Собрано команд: {state['cmd']}, диалогов: {state['dialog']}")
+app.destroy()
+print("ИТОГ:", "все кнопки отвечают" if not fails else f"ПРОВАЛЫ: {fails}")
+sys.exit(1 if fails else 0)

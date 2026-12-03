@@ -48,7 +48,8 @@ changed and when), [TECH_DEBT.md](TECH_DEBT.md) (the project's
 register of technical debt), [docs/AUDIT.md](docs/AUDIT.md)
 (audit reports), [docs/STATUS.md](docs/STATUS.md) (the project's
 current state), [docs/CLI_GUI_MAP.md](docs/CLI_GUI_MAP.md)
-(CLI-to-GUI correspondence).
+(CLI-to-GUI correspondence), [docs/AUDIT_METHOD.md](docs/AUDIT_METHOD.md)
+(the verification pipeline, transferable know-how).
 Check whether your copy is intact with
 one command: `python textools.py doctor`. Version 1.12.0, Windows,
 Python 3.10+, MIT license.
