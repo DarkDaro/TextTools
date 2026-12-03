@@ -2922,5 +2922,219 @@ _WRITERS = {
 
 STRINGS.update(_WRITERS)
 
+# Шапка, журнал, тосты и диалоги каркаса (03.12, docs/LOC_PLAN.md —
+# последний заход перевода интерфейса). Ключи _tabs остаются русскими
+# LABEL-ами (на них завязаны тесты и горячие клавиши); переводится
+# только видимый текст кнопок навигации — через карту TAB_TITLES
+# в gui_ctk.pyw. Маркеры-протоколы инструментов не трогаются.
+_APP = {
+    "tab.clean": {"ru": "Чистка", "en": "Cleanup"},
+    "tab.replace": {"ru": "Замены", "en": "Replace"},
+    "tab.vault": {"ru": "Хранилище", "en": "Vault"},
+    "tab.names": {"ru": "Имена персонажей", "en": "Characters"},
+    "tab.writers": {"ru": "Писателям", "en": "Writers"},
+    "tab.pomodoro": {"ru": "Помодоро", "en": "Pomodoro"},
+    "tab.settings": {"ru": "Настройки", "en": "Settings"},
+    "tab.log": {"ru": "Журнал", "en": "Journal"},
+    "app.logo.sub": {"ru": "текстовые инструменты для авторов",
+                     "en": "text tools for authors"},
+    "app.nav.tip": {
+        "ru": "Перейти в раздел «{label}»",
+        "en": "Go to the «{label}» section",
+    },
+    "app.theme.tip": {
+        "ru": "Светлая или тёмная тема. Выбор сохраняется.",
+        "en": "Light or dark theme. The choice is saved.",
+    },
+    "app.status.ready": {"ru": "готов", "en": "ready"},
+    "app.status.busy": {"ru": "выполняется: {label}",
+                        "en": "running: {label}"},
+    "app.status.busy_time": {
+        "ru": "выполняется: {label} • {t}",
+        "en": "running: {label} • {t}",
+    },
+    "app.status.stage": {
+        "ru": "этап «{stage}» идёт {t} с…",
+        "en": "stage «{stage}» running for {t} s…",
+    },
+    "app.status.working": {"ru": "идёт работа…", "en": "working…"},
+    "app.status.stopped": {"ru": "остановлено", "en": "stopped"},
+    "app.status.remarks": {"ru": "есть замечания", "en": "has remarks"},
+    "app.status.code": {"ru": "готов (код {code})",
+                        "en": "ready (code {code})"},
+    "app.stop": {"ru": "Стоп", "en": "Stop"},
+    "app.stop.tip": {
+        "ru": "Мягко остановить операцию: программа завершает текущий "
+              "файл и корректно заканчивает работу.",
+        "en": "Softly stop the operation: the program finishes the "
+              "current file and wraps up cleanly.",
+    },
+    "app.operation": {"ru": "операция", "en": "operation"},
+    "app.already_running": {
+        "ru": "Уже запущено: {label}. Дождитесь окончания или нажмите "
+              "«Стоп».",
+        "en": "Already running: {label}. Wait for it to finish or "
+              "press Stop.",
+    },
+    "app.started": {"ru": "Запущено: {label}", "en": "Started: {label}"},
+    "app.stopping": {
+        "ru": "Останавливаю операцию — текущий файл будет докончен",
+        "en": "Stopping the operation — the current file will be "
+              "finished first",
+    },
+    "app.stop_flag_log": {
+        "ru": "\n[остановка: жду окончания текущего файла…]\n",
+        "en": "\n[stopping: waiting for the current file to finish…]\n",
+    },
+    "app.bg_stop_flag": {
+        "ru": "\n[остановка фоновой задачи…]\n",
+        "en": "\n[stopping the background task…]\n",
+    },
+    "app.bg_stopping": {
+        "ru": "Останавливаю фоновую задачу",
+        "en": "Stopping the background task",
+    },
+    "app.tool.app_check": {"ru": "полная проверка", "en": "full check"},
+    "app.tool.meta_check": {"ru": "проверка документации",
+                            "en": "docs check"},
+    "app.tool.cli_smoke": {"ru": "смоук-прогон", "en": "smoke run"},
+    "app.tool.updater": {"ru": "обновление", "en": "update"},
+    "app.tool.copy_doctor": {"ru": "копия-доктор", "en": "copy doctor"},
+    "app.tool.backup_restore": {"ru": "бэкапы", "en": "backups"},
+    "app.tool.backup_archive": {"ru": "архивация", "en": "archiving"},
+    "app.tool.full_check": {"ru": "проверить всё", "en": "check all"},
+    "app.warn.external_missing": {
+        "ru": "Внешний скрипт не настроен.\n"
+              "Откройте «Настройки» → «Пути к внешним скриптам» "
+              "и нажмите «Найти скрипты» (или укажите путь вручную).\n",
+        "en": "The external script is not configured.\n"
+              "Open Settings → External script paths and press Find "
+              "scripts (or set the path by hand).\n",
+    },
+    "app.warn.script_missing": {
+        "ru": "Скрипт не найден: {path}\n"
+              "Нажмите «Найти скрипты» на вкладке «Настройки» "
+              "или укажите правильный путь вручную.\n",
+        "en": "The script was not found: {path}\n"
+              "Press Find scripts on the Settings tab or set the "
+              "correct path by hand.\n",
+    },
+    "app.warn.need_python": {
+        "ru": "Для внешнего скрипта нужен Python: интерпретатор "
+              "не найден (PATH).\nУстановите Python и "
+              "перезапустите программу.\n",
+        "en": "An external script needs Python: the interpreter was "
+              "not found (PATH).\nInstall Python and restart the "
+              "program.\n",
+    },
+    "app.warn.unavailable": {
+        "ru": "{name}: скрипт недоступен (см. «Настройки»).\n",
+        "en": "{name}: the script is unavailable (see Settings).\n",
+    },
+    "app.script_unavailable": {"ru": "Скрипт недоступен",
+                               "en": "Script unavailable"},
+    "app.err.internal": {"ru": "Внутренняя ошибка: {val}",
+                         "en": "Internal error: {val}"},
+    "app.close.title": {"ru": "Операция выполняется",
+                        "en": "Operation in progress"},
+    "app.close.text": {
+        "ru": "Инструмент ещё работает.\n\n"
+              "Остановить его и закрыть окно? Программа "
+              "докончит текущий файл, чтобы не повредить его.",
+        "en": "A tool is still running.\n\n"
+              "Stop it and close the window? The program will finish "
+              "the current file first so it is not damaged.",
+    },
+    "app.toast.stopped": {
+        "ru": "Остановлено: {label} ({mins}).\nТекущий файл докончен.",
+        "en": "Stopped: {label} ({mins}).\nThe current file was "
+              "finished.",
+    },
+    "app.toast.remarks": {
+        "ru": "Есть замечания: {label} ({mins}).\nПодробности — в "
+              "журнале.",
+        "en": "Remarks: {label} ({mins}).\nDetails are in the journal.",
+    },
+    "app.toast.done": {
+        "ru": "Готово: {label} ({mins}).\nПодробности — в журнале.",
+        "en": "Done: {label} ({mins}).\nDetails are in the journal.",
+    },
+    "app.toast.error": {
+        "ru": "Ошибка: {label} завершился с кодом {code}.\n"
+              "Подробности — в журнале.",
+        "en": "Error: {label} exited with code {code}.\n"
+              "Details are in the journal.",
+    },
+    "app.cfg.saved_log": {"ru": "Настройки сохранены.\n",
+                          "en": "Settings saved.\n"},
+    "app.cfg.saved_toast": {"ru": "Настройки сохранены",
+                            "en": "Settings saved"},
+    "app.cfg.save_fail": {"ru": "Ошибка сохранения настроек: {e}\n",
+                          "en": "Settings saving failed: {e}\n"},
+    "app.cfg.write_fail": {
+        "ru": "Не удалось сохранить настройки: {exc}\n"
+              "Проверьте права доступа к папке программы и свободное "
+              "место на диске.\n",
+        "en": "Could not save the settings: {exc}\n"
+              "Check the permissions of the program folder and free "
+              "disk space.\n",
+    },
+    "app.log.empty": {"ru": "Журнал пуст — сохранять нечего",
+                      "en": "The journal is empty — nothing to save"},
+    "app.log.filetype_txt": {"ru": "Текст", "en": "Text files"},
+    "app.log.filetype_md": {"ru": "Markdown", "en": "Markdown"},
+    "app.log.save_fail": {"ru": "Ошибка сохранения отчёта: {e}\n",
+                          "en": "Report saving failed: {e}\n"},
+    "app.log.save_fail_toast": {
+        "ru": "Не удалось сохранить отчёт: проверьте папку",
+        "en": "Could not save the report: check the folder",
+    },
+    "app.log.saved_log": {"ru": "Отчёт сохранён: ", "en": "Report saved: "},
+    "app.log.saved_toast": {"ru": "Отчёт сохранён: {name}",
+                            "en": "Report saved: {name}"},
+    "app.open_fail": {"ru": "Не удалось открыть файл: {e}\n",
+                      "en": "Could not open the file: {e}\n"},
+    "app.welcome": {
+        "ru": "TextTools {v} — офлайн-инструменты для авторов. "
+              "Без сети, без AI, файлы на вашем диске.\n"
+              "Выберите раздел слева и инструмент в нём — ход работы и "
+              "результат появятся здесь.\n\n"
+              "Подсказки:\n"
+              "  • Ctrl+1…8 — переход по разделам, Ctrl+F — поиск "
+              "по журналу, Ctrl+S — сохранить настройки;\n"
+              "  • правый клик в любом поле — копировать, вставить, "
+              "вырезать;\n"
+              "  • «Стоп» мягко останавливает операцию — текущий файл "
+              "будет докончен.\n\n"
+              "Безопасность: по умолчанию всё только читает файлы и "
+              "пишет отчёт. Реальная запись — по галочке «Применить», "
+              "с бэкапом .bak рядом с файлом.\n",
+        "en": "TextTools {v} — offline tools for authors. No network, "
+              "no AI, the files stay on your disk.\n"
+              "Pick a section on the left and a tool in it — the "
+              "progress and the result will appear here.\n\n"
+              "Hints:\n"
+              "  • Ctrl+1…8 — jump between sections, Ctrl+F — search "
+              "in the journal, Ctrl+S — save settings;\n"
+              "  • right click in any field — copy, paste, cut;\n"
+              "  • Stop softly halts an operation — the current file "
+              "will be finished first.\n\n"
+              "Safety: by default everything only reads files and "
+              "writes a report. Real writing — by the Apply checkbox, "
+              "with a .bak backup next to the file.\n",
+    },
+    "app.stale.title": {"ru": "TextTools — запускаю свежую копию",
+                        "en": "TextTools — starting the fresh copy"},
+    "app.stale.text": {
+        "ru": "Запущена старая копия {v}:\n{here}\n\n"
+              "Свежая версия {cv} живёт здесь:\n{canon}\n\nОткрываю её.",
+        "en": "An old copy {v} was started:\n{here}\n\n"
+              "The fresh version {cv} lives here:\n{canon}\n\n"
+              "Opening it.",
+    },
+}
+
+STRINGS.update(_APP)
+
 
 

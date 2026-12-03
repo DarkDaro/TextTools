@@ -24,6 +24,8 @@ from tkinter import filedialog
 
 import customtkinter as ctk
 
+from core.i18n import tr
+
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
 import os
@@ -49,6 +51,18 @@ REPORTS_DIR = APP_DIR / "reports"
 HISTORY_FILE = APP_DIR / "logs" / "history.log"  # 01.10: история операций
 STOP_FILE = APP_DIR / "stop.flag"  # 01.10: мягкая остановка (совпадает с core.text_parser)
 LOG_TAB = "Журнал"
+# 03.12: видимые названия вкладок — по языку интерфейса; ключи _tabs
+# остаются русскими LABEL-ами (на них завязаны тесты и горячие клавиши).
+TAB_TITLES = {
+    "Чистка": "tab.clean",
+    "Замены": "tab.replace",
+    "Хранилище": "tab.vault",
+    "Имена персонажей": "tab.names",
+    "Писателям": "tab.writers",
+    "Помодоро": "tab.pomodoro",
+    "Настройки": "tab.settings",
+    "Журнал": "tab.log",
+}
 
 
 def _log_history(detail):
@@ -166,7 +180,7 @@ def _tool_label(cmd):
             return Path(s).stem or s
         except Exception:
             return s
-    return "операция"
+    return tr("app.operation")
 
 
 def _cfg_flag(key, default=True):
@@ -207,7 +221,7 @@ def open_text_file(path, log=None):
     except Exception as e:
         if log is not None:
             try:
-                log(f"Не удалось открыть файл: {e}\n", "err")
+                log(tr("app.open_fail").format(e=e), "err")
             except Exception:
                 pass
         return False
@@ -254,7 +268,7 @@ class Runner:
         # 21.10: тосты, имя инструмента, таймер, пометка реального прогресса
         self.notify_fn = None
         self.status_fn = None
-        self._label = "операция"
+        self._label = tr("app.operation")
         self._t0 = 0.0
         self._had_progress = False
         self._result = None
@@ -270,8 +284,7 @@ class Runner:
         if self.running:
             # 21.10: защита от второго параллельного запуска — сообщение
             # в лог и всплывающий тост со звуком
-            msg = (f"Уже запущено: {self._label}. Дождитесь окончания "
-                   "или нажмите «Стоп».")
+            msg = tr("app.already_running").format(label=self._label)
             self.log_fn(msg + "\n", "warn")
             if self.notify_fn:
                 self.notify_fn(msg, "warn")
@@ -289,13 +302,14 @@ class Runner:
         self.q = queue.Queue()
         threading.Thread(target=self._worker, args=(cmd, cwd), daemon=True).start()
         if self.status_fn:
-            self.status_fn(f"выполняется: {self._label}")
+            self.status_fn(tr("app.status.busy").format(label=self._label))
         # 30.11: тост старта — нажатие всегда видно. Раньше у «тихих»
         # запусков (updater, смоук) между кликом и готовностью не было
         # ни строки на экране, ни прогресса, — выглядело как мёртвая кнопка.
         if self.notify_fn:
             try:
-                self.notify_fn(f"Запущено: {self._label}", "info")
+                self.notify_fn(tr("app.started").format(label=self._label),
+                               "info")
             except Exception:
                 pass
         self.root.after(100, self._poll)
@@ -402,15 +416,16 @@ class Runner:
                 tri = t if t <= 1.2 else 2.4 - t
                 self.progress_bar.set(0.08 + 0.82 * (tri / 1.2))
                 if self.progress_label is not None:
-                    self.progress_label.configure(text="идёт работа…")
+                    self.progress_label.configure(text=tr("app.status.working"))
             if self.status_fn:
                 s = int(time.monotonic() - self._t0)
                 if self._stage:
-                    self.status_fn(f"этап «{self._stage}» идёт "
-                                   f"{self._tick or s} с…")
+                    self.status_fn(tr("app.status.stage").format(
+                        stage=self._stage, t=self._tick or s))
                 else:
-                    self.status_fn(
-                        f"выполняется: {self._label} • {s // 60}:{s % 60:02d}")
+                    self.status_fn(tr("app.status.busy_time").format(
+                        label=self._label,
+                        t=f"{s // 60}:{s % 60:02d}"))
             self.root.after(100, self._poll)
 
     def stop(self):
@@ -425,10 +440,9 @@ class Runner:
         # записи (раньше kill сразу рисковал побить файл в момент записи)
         try:
             STOP_FILE.write_text("stop", encoding="utf-8")
-            self.log_fn("\n[остановка: жду окончания текущего файла…]\n")
+            self.log_fn(tr("app.stop_flag_log"))
             if self.notify_fn:
-                self.notify_fn("Останавливаю операцию — текущий файл "
-                               "будет докончен", "warn")
+                self.notify_fn(tr("app.stopping"), "warn")
         except Exception:
             pass
 
@@ -488,18 +502,14 @@ def run_cmd(cmd, label=None):
         if cmd[1] == "":
             _app.warn_script(
                 "external",
-                "Внешний скрипт не настроен.\n"
-                "Откройте «Настройки» → «Пути к внешним скриптам» "
-                "и нажмите «Найти скрипты» (или укажите путь вручную).\n",
+                tr("app.warn.external_missing"),
                 key=("external", tuple(str(x) for x in cmd[2:])))
             return
         script = _P(cmd[1])
         if not script.is_file():
             _app.warn_script(
                 script.name,
-                f"Скрипт не найден: {cmd[1]}\n"
-                "Нажмите «Найти скрипты» на вкладке «Настройки» "
-                "или укажите правильный путь вручную.\n",
+                tr("app.warn.script_missing").format(path=cmd[1]),
                 key=str(script.resolve()))
             return
         # 26.10 (exe): find_cjk/phrase_check — внутренние скрипты
@@ -524,9 +534,7 @@ def run_cmd(cmd, label=None):
                 else:
                     _app.warn_script(
                         script.name,
-                        "Для внешнего скрипта нужен Python: интерпретатор "
-                        "не найден (PATH).\nУстановите Python и "
-                        "перезапустите программу.\n",
+                        tr("app.warn.need_python"),
                         key=str(script.resolve()))
                     return
     if _app.begin_run():
@@ -534,16 +542,17 @@ def run_cmd(cmd, label=None):
 
 
 # 30.11: русские подписи внутренних инструментов — статус и тосты
-# читаются по-русски, а не именем модуля
+# читаются по-русски, а не именем модуля. 03.12: подпись — tr() по
+# ключу, язык читается на каждый вызов.
 _INTERNAL_LABELS = {
-    "app_check": "полная проверка",
-    "meta_check": "проверка документации",
-    "cli_smoke": "смоук-прогон",
-    "updater": "обновление",
-    "copy_doctor": "копия-доктор",
-    "backup_restore": "бэкапы",
-    "backup_archive": "архивация",
-    "full_check": "проверить всё",
+    "app_check": "app.tool.app_check",
+    "meta_check": "app.tool.meta_check",
+    "cli_smoke": "app.tool.cli_smoke",
+    "updater": "app.tool.updater",
+    "copy_doctor": "app.tool.copy_doctor",
+    "backup_restore": "app.tool.backup_restore",
+    "backup_archive": "app.tool.backup_archive",
+    "full_check": "app.tool.full_check",
 }
 
 
@@ -566,7 +575,7 @@ def run_internal(modname, args):
     # тонал в stderr (у .pyw его никто не видит), и ВСЕ внутренние
     # кнопки (обновление, doctor, смоук…) выглядели молчащими: окно
     # уже занято begin_run, а запуск не начинался и прогресс не шёл.
-    label = _INTERNAL_LABELS.get(modname, modname)
+    label = tr(_INTERNAL_LABELS.get(modname, modname))
     if _app.begin_run():
         try:
             _app.runner.run(cmd, label=label)
@@ -627,8 +636,7 @@ class SidebarNav(ctk.CTkFrame):
         self._logo = ctk.CTkLabel(logo, text="textools", font=FONT_TITLE,
                                   text_color=p["accent"])
         self._logo.pack(anchor="w")
-        self._logo_sub = ctk.CTkLabel(logo, text="текстовые инструменты "
-                                                 "для авторов",
+        self._logo_sub = ctk.CTkLabel(logo, text=tr("app.logo.sub"),
                                       font=FONT_TINY, text_color=p["dim"],
                                       justify="left", anchor="w")
         self._logo_sub.pack(anchor="w")
@@ -648,7 +656,7 @@ class SidebarNav(ctk.CTkFrame):
         """Создать страницу раздела (пока скрыта) и кнопку навигации."""
         page = ctk.CTkFrame(self._pages, fg_color="transparent")
         self._tab_dict[label] = page
-        btn = ctk.CTkButton(self._nav_frame, text=label,
+        btn = ctk.CTkButton(self._nav_frame, text=tr(TAB_TITLES.get(label, label)),
                             anchor="w", height=38, corner_radius=9,
                             fg_color="transparent",
                             hover_color=_pal()["sidebar_hover"],
@@ -656,7 +664,8 @@ class SidebarNav(ctk.CTkFrame):
                             font=FONT_NAV, command=None)
         btn.configure(command=lambda l=label: self._select(l))
         btn.pack(fill="x", pady=2)
-        btn.tooltip_text = f"Перейти в раздел «{label}»"
+        btn.tooltip_text = tr("app.nav.tip").format(label=tr(
+            TAB_TITLES.get(label, label)))
         self._buttons[label] = btn
         # страница становится видимой только когда её выбирают
         return page
@@ -834,7 +843,7 @@ class App(ctk.CTk):
         # 18.09: CTkSegmentedButton.bind не работает — Tooltip на внутренние кнопки
         for ch in tb.winfo_children():
             try:
-                Tooltip(ch, "Светлая или тёмная тема. Выбор сохраняется.")
+                Tooltip(ch, tr("app.theme.tip"))
             except Exception:
                 pass
         # 07.11: тема живёт внизу сайдбара
@@ -850,20 +859,19 @@ class App(ctk.CTk):
         bar.pack(fill="x", padx=4, pady=(8, 0))
         self._status_frame = bar
 
-        self.status = ctk.CTkLabel(bar, text="готов", font=FONT_SMALL,
+        self.status = ctk.CTkLabel(bar, text=tr("app.status.ready"),
+                                   font=FONT_SMALL,
                                    anchor="w")
         self.status.pack(side="left", padx=12, pady=7)
 
         self._stop_btn = ctk.CTkButton(
-            bar, text="Стоп", width=70, height=28, font=FONT_SMALL,
+            bar, text=tr("app.stop"), width=70, height=28, font=FONT_SMALL,
             fg_color=("#fee2e2", "#3b1d1d"),
             hover_color=("#fecaca", "#5b2626"),
             text_color=("#991b1b", "#fecaca"),
             state="disabled", command=self.stop_all)
         self._stop_btn.pack(side="right", padx=(6, 10), pady=5)
-        Tooltip(self._stop_btn, "Мягко остановить операцию: программа "
-                                "завершает текущий файл и корректно "
-                                "заканчивает работу.")
+        Tooltip(self._stop_btn, tr("app.stop.tip"))
 
         self.progress_label = ctk.CTkLabel(bar, text="", font=FONT_SMALL,
                                            width=120, anchor="e",
@@ -934,21 +942,7 @@ class App(ctk.CTk):
         """07.11: приветствие в журнале — версия, правила, горячие клавиши.
         Раньше вкладка «Журнал» встречала новым пользователей пустотой."""
         self._log_panel.append(
-            f"TextTools {APP_VERSION} — офлайн-инструменты для авторов. "
-            "Без сети, без AI, файлы на вашем диске.\n"
-            "Выберите раздел слева и инструмент в нём — ход работы и "
-            "результат появятся здесь.\n\n"
-            "Подсказки:\n"
-            "  • Ctrl+1…8 — переход по разделам, Ctrl+F — поиск "
-            "по журналу, Ctrl+S — сохранить настройки;\n"
-            "  • правый клик в любом поле — копировать, вставить, "
-            "вырезать;\n"
-            "  • «Стоп» мягко останавливает операцию — текущий файл "
-            "будет докончен.\n\n"
-            "Безопасность: по умолчанию всё только читает файлы и "
-            "пишет отчёт. Реальная запись — по галочке «Применить», "
-            "с бэкапом .bak рядом с файлом.\n",
-            "dim")
+            tr("app.welcome").format(v=APP_VERSION), "dim")
 
     def _collect_big_buttons(self):
         # 21.10: реестр «крупных» кнопок инструментов — на время операции
@@ -1090,7 +1084,9 @@ class App(ctk.CTk):
         try:
             st = self._tabs.get("Настройки")
             if st is not None and hasattr(st, "seg_theme"):
-                st.seg_theme.set("Тёмная" if value == "dark" else "Светлая")
+                # 03.12: подписи сегмента переведены — ставим по карте
+                # темы → видимая подпись (st._theme_labels)
+                st.seg_theme.set(st._theme_labels.get(value, value))
         except Exception:
             pass
         p = _pal()
@@ -1120,10 +1116,8 @@ class App(ctk.CTk):
     def _config_write_error(self, exc):
         """04.11: подписка gui_config на сбой записи настроек."""
         self.warn_script(
-            "Настройки",
-            f"Не удалось сохранить настройки: {exc}\n"
-            "Проверьте права доступа к папке программы и свободное "
-            "место на диске.\n",
+            tr("tab.settings"),
+            tr("app.cfg.write_fail").format(exc=exc),
             key="config_save")
 
     def warn_script(self, name, message, key=None):
@@ -1136,10 +1130,11 @@ class App(ctk.CTk):
         if dedup not in self._script_warned:
             self._script_warned.add(dedup)
             self.log_line(message, "err")
-            first = message.splitlines()[0] if message else "Скрипт недоступен"
+            first = (message.splitlines()[0] if message
+                     else tr("app.script_unavailable"))
             self.toast(first, "err")
         else:
-            self.log_line(f"{name}: скрипт недоступен (см. «Настройки»).\n",
+            self.log_line(tr("app.warn.unavailable").format(name=name),
                           "warn")
 
     # 21.10: активные тосты — новые выстраиваются стопкой выше предыдущих
@@ -1209,7 +1204,7 @@ class App(ctk.CTk):
         .pyw нет, — кнопка выглядела молчащей. Теперь: строка в журнал,
         тост с ошибкой и traceback в stderr, если он есть."""
         import traceback
-        msg = f"Внутренняя ошибка: {val}"
+        msg = tr("app.err.internal").format(val=val)
         try:
             self.log_line(msg + "\n", "err")
         except Exception:
@@ -1231,8 +1226,7 @@ class App(ctk.CTk):
         if self.runner.running or self._bg_active:
             label = (self.runner._label if self.runner.running
                      else self._bg_label)
-            msg = (f"Уже запущено: {label}. Дождитесь окончания "
-                   "или нажмите «Стоп».")
+            msg = tr("app.already_running").format(label=label)
             self.log_line(msg + "\n", "warn")
             self.toast(msg, "warn")
             return False
@@ -1250,8 +1244,8 @@ class App(ctk.CTk):
         Ведёт себя как обычный запуск: блокирует кнопки, включает «Стоп»,
         показывает время в статусе."""
         if self.runner.running or self._bg_active:
-            msg = (f"Уже запущено: {self._bg_label or self.runner._label}. "
-                   "Дождитесь окончания или нажмите «Стоп».")
+            msg = tr("app.already_running").format(
+                label=self._bg_label or self.runner._label)
             self.log_line(msg + "\n", "warn")
             self.toast(msg, "warn")
             return False
@@ -1264,7 +1258,7 @@ class App(ctk.CTk):
             self._stop_btn.configure(state="normal")
         except Exception:
             pass
-        self.status.configure(text=f"выполняется: {label}")
+        self.status.configure(text=tr("app.status.busy").format(label=label))
         if _cfg_flag("jump_log", True) and self._current_tab != LOG_TAB:
             self._goto_tab(LOG_TAB)
         self._bg_job = self.after(100, self._bg_pulse)
@@ -1277,13 +1271,13 @@ class App(ctk.CTk):
         try:
             s = int(time.monotonic() - self._bg_t0)
             self.status.configure(
-                text=f"выполняется: {self._bg_label} • "
-                     f"{s // 60}:{s % 60:02d}")
+                text=tr("app.status.busy_time").format(
+                    label=self._bg_label, t=f"{s // 60}:{s % 60:02d}"))
             if self.progress_bar is not None:
                 t = (time.monotonic() - self._bg_t0) % 2.4
                 tri = t if t <= 1.2 else 2.4 - t
                 self.progress_bar.set(0.08 + 0.82 * (tri / 1.2))
-                self.progress_label.configure(text="идёт работа…")
+                self.progress_label.configure(text=tr("app.status.working"))
         except Exception:
             pass
         self._bg_job = self.after(100, self._bg_pulse)
@@ -1312,7 +1306,8 @@ class App(ctk.CTk):
             self.progress_bar.set(0)
             self.progress_label.configure(text="")
             self.status.configure(
-                text="остановлено" if was_stopped else "готов")
+                text=tr("app.status.stopped") if was_stopped
+                else tr("app.status.ready"))
         except Exception:
             pass
         try:
@@ -1337,8 +1332,8 @@ class App(ctk.CTk):
                 proc.terminate()
             except Exception:
                 pass
-        self.log_line("\n[остановка фоновой задачи…]\n")
-        self.toast("Останавливаю фоновую задачу", "warn")
+        self.log_line(tr("app.bg_stop_flag"))
+        self.toast(tr("app.bg_stopping"), "warn")
 
     def _set_busy(self, busy):
         """21.10: блокировка кнопок инструментов на время операции.
@@ -1359,10 +1354,8 @@ class App(ctk.CTk):
                 if _cfg_flag("confirm_close", True):
                     from tkinter import messagebox
                     if not messagebox.askyesno(
-                            "Операция выполняется",
-                            "Инструмент ещё работает.\n\n"
-                            "Остановить его и закрыть окно? Программа "
-                            "докончит текущий файл, чтобы не повредить его.",
+                            tr("app.close.title"),
+                            tr("app.close.text"),
                             icon="warning", parent=self):
                         return
                 self.runner._closing = True
@@ -1414,12 +1407,12 @@ class App(ctk.CTk):
             self._stop_btn.configure(state="disabled")
         except Exception:
             pass
-        label = getattr(self.runner, "_label", "операция")
+        label = getattr(self.runner, "_label", tr("app.operation"))
         mins = f"{int(elapsed) // 60}:{int(elapsed) % 60:02d}"
         if stopped:
-            self.status.configure(text="остановлено")
-            self.toast(f"Остановлено: {label} ({mins}).\n"
-                       "Текущий файл докончен.", "warn")
+            self.status.configure(text=tr("app.status.stopped"))
+            self.toast(tr("app.toast.stopped").format(label=label,
+                                                      mins=mins), "warn")
             return
         # 25.10: для find_cjk код 1 — штатные находки, а не сбой.
         # 04.11: то же для obsidian-check — найденные ERROR это результат
@@ -1432,24 +1425,25 @@ class App(ctk.CTk):
         if code == 1 and label in ("find_cjk", "obsidian_check",
                                    "phrase_check", "full_check",
                                    "echo_finder", "ai_scan"):
-            self.status.configure(text="есть замечания")
+            self.status.configure(text=tr("app.status.remarks"))
             _toast_beep("warn")
             if _cfg_flag("toast_done", True):
                 self.toast(
-                    f"Есть замечания: {label} ({mins}).\n"
-                    "Подробности — в журнале.", "warn", beep=False)
+                    tr("app.toast.remarks").format(label=label,
+                                                   mins=mins),
+                    "warn", beep=False)
             return
         if code == 0:
-            self.status.configure(text="готов")
+            self.status.configure(text=tr("app.status.ready"))
             _toast_beep("ok")  # звук независим от тоста завершения
             if _cfg_flag("toast_done", True):
                 self.toast(
-                    f"Готово: {label} ({mins}).\nПодробности — в журнале.",
+                    tr("app.toast.done").format(label=label, mins=mins),
                     "ok", beep=False)
         else:
-            self.status.configure(text=f"готов (код {code})")
-            self.toast(f"Ошибка: {label} завершился с кодом {code}.\n"
-                       "Подробности — в журнале.", "err")
+            self.status.configure(text=tr("app.status.code").format(code=code))
+            self.toast(tr("app.toast.error").format(label=label, code=code),
+                       "err")
 
     # --- горячие клавиши ---
 
@@ -1475,10 +1469,10 @@ class App(ctk.CTk):
         from gui_config import save
         try:
             save()
-            self.log_line("Настройки сохранены.\n", "ok")
-            self.toast("Настройки сохранены", "ok", beep=False)
+            self.log_line(tr("app.cfg.saved_log"), "ok")
+            self.toast(tr("app.cfg.saved_toast"), "ok", beep=False)
         except Exception as e:
-            self.log_line(f"Ошибка сохранения настроек: {e}\n", "err")
+            self.log_line(tr("app.cfg.save_fail").format(e=e), "err")
         return "break"
 
     def _save_report(self, text=None):
@@ -1486,24 +1480,26 @@ class App(ctk.CTk):
             text = self._log_panel.get_text()
         text = (text or "").strip()
         if not text:
-            self.toast("Журнал пуст — сохранять нечего", "warn", beep=False)
+            self.toast(tr("app.log.empty"), "warn", beep=False)
             return
         base = self._reports_dir()
         pth = filedialog.asksaveasfilename(
             initialdir=str(base), defaultextension=".txt",
-            filetypes=[("Текст", "*.txt"), ("Markdown", "*.md")])
+            filetypes=[(tr("app.log.filetype_txt"), "*.txt"),
+                       (tr("app.log.filetype_md"), "*.md")])
         if not pth:
             return
         try:
             Path(pth).write_text(text, encoding="utf-8")
         except Exception as e:
-            self.log_line(f"Ошибка сохранения отчёта: {e}\n", "err")
-            self.toast("Не удалось сохранить отчёт: проверьте папку",
+            self.log_line(tr("app.log.save_fail").format(e=e), "err")
+            self.toast(tr("app.log.save_fail_toast"),
                        "err")
             return
-        self.log_line("Отчёт сохранён: ", "ok")
+        self.log_line(tr("app.log.saved_log"), "ok")
         self.log_line(f"{pth}\n")
-        self.toast(f"Отчёт сохранён: {Path(pth).name}", "ok", beep=False)
+        self.toast(tr("app.log.saved_toast").format(name=Path(pth).name),
+                   "ok", beep=False)
         # 06.11: «Открывать отчёт после сохранения» — файл сразу на экране
         if _cfg_flag("ui.report_open", False):
             open_text_file(Path(pth), self.log_line)
@@ -1576,9 +1572,9 @@ def _stale_redirect():
             _r = tk.Tk()
             _r.withdraw()
             messagebox.showinfo(
-                "TextTools — запускаю свежую копию",
-                f"Запущена старая копия {APP_VERSION}:\n{HERE}\n\n"
-                f"Свежая версия {can_ver} живёт здесь:\n{canon}\n\nОткрываю её.")
+                tr("app.stale.title"),
+                tr("app.stale.text").format(v=APP_VERSION, here=HERE,
+                                            cv=can_ver, canon=canon))
             _r.destroy()
         except Exception:
             pass

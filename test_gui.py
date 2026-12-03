@@ -879,6 +879,30 @@ def main():
                 check(f"«{want}» на экране",
                       want in texts,
                       str([t for t in texts if want.split()[0] in t][:4]))
+
+            # 03.12: шапка и каркас — навигация, статус, «Стоп», лого
+            for want in ("Cleanup", "Replace", "Vault", "Characters",
+                         "Writers", "Pomodoro", "Settings", "Journal"):
+                check(f"вкладка «{want}» в навигации",
+                      want in texts, "")
+            check("статус «ready»",
+                  app2.status.cget("text") == "ready",
+                  app2.status.cget("text"))
+            check("кнопка «Stop»",
+                  app2._stop_btn.cget("text") == "Stop",
+                  app2._stop_btn.cget("text"))
+            check("подзаголовок лого переведён",
+                  app2.nb._logo_sub.cget("text")
+                  == "text tools for authors",
+                  app2.nb._logo_sub.cget("text"))
+            check("навигация «Журнал» переведена",
+                  app2.nb._buttons["Журнал"].cget("text") == "Journal",
+                  app2.nb._buttons["Журнал"].cget("text"))
+            check("приветствие журнала по-английски",
+                  "offline tools for authors"
+                  in app2._log_panel.get_text(), "")
+            check("Ctrl+7 всё ещё ведёт на «Журнал» (ключи русские)",
+                  list(app2._tabs)[-1] == "Журнал", str(list(app2._tabs)))
         finally:
             app2.destroy()
             gui_config.CFG.set("ui_lang", "ru")
