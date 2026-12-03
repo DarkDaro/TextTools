@@ -63,3 +63,981 @@ def tr(key, lang=None):
     if lang is None:
         lang = get_ui_lang()
     return item.get(lang) or item.get("ru") or key
+
+
+# Вкладка «Настройки» — полный заход (01.12, docs/LOC_PLAN.md): секции,
+# подписи полей, подсказки, кнопки, диалоги. Логи инструментов остаются
+# русскими по границе плана («язык редактора-человека»); переведены
+# статичные строки интерфейса и тосты-ответы самой вкладки.
+_SETTINGS = {
+    "settings.help": {
+        "ru": "Внешние скрипты (эмодзи, замены, имена, refile) лежат "
+              "отдельно от textools. Пресет «Авто» ищет их рядом с "
+              "проектом и подставляет пути; «Вручную» оставляет поля "
+              "как есть; «Выкл» отключает внешние инструменты. Все "
+              "настройки сохраняются автоматически.",
+        "en": "External scripts (emoji, replacements, names, refile) "
+              "live apart from textools. The Auto preset looks for "
+              "them next to the project and fills the paths; Manual "
+              "leaves the fields as they are; Off disables external "
+              "tools. Every setting is saved automatically.",
+    },
+    "settings.section.scripts": {
+        "ru": "Пути к внешним скриптам",
+        "en": "External script paths",
+    },
+    "settings.scripts.preset": {
+        "ru": "Пресет:", "en": "Preset:",
+    },
+    "settings.preset.auto": {
+        "ru": "Авто", "en": "Auto",
+    },
+    "settings.preset.manual": {
+        "ru": "Вручную", "en": "Manual",
+    },
+    "settings.preset.off": {
+        "ru": "Выкл", "en": "Off",
+    },
+    "settings.scripts.tip.auto": {
+        "ru": "Путь к скрипту. Авто: {default}",
+        "en": "Script path. Auto: {default}",
+    },
+    "settings.scripts.tip.manual": {
+        "ru": "Путь к скрипту. Автопоиск не нашёл файл — укажите "
+              "вручную или нажмите «Найти скрипты».",
+        "en": "Script path. Auto-search found no file — enter it "
+              "manually or press Find scripts.",
+    },
+    "settings.scripts.hint.empty": {
+        "ru": "Пусто = автопоиск рядом с проектом; если скрипт лежит "
+              "в другом месте, укажите путь вручную.",
+        "en": "Empty = auto-search next to the project; if the script "
+              "lives elsewhere, enter the path manually.",
+    },
+    "settings.scripts.find": {
+        "ru": "Найти скрипты", "en": "Find scripts",
+    },
+    "settings.scripts.find.tt": {
+        "ru": "Найти скрипты в знакомых папках рядом с проектом и "
+              "заполнить пустые поля.",
+        "en": "Look for scripts in the known folders next to the "
+              "project and fill empty fields.",
+    },
+    "settings.scripts.check": {
+        "ru": "Проверить пути", "en": "Check paths",
+    },
+    "settings.scripts.check.tt": {
+        "ru": "Проверить все пути: настроен ли скрипт и существует "
+              "ли файл.",
+        "en": "Verify every path: is the script configured and does "
+              "the file exist.",
+    },
+    "settings.section.common": {
+        "ru": "Общее", "en": "General",
+    },
+    "settings.common.vault": {
+        "ru": "Vault по умолчанию:", "en": "Default vault:",
+    },
+    "settings.common.vault.tt": {
+        "ru": "Подставляется в пустые поля папок на других вкладках "
+              "(тексты, хранилище, проверки).",
+        "en": "Substituted into empty folder fields on other tabs "
+              "(texts, vault, checks).",
+    },
+    "settings.common.vault.hint": {
+        "ru": "Пусто = поля хранилища остаются пустыми.",
+        "en": "Empty = vault fields stay empty.",
+    },
+    "settings.common.show_cmd": {
+        "ru": "Показывать команды в логе", "en": "Show commands in log",
+    },
+    "settings.common.show_cmd.tt": {
+        "ru": "Показывать в окне вывода командную строку перед "
+              "результатом.",
+        "en": "Show the command line in the output window before the "
+              "result.",
+    },
+    "settings.common.jump_log": {
+        "ru": "Переходить в журнал при запуске",
+        "en": "Jump to the log on start",
+    },
+    "settings.common.jump_log.tt": {
+        "ru": "После нажатия кнопки инструмента открывается вкладка "
+              "«Журнал» с ходом работы. Без галочки остаётесь на "
+              "текущей вкладке.",
+        "en": "After pressing a tool button the Log tab opens with "
+              "the progress. Without the box you stay on the current "
+              "tab.",
+    },
+    "settings.common.sound": {
+        "ru": "Звуковые сигналы", "en": "Sound alerts",
+    },
+    "settings.common.sound.tt": {
+        "ru": "Короткие системные звуки: ошибка операции, «Уже "
+              "запущено», завершение. С ошибкой звук всегда заметный.",
+        "en": "Short system sounds: operation error, already running, "
+              "finish. Errors are always clearly audible.",
+    },
+    "settings.common.toast_done": {
+        "ru": "Тост при завершении", "en": "Toast on finish",
+    },
+    "settings.common.toast_done.tt": {
+        "ru": "Всплывающее сообщение «Готово: инструмент» справа "
+              "снизу экрана. Ошибки и предупреждения показываются "
+              "независимо от этой галочки.",
+        "en": "A popup Done: tool in the bottom-right corner. Errors "
+              "and warnings are shown regardless of this box.",
+    },
+    "settings.common.editor": {
+        "ru": "Редактор (путь к программе):", "en": "Editor (program path):",
+    },
+    "settings.common.optional": {
+        "ru": "необязательно", "en": "optional",
+    },
+    "settings.common.editor.tt": {
+        "ru": "Чем открывать конфиг, журнал операций и список "
+              "паразитов: путь к редактору (например notepad++). "
+              "Пусто = Блокнот на Windows, системный способ на "
+              "других ОС.",
+        "en": "What opens the config, operation log and parasite "
+              "list: a path to an editor (for example notepad++). "
+              "Empty = Notepad on Windows, the system opener "
+              "elsewhere.",
+    },
+    "settings.common.toast_ms": {
+        "ru": "Тост, мс:", "en": "Toast, ms:",
+    },
+    "settings.common.toast_ms.tt": {
+        "ru": "Сколько висит всплывающее сообщение: 1500–15000 мс "
+              "(по умолчанию 4200). Применяется к следующим тостам "
+              "без перезапуска.",
+        "en": "How long a popup stays: 1500–15000 ms (default 4200). "
+              "Applies to the next toasts without a restart.",
+    },
+    "settings.common.stop_wait": {
+        "ru": "Ожидание «Стоп», сек:", "en": "Stop wait, sec:",
+    },
+    "settings.common.stop_wait.tt": {
+        "ru": "Сколько программа ждёт окончания текущего файла после "
+              "нажатия «Стоп» перед принудительной остановкой: "
+              "5–60 (по умолчанию 15).",
+        "en": "How long the program waits for the current file to "
+              "finish after pressing Stop before a hard stop: "
+              "5–60 (default 15).",
+    },
+    "settings.common.review_to": {
+        "ru": "Витрина, мин:", "en": "Showcase, min:",
+    },
+    "settings.common.review_to.tt": {
+        "ru": "Сколько ждать сбора вхождений для витрины штампов: "
+              "1–60 минут (по умолчанию 10). Для очень больших "
+              "хранилищ увеличьте.",
+        "en": "How long to collect occurrences for the cliche "
+              "showcase: 1–60 minutes (default 10). Increase it for "
+              "very large vaults.",
+    },
+    "settings.common.fuse_mb": {
+        "ru": "Предохранитель: файл, МБ:", "en": "Fuse: file, MB:",
+    },
+    "settings.common.fuse_mb.tt": {
+        "ru": "Файлы крупнее N МБ обход хранилища пропускает и "
+              "сообщает в журнале (по умолчанию 64). 0 — "
+              "предохранитель выключен. Растёт и на CLI: --max-mb "
+              "перекрывает это значение.",
+        "en": "Files larger than N MB are skipped by the vault walk "
+              "and reported in the log (default 64). 0 disables the "
+              "fuse. Applies to the CLI too: --max-mb overrides it.",
+    },
+    "settings.common.fuse_min": {
+        "ru": "Предохранитель: время, мин:", "en": "Fuse: time, min:",
+    },
+    "settings.common.fuse_min.tt": {
+        "ru": "Обход хранилища сам останавливается через N минут "
+              "(по умолчанию 20) — как кнопка «Стоп», только "
+              "срабатывает сама. 0 — выключить. На CLI перекрывается "
+              "флагом --max-min.",
+        "en": "The vault walk stops on its own after N minutes "
+              "(default 20) — like the Stop button, but automatic. "
+              "0 disables it. The CLI flag --max-min overrides it.",
+    },
+}
+
+STRINGS.update(_SETTINGS)
+
+
+def add_many(keys):
+    """Пополнить словарь пакетом (для больших заходов перевода)."""
+    STRINGS.update(keys)
+
+
+_SETTINGS_2 = {
+    "settings.section.checks": {
+        "ru": "Проверки заметок", "en": "Note checks",
+    },
+    "settings.checks.cjk_ext": {
+        "ru": "Расширения для иероглифов:", "en": "Extensions for CJK:",
+    },
+    "settings.checks.cjk_ext.tt": {
+        "ru": "Список расширений для поиска иероглифов через запятую. "
+              "Пусто = стандартный набор: .md, .txt, .json, .yaml "
+              "и другие текстовые файлы.",
+        "en": "Comma-separated extensions for CJK search. Empty = the "
+              "standard set: .md, .txt, .json, .yaml and other text "
+              "files.",
+    },
+    "settings.checks.obs_no_bak": {
+        "ru": "Валидатор Obsidian: не создавать .bak",
+        "en": "Obsidian validator: do not create .bak",
+    },
+    "settings.checks.obs_no_bak.tt": {
+        "ru": "Для папок под git: историю хранит сам git, копии .bak "
+              "рядом с заметками не нужны. Внимание: без бэкапа "
+              "откатить правку будет нечем.",
+        "en": "For git-managed folders: git keeps the history, .bak "
+              "copies next to notes are redundant. Careful: without a "
+              "backup there is nothing to roll back with.",
+    },
+    "settings.checks.hint": {
+        "ru": "Расширения и поведение .bak применяются к карточкам "
+              "«Валидатор заметок Obsidian» и «Иероглифы и порча "
+              "кодировки» на вкладке «Хранилище».",
+        "en": "The extensions and the .bak behavior apply to the "
+              "Obsidian note validator and CJK/encoding cards on the "
+              "Vault tab.",
+    },
+    "settings.section.view": {
+        "ru": "Вид и журнал", "en": "Look and log",
+    },
+    "settings.view.report_dir": {
+        "ru": "Папка отчётов:", "en": "Reports folder:",
+    },
+    "settings.view.report_dir.tt": {
+        "ru": "Куда предлагать сохранение отчётов из журнала. "
+              "Пусто = reports/ рядом с программой.",
+        "en": "Where to offer saving reports from the log. "
+              "Empty = reports/ next to the program.",
+    },
+    "settings.view.report_dir.hint": {
+        "ru": "Пусто = reports/ рядом с программой.",
+        "en": "Empty = reports/ next to the program.",
+    },
+    "settings.view.log_limit": {
+        "ru": "Строк в журнале:", "en": "Lines in log:",
+    },
+    "settings.view.log_limit.tt": {
+        "ru": "Сколько последних строк хранить в окне журнала. "
+              "Старые строки сверх лимита убираются только из окна, "
+              "файлы не затрагиваются. По умолчанию 5000.",
+        "en": "How many recent lines the log window keeps. Lines over "
+              "the limit leave the window only, files are untouched. "
+              "Default 5000.",
+    },
+    "settings.view.scale": {
+        "ru": "Масштаб интерфейса:", "en": "Interface scale:",
+    },
+    "settings.view.scale.tt": {
+        "ru": "Масштаб всех элементов окна: от 0.5 до 2.0 "
+              "(например 1.25 для больших мониторов). Применяется "
+              "после перезапуска программы.",
+        "en": "Scale of every window element: 0.5 to 2.0 (for example "
+              "1.25 on large monitors). Applied after a restart.",
+    },
+    "settings.view.font_family": {
+        "ru": "Шрифт интерфейса:", "en": "Interface font:",
+    },
+    "settings.view.font_family.tt": {
+        "ru": "Семейство шрифта интерфейса. Пусто = Segoe UI "
+              "(стандарт Windows). Примеры: Arial, Tahoma. "
+              "Применяется после перезапуска.",
+        "en": "Font family of the interface. Empty = Segoe UI (the "
+              "Windows standard). Examples: Arial, Tahoma. Applied "
+              "after a restart.",
+    },
+    "settings.view.font_size": {
+        "ru": "Размер:", "en": "Size:",
+    },
+    "settings.view.font_size.tt": {
+        "ru": "Базовый размер шрифта интерфейса: от 8 до 24 "
+              "(по умолчанию 12; заголовки и подписи масштабируются "
+              "от него). Применяется после перезапуска.",
+        "en": "Base interface font size: 8 to 24 (default 12; "
+              "headings and labels scale from it). Applied after a "
+              "restart.",
+    },
+    "settings.view.mono_family": {
+        "ru": "Шрифт журнала и путей:", "en": "Log and path font:",
+    },
+    "settings.view.mono_family.tt": {
+        "ru": "Моноширинный шрифт журнала и полей путей. Пусто = "
+              "Consolas. Альтернативы: Courier New, Lucida Console. "
+              "Применяется после перезапуска.",
+        "en": "Monospace font of the log and path fields. Empty = "
+              "Consolas. Alternatives: Courier New, Lucida Console. "
+              "Applied after a restart.",
+    },
+    "settings.view.hist_limit": {
+        "ru": "Путей в истории поля:", "en": "Paths in field history:",
+    },
+    "settings.view.hist_limit.tt": {
+        "ru": "Сколько недавних путей хранить для каждого поля "
+              "(меню ▾): от 3 до 50, по умолчанию 10.",
+        "en": "How many recent paths each field keeps (the ▾ menu): "
+              "3 to 50, default 10.",
+    },
+    "settings.view.theme": {
+        "ru": "Тема:", "en": "Theme:",
+    },
+    "settings.theme.light": {
+        "ru": "Светлая", "en": "Light",
+    },
+    "settings.theme.dark": {
+        "ru": "Тёмная", "en": "Dark",
+    },
+    "settings.view.log_wrap": {
+        "ru": "Переносить длинные строки в журнале",
+        "en": "Wrap long lines in the log",
+    },
+    "settings.view.log_wrap.tt": {
+        "ru": "Длинные строки отчёта переносятся на следующую "
+              "строку. Без галочки строка уезжает за край и смотрится "
+              "горизонтальной прокруткой. Применяется сразу, без "
+              "перезапуска.",
+        "en": "Long report lines wrap to the next line. Without the "
+              "box a line runs past the edge and needs horizontal "
+              "scrolling. Applied at once, no restart.",
+    },
+    "settings.view.report_open": {
+        "ru": "Открывать отчёт после сохранения",
+        "en": "Open report after saving",
+    },
+    "settings.view.report_open.tt": {
+        "ru": "Кнопка «Отчёт» на вкладке «Журнал»: после сохранения "
+              "файл сразу открывается в редакторе (настройка "
+              "«Редактор» на вкладке «Общее»), не надо искать его "
+              "в папке.",
+        "en": "The Report button on the Log tab: after saving the "
+              "file opens in your editor right away (the Editor "
+              "setting on the General tab) — no need to find it in "
+              "the folder.",
+    },
+    "settings.view.confirm_close": {
+        "ru": "Спрашивать при закрытии во время работы",
+        "en": "Ask before closing while working",
+    },
+    "settings.view.confirm_close.tt": {
+        "ru": "Если нажать крестик, пока инструмент ещё пишет файлы, "
+              "программа спросит подтверждение и предложит мягкую "
+              "остановку. Без галочки окно закрывается сразу.",
+        "en": "If you close the window while a tool is still writing "
+              "files, the program asks for confirmation and offers a "
+              "soft stop. Without the box the window closes at once.",
+    },
+    "settings.view.remember_geometry": {
+        "ru": "Запоминать размер окна", "en": "Remember window size",
+    },
+    "settings.view.remember_geometry.tt": {
+        "ru": "Сохранять ширину, высоту и положение окна между "
+              "запусками. Если окно уехало за край, снимите галочку "
+              "или нажмите «Сбросить размер окна».",
+        "en": "Keep the window width, height and position between "
+              "runs. If the window drifted off-screen, clear the box "
+              "or press Reset window size.",
+    },
+    "settings.view.remember_tab": {
+        "ru": "Открывать последнюю вкладку", "en": "Open the last tab",
+    },
+    "settings.view.remember_tab.tt": {
+        "ru": "При запуске возвращаться на тот раздел, где вы "
+              "закончили. Без галочки всегда открывается первая "
+              "вкладка.",
+        "en": "On start, return to the section where you finished. "
+              "Without the box the first tab always opens.",
+    },
+    "settings.view.reset_geometry": {
+        "ru": "Сбросить размер окна", "en": "Reset window size",
+    },
+    "settings.view.reset_geometry.tt": {
+        "ru": "Вернуть окно к рабочему размеру по центру экрана, "
+              "если оно уехало за край или стало слишком маленьким.",
+        "en": "Bring the window back to a working size, centered, if "
+              "it drifted off-screen or became too small.",
+    },
+    "settings.lang.toast.text": {
+        "ru": "Язык текстов: {code} (правила применит следующий "
+              "запуск инструментов)",
+        "en": "Text language: {code} (the rules apply on the next "
+              "tool run)",
+    },
+    "settings.lang.toast.ui": {
+        "ru": "Язык интерфейса: {code} — вкладки переводятся по "
+              "пайплайну (docs/LOC_PLAN.md), часть строк пока на "
+              "русском",
+        "en": "Interface language: {code} — tabs are translated by "
+              "the pipeline (docs/LOC_PLAN.md), some strings are "
+              "still Russian",
+    },
+    "settings.view.theme.fail": {
+        "ru": "Тема не переключилась: {e}",
+        "en": "Theme did not switch: {e}",
+    },
+    "settings.section.pomo": {
+        "ru": "Помодоро (таймер писателя)",
+        "en": "Pomodoro (writer timer)",
+    },
+    "settings.pomo.work": {
+        "ru": "Работа, мин:", "en": "Work, min:",
+    },
+    "settings.pomo.work.tt": {
+        "ru": "Длительность сфокусированной работы: целое число от 1 "
+              "до 240. Пусто или не число — классические 25. Новая "
+              "длительность берёт следующая фаза; пока таймер стоит "
+              "в начале фазы — сразу.",
+        "en": "Length of focused work: an integer 1 to 240. Empty or "
+              "not a number — the classic 25. The next phase takes "
+              "the new length; if the timer sits at a phase start — "
+              "at once.",
+    },
+    "settings.pomo.short": {
+        "ru": "Короткий перерыв, мин:", "en": "Short break, min:",
+    },
+    "settings.pomo.short.tt": {
+        "ru": "Пауза после каждого помидора: целое число от 1 до "
+              "240. Пусто или не число — классические 5.",
+        "en": "The pause after each pomodoro: an integer 1 to 240. "
+              "Empty or not a number — the classic 5.",
+    },
+    "settings.pomo.long": {
+        "ru": "Длинный перерыв, мин:", "en": "Long break, min:",
+    },
+    "settings.pomo.long.tt": {
+        "ru": "Отдых после всей серии помидоров: целое число от 1 "
+              "до 240. Пусто или не число — классические 15.",
+        "en": "The rest after the whole pomodoro series: an integer "
+              "1 to 240. Empty or not a number — the classic 15.",
+    },
+    "settings.pomo.rounds": {
+        "ru": "Помидоров до длинного перерыва:",
+        "en": "Pomodoros before the long break:",
+    },
+    "settings.pomo.rounds.tt": {
+        "ru": "Сколько помидоров в серии: от 1 до 12. Пусто или не "
+              "число — классические 4.",
+        "en": "How many pomodoros in a series: 1 to 12. Empty or not "
+              "a number — the classic 4.",
+    },
+    "settings.pomo.preset": {
+        "ru": "Пресет:", "en": "Preset:",
+    },
+    "settings.pomo.preset25": {
+        "ru": "25/5 (классика)", "en": "25/5 (classic)",
+    },
+    "settings.pomo.preset25.tt": {
+        "ru": "Классический Помодоро: 25 работы, 5 перерыв, "
+              "15 длинный после 4 помидоров.",
+        "en": "The classic Pomodoro: 25 work, 5 break, 15 long after "
+              "4 pomodoros.",
+    },
+    "settings.pomo.preset50": {
+        "ru": "50/10", "en": "50/10",
+    },
+    "settings.pomo.preset50.tt": {
+        "ru": "Режим 50/10: 50 работы, 10 перерыв, 30 длинный после "
+              "4 помидоров — длинные интервалы глубокой работы.",
+        "en": "The 50/10 mode: 50 work, 10 break, 30 long after "
+              "4 pomodoros — long stretches of deep work.",
+    },
+    "settings.pomo.auto_break": {
+        "ru": "Автоматически начинать перерыв",
+        "en": "Start breaks automatically",
+    },
+    "settings.pomo.auto_break.tt": {
+        "ru": "Фаза работы кончилась — перерыв стартует сам, чтобы "
+              "отдохнуть не забыть.",
+        "en": "The work phase is over — the break starts by itself, "
+              "so the rest is never forgotten.",
+    },
+    "settings.pomo.auto_work": {
+        "ru": "Автоматически начинать работу",
+        "en": "Start work automatically",
+    },
+    "settings.pomo.auto_work.tt": {
+        "ru": "Перерыв кончился — новая работа стартует сама. По "
+              "умолчанию выключено: когда садиться писать, решает "
+              "автор.",
+        "en": "The break is over — new work starts by itself. Off by "
+              "default: when to sit down and write is the author's "
+              "call.",
+    },
+    "settings.pomo.sound": {
+        "ru": "Звук в конце фазы", "en": "Sound at phase end",
+    },
+    "settings.pomo.sound.tt": {
+        "ru": "В конце фазы — системный звук и всплывающая "
+              "подсказка. Общий звук программы (галочка «Звуковые "
+              "сигналы» в «Общем») тоже учитывается.",
+        "en": "At the end of a phase — a system sound and a popup. "
+              "The app-wide sound (the Sound alerts box in General) "
+              "is respected too.",
+    },
+    "settings.pomo.hint": {
+        "ru": "Правка применяется к следующей фазе; пока таймер "
+              "стоит в начале фазы, новая длительность видна сразу. "
+              "Кнопки таймера и счётчики дня — на вкладке "
+              "«Помодоро».",
+        "en": "A change applies to the next phase; if the timer sits "
+              "at a phase start, the new length shows at once. Timer "
+              "buttons and day counters live on the Pomodoro tab.",
+    },
+    "settings.section.save": {
+        "ru": "Сохранение настроек", "en": "Settings storage",
+    },
+    "settings.save.hint": {
+        "ru": "Все настройки сохраняются автоматически при каждом "
+              "изменении (путь, галочка, тема). Кнопки ниже — для "
+              "ручного управления.",
+        "en": "Every setting is saved automatically on each change "
+              "(path, box, theme). The buttons below are for manual "
+              "control.",
+    },
+    "settings.save.now": {
+        "ru": "Сохранить сейчас", "en": "Save now",
+    },
+    "settings.save.now.tt": {
+        "ru": "Принудительно записать все текущие значения в "
+              "gui_config.json.",
+        "en": "Force-write all current values into gui_config.json.",
+    },
+    "settings.save.open_cfg": {
+        "ru": "Открыть конфиг", "en": "Open config",
+    },
+    "settings.save.open_cfg.tt": {
+        "ru": "Открыть файл настроек в Блокноте. Можно править "
+              "вручную; изменения подхватятся после перезапуска.",
+        "en": "Open the settings file in Notepad. It can be edited "
+              "by hand; changes are picked up after a restart.",
+    },
+    "settings.save.reset_all": {
+        "ru": "Сбросить всё", "en": "Reset all",
+    },
+    "settings.save.reset_all.tt": {
+        "ru": "Очистить все сохранённые настройки (пути, галочки, "
+              "тема). Действие спрашивает подтверждение; после "
+              "сброса перезапустите программу.",
+        "en": "Clear every saved setting (paths, boxes, theme). The "
+              "action asks for confirmation; after a reset restart "
+              "the program.",
+    },
+    "settings.reset.dialog.title": {
+        "ru": "Сброс настроек", "en": "Reset settings",
+    },
+    "settings.reset.dialog.text": {
+        "ru": "Очистить все сохранённые настройки?\n\nПути, галочки "
+              "и тема будут удалены. Тексты и бэкапы не "
+              "затрагиваются.",
+        "en": "Clear every saved setting?\n\nPaths, boxes and the "
+              "theme will be removed. Texts and backups are not "
+              "touched.",
+    },
+}
+
+STRINGS.update(_SETTINGS_2)
+
+
+_SETTINGS_3 = {
+    "settings.section.backups": {
+        "ru": "Обслуживание бэкапов (.bak и md_replace_backups)",
+        "en": "Backup care (.bak and md_replace_backups)",
+    },
+    "settings.bak.dir": {
+        "ru": "Папка хранилища:", "en": "Vault folder:",
+    },
+    "settings.bak.dir.tt": {
+        "ru": "Папка, в которой искать .bak рядом с файлами и снимки "
+              "md_replace_backups.",
+        "en": "The folder to look for .bak files next to the texts "
+              "and md_replace_backups snapshots.",
+    },
+    "settings.bak.file": {
+        "ru": "Файл (необязательно):", "en": "File (optional):",
+    },
+    "settings.bak.all": {
+        "ru": "все", "en": "all",
+    },
+    "settings.bak.file.tt": {
+        "ru": "Восстановить только один файл по имени. Пусто = все "
+              "найденные.",
+        "en": "Restore just one file by name. Empty = every match.",
+    },
+    "settings.bak.restore": {
+        "ru": "Восстановить", "en": "Restore",
+    },
+    "settings.bak.restore.tt": {
+        "ru": "Без галочки — только обзор. С галочкой — вернуть "
+              "прежнее содержимое (текущее сохраняется как "
+              ".pre-restore.bak).",
+        "en": "Without the box — a review only. With it — bring back "
+              "the former content (the current one is kept as "
+              ".pre-restore.bak).",
+    },
+    "settings.bak.run": {
+        "ru": "Показать / восстановить бэкапы",
+        "en": "Show / restore backups",
+    },
+    "settings.bak.run.tt": {
+        "ru": "Обзор всех бэкапов; с галочкой «Восстановить» — откат "
+              "к прежнему содержимому.",
+        "en": "A review of all backups; with the Restore box — a "
+              "rollback to the former content.",
+    },
+    "settings.bak.days": {
+        "ru": "Старше (дней):", "en": "Older than (days):",
+    },
+    "settings.bak.days.tt": {
+        "ru": "Архивируются бэкапы старше этого числа дней.",
+        "en": "Backups older than this many days are archived.",
+    },
+    "settings.bak.move": {
+        "ru": "Архивировать (перенести)", "en": "Archive (move)",
+    },
+    "settings.bak.move.tt": {
+        "ru": "Без галочки — только обзор. С галочкой — переносит "
+              "старые бэкапы в archive/backups (НИЧЕГО не удаляется, "
+              "структура сохраняется).",
+        "en": "Without the box — a review only. With it — old backups "
+              "move to archive/backups (NOTHING is deleted, the "
+              "structure is kept).",
+    },
+    "settings.bak.run_arch": {
+        "ru": "Показать старые бэкапы / Архивировать",
+        "en": "Show old backups / Archive",
+    },
+    "settings.bak.run_arch.tt": {
+        "ru": "Бэкапы старше N дней переносятся в централизованный "
+              "архив textools — с сохранением структуры и без "
+              "перезаписи.",
+        "en": "Backups older than N days move into the centralized "
+              "textools archive — structure kept, nothing "
+              "overwritten.",
+    },
+    "settings.bak.dir_needed": {
+        "ru": "Укажите папку хранилища.", "en": "Enter the vault folder.",
+    },
+    "settings.bak.days_bad": {
+        "ru": "«Старше (дней)»: введите целое число 1 или больше.",
+        "en": "Older than (days): enter an integer of 1 or more.",
+    },
+    "settings.section.copies": {
+        "ru": "Старые копии и ярлыки (почему «GUI не обновляется»)",
+        "en": "Stale copies and shortcuts (why the GUI does not update)",
+    },
+    "settings.copies.subtitle": {
+        "ru": "форматы: папки-копии и .lnk на диске",
+        "en": "formats: copy folders and .lnk files on disk",
+    },
+    "settings.copies.text": {
+        "ru": "Ищет старые копии TextTools на диске (Рабочий стол, "
+              "Загрузки, Документы, меню «Пуск») и ярлыки, которые "
+              "их запускают: из-за них неделями не видно обновлений "
+              "интерфейса. Старая копия — та, где нет маркера "
+              "версии. Отчёт ничего не меняет; убрать найденное — "
+              "python textools.py copy-doctor --fix (папка "
+              "переименовывается в *_СТАРАЯ, ярлык переезжает в "
+              "_старые_ярлыки_TextTools — всё обратимо).\n"
+              "Кнопка «Создать свежий ярлык» ставит на рабочий стол "
+              "ярлык в ЭТУ копию — он сам обновляется перед запуском, "
+              "старые ярлыки после этого можно просто удалить.",
+        "en": "Looks for stale TextTools copies on disk (Desktop, "
+              "Downloads, Documents, the Start menu) and the "
+              "shortcuts that launch them — that is why GUI updates "
+              "stay invisible for weeks. A copy is stale when it has "
+              "no version marker. The report changes nothing; to "
+              "remove what it finds run python textools.py "
+              "copy-doctor --fix (the folder is renamed to "
+              "*_СТАРАЯ, the shortcut moves to "
+              "_старые_ярлыки_TextTools — all reversible).\n"
+              "The Create fresh shortcut button puts a shortcut to "
+              "THIS copy on the desktop — it updates itself before "
+              "every launch, and old shortcuts can simply be "
+              "deleted afterwards.",
+    },
+    "settings.copies.find": {
+        "ru": "Найти старые копии и ярлыки",
+        "en": "Find stale copies and shortcuts",
+    },
+    "settings.copies.find.tt": {
+        "ru": "Скан типовых папок: копии TextTools и ярлыки .lnk к "
+              "ним. Только отчёт, ничего не меняет.",
+        "en": "A scan of the typical folders: TextTools copies and "
+              "their .lnk shortcuts. Report only, changes nothing.",
+    },
+    "settings.copies.shortcut": {
+        "ru": "Создать свежий ярлык", "en": "Create fresh shortcut",
+    },
+    "settings.copies.shortcut.tt": {
+        "ru": "Создаёт «TextTools.lnk» на рабочем столе, который "
+              "ведёт в эту копию (textools_gui.bat сам подтягивает "
+              "обновления перед запуском). Старые ярлыки после этого "
+              "можно удалить.",
+        "en": "Creates a TextTools.lnk on the desktop that points to "
+              "this copy (textools_gui.bat pulls updates itself "
+              "before launch). Old shortcuts can be deleted "
+              "afterwards.",
+    },
+    "settings.section.history": {
+        "ru": "Журнал операций", "en": "Operation log",
+    },
+    "settings.history.text": {
+        "ru": "Каждый запуск инструмента из GUI пишется в "
+              "logs/history.log: время, команда, код завершения и "
+              "длительность. Удобно вспомнить, что и когда делалось "
+              "с текстами.",
+        "en": "Every tool run from the GUI is written to "
+              "logs/history.log: time, command, exit code and "
+              "duration. Handy for recalling what was done to the "
+              "texts and when.",
+    },
+    "settings.history.open": {
+        "ru": "Открыть журнал", "en": "Open the log",
+    },
+    "settings.history.open.tt": {
+        "ru": "Открыть logs/history.log в Блокноте. Файл можно "
+              "удалять целиком — при следующей операции он создастся "
+              "заново.",
+        "en": "Open logs/history.log in Notepad. The file can be "
+              "deleted as a whole — the next operation recreates it.",
+    },
+    "settings.history.empty": {
+        "ru": "Журнал пуст — ещё ни одной операции не было.",
+        "en": "The log is empty — no operation has run yet.",
+    },
+    "settings.section.about": {
+        "ru": "О программе", "en": "About",
+    },
+    "settings.about.deps": {
+        "ru": "Зависимости", "en": "Dependencies",
+    },
+    "settings.about.deps.tt": {
+        "ru": "Проверить, установлены ли обязательные пакеты и какие "
+              "у них версии.",
+        "en": "Check whether the required packages are installed and "
+              "their versions.",
+    },
+    "settings.about.copy_info": {
+        "ru": "Сведения в буфер", "en": "Copy details",
+    },
+    "settings.about.copy_info.tt": {
+        "ru": "Скопировать версию, Python, систему и версии "
+              "зависимостей в буфер обмена — удобно приложить к "
+              "сообщению об ошибке.",
+        "en": "Copy the version, Python, OS and dependency versions "
+              "to the clipboard — handy to attach to a bug report.",
+    },
+    "settings.about.readme": {
+        "ru": "README", "en": "README",
+    },
+    "settings.about.readme.tt": {
+        "ru": "README.md: описание проекта и список возможностей.",
+        "en": "README.md: the project description and feature list.",
+    },
+    "settings.about.doctor": {
+        "ru": "Полная проверка (doctor)", "en": "Full check (doctor)",
+    },
+    "settings.about.doctor.tt": {
+        "ru": "Целиком проверяет программу: файлы, словари, "
+              "зависимости, внешние скрипты, версии — то же самое, "
+              "что python textools.py doctor. Только чтение.",
+        "en": "Checks the whole program: files, dictionaries, "
+              "dependencies, external scripts, versions — the same "
+              "as python textools.py doctor. Read-only.",
+    },
+    "settings.about.project_dir": {
+        "ru": "Папка проекта", "en": "Project folder",
+    },
+    "settings.about.project_dir.tt": {
+        "ru": "Открыть папку, из которой запущена программа.",
+        "en": "Open the folder the program runs from.",
+    },
+    "settings.section.update": {
+        "ru": "Обновление и целостность", "en": "Update and integrity",
+    },
+    "settings.update.subtitle": {
+        "ru": "GitHub как источник; сеть трогается только по кнопке",
+        "en": "GitHub as the source; the network is touched only by a button",
+    },
+    "settings.update.text": {
+        "ru": "«Проверить обновления» сверяет вашу версию с GitHub "
+              "(сеть работает только в этот момент). «Обновить "
+              "сейчас» докачивает файлы и обновляет программу "
+              "поверх, не трогая настройки, журнал и отчёты; после "
+              "обновления перезапустите TextTools. «Проверка "
+              "целостности» без сети сверяет файлы, зависимости и "
+              "версии этой копии — то же, что doctor.",
+        "en": "Check for updates compares your version with GitHub "
+              "(the network works only at that moment). Update now "
+              "fetches the files and updates the program in place, "
+              "leaving settings, the log and reports untouched; "
+              "restart TextTools afterwards. Check integrity compares "
+              "the files, dependencies and versions of this copy "
+              "offline — the same as doctor.",
+    },
+    "settings.update.check": {
+        "ru": "Проверить обновления", "en": "Check for updates",
+    },
+    "settings.update.check.tt": {
+        "ru": "Сверить версию с GitHub: сеть включается только на "
+              "эту проверку.",
+        "en": "Compare the version with GitHub: the network turns on "
+              "for this check only.",
+    },
+    "settings.update.apply": {
+        "ru": "Обновить сейчас", "en": "Update now",
+    },
+    "settings.update.apply.tt": {
+        "ru": "Скачает свежие файлы с GitHub и обновит программу "
+              "поверх (настройки и журнал останутся). Потом "
+              "перезапустите программу.",
+        "en": "Downloads fresh files from GitHub and updates the "
+              "program in place (settings and the log stay). Restart "
+              "the program afterwards.",
+    },
+    "settings.update.integrity": {
+        "ru": "Проверка целостности", "en": "Integrity check",
+    },
+    "settings.update.integrity.tt": {
+        "ru": "Проверить эту копию без сети: файлы, словари, "
+              "зависимости, версии. То же, что python textools.py "
+              "doctor.",
+        "en": "Check this copy offline: files, dictionaries, "
+              "dependencies, versions. The same as python "
+              "textools.py doctor.",
+    },
+    "settings.update.meta_check": {
+        "ru": "Проверить документацию", "en": "Check documentation",
+    },
+    "settings.update.meta_check.tt": {
+        "ru": "Сверить метафайлы проекта: версии и счётчики в "
+              "README, ссылки, разделы GUIDE, таблицу техдолгов. "
+              "Только чтение — то же, что python textools.py "
+              "meta-check.",
+        "en": "Cross-check the project metafiles: versions and "
+              "counters in the READMEs, links, GUIDE sections, the "
+              "tech-debt table. Read-only — the same as python "
+              "textools.py meta-check.",
+    },
+    "settings.update.smoke": {
+        "ru": "Проверка команд (смоук)", "en": "Command check (smoke)",
+    },
+    "settings.update.smoke.tt": {
+        "ru": "Прогнать все команды на демо-полигоне: читающие — по "
+              "оригиналу, пишущие — по временной копии; ничего "
+              "своего не меняется. То же, что python textools.py "
+              "smoke.",
+        "en": "Run every command on the demo ground: read-only ones "
+              "on the original, writing ones on a temporary copy; "
+              "nothing of yours changes. The same as python "
+              "textools.py smoke.",
+    },
+    "settings.section.info": {
+        "ru": "Информация", "en": "Information",
+    },
+    "settings.info.text": {
+        "ru": "Настройки хранятся в: {cfg}\n"
+              "Отчёты сохраняются в: reports/ (рядом с программой)\n\n"
+              "Безопасность:\n"
+              "  • Всё, что меняет файлы, по умолчанию в dry-run "
+              "(только отчёт)\n"
+              "  • Реальная запись — только явный чекбокс «Применить "
+              "изменения»\n"
+              "  • Бэкапы: .bak рядом с файлами или "
+              "md_replace_backups в хранилище\n"
+              "  • Кнопка «Стоп» в статусной строке над вкладками "
+              "прерывает запущенную операцию",
+        "en": "Settings live in: {cfg}\n"
+              "Reports are saved to: reports/ (next to the program)\n\n"
+              "Safety:\n"
+              "  • Anything that changes files defaults to dry-run "
+              "(report only)\n"
+              "  • A real write needs the explicit Apply changes box\n"
+              "  • Backups: .bak next to the files or "
+              "md_replace_backups in the vault\n"
+              "  • The Stop button in the status bar above the tabs "
+              "interrupts a running operation",
+    },
+    "settings.info.open_reports": {
+        "ru": "Открыть папку отчётов", "en": "Open reports folder",
+    },
+    "settings.info.open_reports.tt": {
+        "ru": "Папка отчётов из настроек (по умолчанию reports/). "
+              "Сюда же предлагается сохранять журнал.",
+        "en": "The reports folder from the settings (default "
+              "reports/). The log is offered to be saved here too.",
+    },
+    "settings.info.open_parasites": {
+        "ru": "Открыть список паразитов", "en": "Open parasite list",
+    },
+    "settings.info.open_parasites.tt": {
+        "ru": "tools/parasites.yaml — свой список слов-паразитов для "
+              "статистики. При первом открытии создаётся шаблон из "
+              "встроенного списка.",
+        "en": "tools/parasites.yaml — your own parasite word list for "
+              "statistics. The first open creates a template from "
+              "the built-in list.",
+    },
+    "settings.info.open_guide": {
+        "ru": "Открыть инструкцию", "en": "Open the guide",
+    },
+    "settings.info.open_guide.tt": {
+        "ru": "GUI_GUIDE.md: пошаговое руководство по окну для "
+              "пользователей без опыта программирования.",
+        "en": "GUI_GUIDE.md: a step-by-step guide to the window for "
+              "users without programming experience.",
+    },
+    "settings.preset.hint.off": {
+        "ru": "внешние скрипты отключены",
+        "en": "external scripts are off",
+    },
+    "settings.preset.hint.found": {
+        "ru": "найдено {n} из {m}",
+        "en": "found {n} of {m}",
+    },
+    "settings.toast.open_file": {
+        "ru": "Не удалось открыть файл: {e}",
+        "en": "Could not open the file: {e}",
+    },
+    "settings.toast.open_dir": {
+        "ru": "Не удалось открыть папку: {e}",
+        "en": "Could not open the folder: {e}",
+    },
+    "settings.toast.readme_missing": {
+        "ru": "README не найден: {p}", "en": "README not found: {p}",
+    },
+    "settings.toast.readme_fail": {
+        "ru": "Не удалось открыть README: {e}",
+        "en": "Could not open the README: {e}",
+    },
+    "settings.toast.guide_missing": {
+        "ru": "Инструкция не найдена: {p}",
+        "en": "Guide not found: {p}",
+    },
+    "settings.toast.copy_info_fail": {
+        "ru": "Не удалось скопировать сведения: {e}",
+        "en": "Could not copy the details: {e}",
+    },
+    "settings.toast.reset_fail": {
+        "ru": "Ошибка сброса настроек: {e}",
+        "en": "Settings reset failed: {e}",
+    },
+    "settings.toast.save_fail": {
+        "ru": "Ошибка сохранения настроек: {e}",
+        "en": "Saving settings failed: {e}",
+    },
+    "settings.toast.geometry_fail": {
+        "ru": "Не удалось сбросить размер окна: {e}",
+        "en": "Could not reset the window size: {e}",
+    },
+}
+
+STRINGS.update(_SETTINGS_3)
+
+
+

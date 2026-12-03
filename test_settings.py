@@ -228,7 +228,46 @@ def main():
         check("в example.json нет устаревших ключей",
               not stale, str(stale[:8]))
 
+        # 10. подмена строк (01.12): ui_lang=en — статичные строки
+        # вкладки «Настройки» показываются по-английски. Окно строится
+        # заново: tr() читает язык на каждый вызов, но виджеты собираются
+        # один раз — поэтому проверяется именно пересборка.
         app.destroy()
+        print("[10] подмена строк (ui_lang=en)")
+        gui_config.CFG.set("ui_lang", "en")
+        app2 = gui_ctk.App()
+        try:
+            for _ in range(6):
+                app2.update()
+            st2 = app2._tabs["Настройки"]
+            texts = {str(w.cget("text")) for w in walk(app2)
+                     if isinstance(w, widgets_ctk.ActionButton)}
+            check("пресет «Авто» переведён",
+                  st2.preset_labels["auto"] == "Auto",
+                  str(st2.preset_labels))
+            check("кнопка «Найти скрипты» переведена",
+                  "Find scripts" in texts, "нет в текстах кнопок")
+            check("кнопка «Проверить пути» переведена",
+                  "Check paths" in texts, "нет в текстах кнопок")
+            check("кнопка «Сохранить сейчас» переведена",
+                  "Save now" in texts, "нет в текстах кнопок")
+            check("кнопка «Обновить сейчас» переведена",
+                  "Update now" in texts, "нет в текстах кнопок")
+            check("кнопка сброса размера переведена",
+                  "Reset window size" in texts, "нет в текстах кнопок")
+            check("тема переведена и код не сломан",
+                  st2._theme_labels["dark"] == "Dark"
+                  and st2._theme_labels["light"] == "Light",
+                  str(st2._theme_labels))
+            check("подсказка пресета переведена",
+                  st2.preset_hint.cget("text").startswith("found"),
+                  str(st2.preset_hint.cget("text")))
+        finally:
+            app2.destroy()
+        # возврат на русский для финальной сверки конфига
+        gui_config.CFG.set("ui_lang", "ru")
+        check("ui_lang вернулся на русский",
+              gui_config.CFG.get("ui_lang") == "ru")
     finally:
         # вернуть настройки пользователя
         if backup is not None:

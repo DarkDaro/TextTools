@@ -31,8 +31,13 @@ SCRIPT_FIELDS = (("emoji-cleaner:", "emoji_cleaner"),
                  ("char_search:", "char_search"),
                  ("refile:", "refile"))
 
-PRESET_LABELS = {"auto": "Авто", "manual": "Вручную", "off": "Выкл"}
-PRESET_KEYS = {v: k for k, v in PRESET_LABELS.items()}
+def preset_labels():
+    """Подписи пресета по языку интерфейса + обратная карта
+    «подпись → код». Ломать «Авто/Вручную/Выкл» при смене языка
+    нельзя: подписи пересобираются на каждой сборке окна."""
+    labels = {c: tr(f"settings.preset.{c}")
+              for c in ("auto", "manual", "off")}
+    return labels, {v: k for k, v in labels.items()}
 
 
 LANG_LABELS = {"Русский": "ru", "English": "en"}
@@ -42,19 +47,16 @@ class SettingsTab(ctk.CTkFrame):
     LABEL = "Настройки"
 
     def _build(self, parent):
-        HelpBox(parent, text=(
-            "Внешние скрипты (эмодзи, замены, имена, refile) лежат отдельно "
-            "от textools. Пресет «Авто» ищет их рядом с проектом и "
-            "подставляет пути; «Вручную» оставляет поля как есть; «Выкл» "
-            "отключает внешние инструменты. Все настройки сохраняются "
-            "автоматически."))
+        HelpBox(parent, text=tr("settings.help"))
 
-        s1 = Section(parent, "Пути к внешним скриптам")
+        s1 = Section(parent, tr("settings.section.scripts"))
         row_p = ctk.CTkFrame(s1.inner, fg_color="transparent")
         row_p.pack(fill="x", pady=(2, 4))
-        ctk.CTkLabel(row_p, text="Пресет:", font=FONT_SMALL).pack(side="left")
+        ctk.CTkLabel(row_p, text=tr("settings.scripts.preset"),
+                     font=FONT_SMALL).pack(side="left")
+        self.preset_labels, self.preset_keys = preset_labels()
         self.preset = ctk.CTkSegmentedButton(
-            row_p, values=list(PRESET_LABELS.values()),
+            row_p, values=list(self.preset_labels.values()),
             command=self._on_preset, width=250, height=28,
             dynamic_resizing=False, font=FONT_SMALL)
         self.preset.pack(side="left", padx=(8, 12))
@@ -66,254 +68,203 @@ class SettingsTab(ctk.CTkFrame):
         self._script_fields = {}
         for label, key in SCRIPT_FIELDS:
             default = default_scripts().get(key, "")
-            tip = (f"Путь к скрипту. Авто: {default}" if default else
-                   "Путь к скрипту. Автопоиск не нашёл файл — укажите вручную "
-                   "или нажмите «Найти скрипты».")
+            tip = (tr("settings.scripts.tip.auto").format(default=default)
+                   if default else tr("settings.scripts.tip.manual"))
             field = PathField(s1.inner, label, f"script_{key}", CFG,
                               file_mode="file", tooltip=tip)
             self._script_fields[key] = field
 
         ctk.CTkLabel(s1.inner, anchor="w", font=FONT_SMALL,
                      text_color=("gray45", "gray60"), wraplength=500,
-                     text="Пусто = автопоиск рядом с проектом; если скрипт "
-                          "лежит в другом месте, укажите путь вручную."
+                     text=tr("settings.scripts.hint.empty")
                      ).pack(anchor="w", pady=(2, 0))
 
-        current = PRESET_LABELS[script_preset()]
+        current = self.preset_labels[script_preset()]
         self.preset.set(current)
-        if current == PRESET_LABELS["auto"]:
+        if current == self.preset_labels["auto"]:
             self._autofill_silent()
         self._update_preset_hint()
 
         row1 = button_row(s1.inner)
-        ActionButton(row1, "Найти скрипты",
+        ActionButton(row1, tr("settings.scripts.find"),
                      lambda: self._fill_auto(switch=False),
                      kind="safe", width=180,
-                     tooltip="Найти скрипты в знакомых папках рядом с "
-                             "проектом и заполнить пустые поля.").pack(
+                     tooltip=tr("settings.scripts.find.tt")).pack(
                                  side="left", padx=(0, 8))
-        ActionButton(row1, "Проверить пути", self._check_scripts,
+        ActionButton(row1, tr("settings.scripts.check"), self._check_scripts,
                      kind="safe", width=200,
-                     tooltip="Проверить все пути: настроен ли скрипт и "
-                             "существует ли файл.").pack(side="left")
+                     tooltip=tr("settings.scripts.check.tt")).pack(side="left")
 
-        s2 = Section(parent, "Общее")
+        s2 = Section(parent, tr("settings.section.common"))
         self.f_default_vault = PathField(
-            s2.inner, "Vault по умолчанию:", "default_vault", CFG, file_mode="dir",
-            tooltip="Подставляется в пустые поля папок на других вкладках "
-                    "(тексты, хранилище, проверки).")
+            s2.inner, tr("settings.common.vault"), "default_vault", CFG, file_mode="dir",
+            tooltip=tr("settings.common.vault.tt"))
         ctk.CTkLabel(s2.inner, anchor="w", font=FONT_SMALL,
                      text_color=("gray45", "gray60"),
-                     text="Пусто = поля хранилища остаются пустыми."
+                     text=tr("settings.common.vault.hint")
                      ).pack(anchor="w", pady=(0, 2))
-        CheckField(s2.inner, "Показывать команды в логе", "show_cmd", CFG, default=True,
-                   tooltip="Показывать в окне вывода командную строку перед результатом."
+        CheckField(s2.inner, tr("settings.common.show_cmd"), "show_cmd", CFG, default=True,
+                   tooltip=tr("settings.common.show_cmd.tt")
                    ).pack(anchor="w")
-        CheckField(s2.inner, "Переходить в журнал при запуске", "jump_log",
+        CheckField(s2.inner, tr("settings.common.jump_log"), "jump_log",
                    CFG, default=True,
-                   tooltip="После нажатия кнопки инструмента открывается "
-                           "вкладка «Журнал» с ходом работы. Без галочки "
-                           "остаётесь на текущей вкладке."
+                   tooltip=tr("settings.common.jump_log.tt")
                    ).pack(anchor="w")
-        CheckField(s2.inner, "Звуковые сигналы", "sound", CFG, default=True,
-                   tooltip="Короткие системные звуки: ошибка операции, "
-                           "«Уже запущено», завершение. С ошибкой звук "
-                           "всегда заметный."
+        CheckField(s2.inner, tr("settings.common.sound"), "sound", CFG, default=True,
+                   tooltip=tr("settings.common.sound.tt")
                    ).pack(anchor="w")
-        CheckField(s2.inner, "Тост при завершении", "toast_done", CFG, default=True,
-                   tooltip="Всплывающее сообщение «Готово: инструмент» "
-                           "справа снизу экрана. Ошибки и предупреждения "
-                           "показываются независимо от этой галочки."
+        CheckField(s2.inner, tr("settings.common.toast_done"), "toast_done", CFG, default=True,
+                   tooltip=tr("settings.common.toast_done.tt")
                    ).pack(anchor="w")
         # 04.11: редактор для конфига/журнала/паразитов вместо жёсткого
         # notepad.exe
         self.f_editor = EntryField(
-            s2.inner, "Редактор (путь к программе):", "ui.editor", CFG,
-            width_label=230, placeholder="необязательно",
-            tooltip="Чем открывать конфиг, журнал операций и список "
-                    "паразитов: путь к редактору (например notepad++). "
-                    "Пусто = Блокнот на Windows, системный способ на "
-                    "других ОС.")
+            s2.inner, tr("settings.common.editor"), "ui.editor", CFG,
+            width_label=230, placeholder=tr("settings.common.optional"),
+            tooltip=tr("settings.common.editor.tt"))
         self.f_editor.pack(fill="x")
         # 04.11: поведенческие тайминги из жёстких констант — в настройки
         self.f_toast_ms = EntryField(
-            s2.inner, "Тост, мс:", "toast_ms", CFG,
+            s2.inner, tr("settings.common.toast_ms"), "toast_ms", CFG,
             width_label=230, placeholder="4200",
-            tooltip="Сколько висит всплывающее сообщение: 1500–15000 мс "
-                    "(по умолчанию 4200). Применяется к следующим тостам "
-                    "без перезапуска.")
+            tooltip=tr("settings.common.toast_ms.tt"))
         self.f_toast_ms.pack(fill="x")
         self.f_stop_wait = EntryField(
-            s2.inner, "Ожидание «Стоп», сек:", "stop_wait_sec", CFG,
+            s2.inner, tr("settings.common.stop_wait"), "stop_wait_sec", CFG,
             width_label=230, placeholder="15",
-            tooltip="Сколько программа ждёт окончания текущего файла после "
-                    "нажатия «Стоп» перед принудительной остановкой: "
-                    "5–60 (по умолчанию 15).")
+            tooltip=tr("settings.common.stop_wait.tt"))
         self.f_stop_wait.pack(fill="x")
         self.f_review_to = EntryField(
-            s2.inner, "Витрина, мин:", "review_timeout_min", CFG,
+            s2.inner, tr("settings.common.review_to"), "review_timeout_min", CFG,
             width_label=230, placeholder="10",
-            tooltip="Сколько ждать сбора вхождений для витрины штампов: "
-                    "1–60 минут (по умолчанию 10). Для очень больших "
-                    "хранилищ увеличьте.")
+            tooltip=tr("settings.common.review_to.tt"))
         self.f_review_to.pack(fill="x")
         # 21.11: предохранители от зависаний (core/fuse.py): пределы
         # размера файла и времени обхода хранилищ; 0 = выключить
         self.f_fuse_mb = EntryField(
-            s2.inner, "Предохранитель: файл, МБ:", "fuse.max_mb", CFG,
+            s2.inner, tr("settings.common.fuse_mb"), "fuse.max_mb", CFG,
             width_label=230, placeholder="64",
-            tooltip="Файлы крупнее N МБ обход хранилища пропускает и "
-                    "сообщает в журнале (по умолчанию 64). 0 — "
-                    "предохранитель выключен. Растёт и на CLI: "
-                    "--max-mb перекрывает это значение.")
+            tooltip=tr("settings.common.fuse_mb.tt"))
         self.f_fuse_mb.pack(fill="x")
         self.f_fuse_min = EntryField(
-            s2.inner, "Предохранитель: время, мин:", "fuse.max_min", CFG,
+            s2.inner, tr("settings.common.fuse_min"), "fuse.max_min", CFG,
             width_label=230, placeholder="20",
-            tooltip="Обход хранилища сам останавливается через N минут "
-                    "(по умолчанию 20) — как кнопка «Стоп», только "
-                    "срабатывает сама. 0 — выключить. На CLI перекрывается "
-                    "флагом --max-min.")
+            tooltip=tr("settings.common.fuse_min.tt"))
         self.f_fuse_min.pack(fill="x")
 
         # --- Проверки заметок (24.10) ---
-        s_checks = Section(parent, "Проверки заметок")
+        s_checks = Section(parent, tr("settings.section.checks"))
         self.f_cjk_ext = EntryField(
-            s_checks.inner, "Расширения для иероглифов:", "cjk_ext", CFG,
+            s_checks.inner, tr("settings.checks.cjk_ext"), "cjk_ext", CFG,
             width_label=230, placeholder=".md,.txt",
-            tooltip="Список расширений для поиска иероглифов через запятую. "
-                    "Пусто = стандартный набор: .md, .txt, .json, .yaml "
-                    "и другие текстовые файлы.")
+            tooltip=tr("settings.checks.cjk_ext.tt"))
         self.f_cjk_ext.pack(fill="x")
         CheckField(
-            s_checks.inner, "Валидатор Obsidian: не создавать .bak",
+            s_checks.inner, tr("settings.checks.obs_no_bak"),
             "obs_no_bak", CFG, default=False,
-            tooltip="Для папок под git: историю хранит сам git, копии "
-                    ".bak рядом с заметками не нужны. Внимание: без "
-                    "бэкапа откатить правку будет нечем."
+            tooltip=tr("settings.checks.obs_no_bak.tt")
             ).pack(anchor="w")
         ctk.CTkLabel(
             s_checks.inner, justify="left", anchor="w", font=FONT_SMALL,
             text_color=("gray45", "gray60"),
-            text="Расширения и поведение .bak применяются к карточкам "
-                 "«Валидатор заметок Obsidian» и «Иероглифы и порча "
-                 "кодировки» на вкладке «Хранилище»."
+            text=tr("settings.checks.hint")
             ).pack(anchor="w", pady=(0, 2))
 
         # --- Вид и журнал (24.10) ---
-        s_view = Section(parent, "Вид и журнал")
+        s_view = Section(parent, tr("settings.section.view"))
         self.f_report_dir = PathField(
-            s_view.inner, "Папка отчётов:", "report_dir", CFG,
+            s_view.inner, tr("settings.view.report_dir"), "report_dir", CFG,
             file_mode="dir",
-            tooltip="Куда предлагать сохранение отчётов из журнала. "
-                    "Пусто = reports/ рядом с программой.")
+            tooltip=tr("settings.view.report_dir.tt"))
         ctk.CTkLabel(s_view.inner, anchor="w", font=FONT_SMALL,
                      text_color=("gray45", "gray60"),
-                     text="Пусто = reports/ рядом с программой."
+                     text=tr("settings.view.report_dir.hint")
                      ).pack(anchor="w", pady=(0, 2))
         self.f_log_limit = EntryField(
-            s_view.inner, "Строк в журнале:", "ui.log_limit", CFG,
+            s_view.inner, tr("settings.view.log_limit"), "ui.log_limit", CFG,
             width_label=170, placeholder="5000",
-            tooltip="Сколько последних строк хранить в окне журнала. "
-                    "Старые строки сверх лимита убираются только из окна, "
-                    "файлы не затрагиваются. По умолчанию 5000.")
+            tooltip=tr("settings.view.log_limit.tt"))
         self.f_log_limit.pack(fill="x")
         # 04.11: шрифт и масштаб интерфейса — применяются после перезапуска
         self.f_ui_scale = EntryField(
-            s_view.inner, "Масштаб интерфейса:", "ui.scale", CFG,
+            s_view.inner, tr("settings.view.scale"), "ui.scale", CFG,
             width_label=170, placeholder="1.0",
-            tooltip="Масштаб всех элементов окна: от 0.5 до 2.0 "
-                    "(например 1.25 для больших мониторов). "
-                    "Применяется после перезапуска программы.")
+            tooltip=tr("settings.view.scale.tt"))
         self.f_ui_scale.pack(fill="x")
         r_font = ctk.CTkFrame(s_view.inner, fg_color="transparent")
         r_font.pack(fill="x")
         self.f_font_family = EntryField(
-            r_font, "Шрифт интерфейса:", "ui.font_family", CFG,
+            r_font, tr("settings.view.font_family"), "ui.font_family", CFG,
             width_label=170, placeholder="Segoe UI",
-            tooltip="Семейство шрифта интерфейса. Пусто = Segoe UI "
-                    "(стандарт Windows). Примеры: Arial, Tahoma. "
-                    "Применяется после перезапуска.")
+            tooltip=tr("settings.view.font_family.tt"))
         self.f_font_family.pack(side="left", fill="x", expand=True,
                                 padx=(0, 12))
         self.f_font_size = EntryField(
-            r_font, "Размер:", "ui.font_size", CFG,
+            r_font, tr("settings.view.font_size"), "ui.font_size", CFG,
             width_label=70, placeholder="12",
-            tooltip="Базовый размер шрифта интерфейса: от 8 до 24 "
-                    "(по умолчанию 12; заголовки и подписи "
-                    "масштабируются от него). Применяется после "
-                    "перезапуска.")
+            tooltip=tr("settings.view.font_size.tt"))
         self.f_font_size.pack(side="left")
         self.f_mono_family = EntryField(
-            s_view.inner, "Шрифт журнала и путей:", "ui.mono_family", CFG,
+            s_view.inner, tr("settings.view.mono_family"), "ui.mono_family", CFG,
             width_label=170, placeholder="Consolas",
-            tooltip="Моноширинный шрифт журнала и полей путей. "
-                    "Пусто = Consolas. Альтернативы: Courier New, "
-                    "Lucida Console. Применяется после перезапуска.")
+            tooltip=tr("settings.view.mono_family.tt"))
         self.f_mono_family.pack(fill="x")
         self.f_hist_limit = EntryField(
-            s_view.inner, "Путей в истории поля:", "path_history_limit", CFG,
+            s_view.inner, tr("settings.view.hist_limit"), "path_history_limit", CFG,
             width_label=170, placeholder="10",
-            tooltip="Сколько недавних путей хранить для каждого поля "
-                    "(меню ▾): от 3 до 50, по умолчанию 10.")
+            tooltip=tr("settings.view.hist_limit.tt"))
         self.f_hist_limit.pack(fill="x")
         # 06.11: тема — теперь и здесь, не только в шапке; два
         # переключателя синхронизируются через _on_theme_change
         r_theme = ctk.CTkFrame(s_view.inner, fg_color="transparent")
         r_theme.pack(fill="x", pady=(2, 0))
-        ctk.CTkLabel(r_theme, text="Тема:", font=FONT_SMALL).pack(side="left")
+        ctk.CTkLabel(r_theme, text=tr("settings.view.theme"),
+                     font=FONT_SMALL).pack(side="left")
         _theme = str(CFG.get("theme", "dark") or "dark").lower()
+        # подписи темы — по языку интерфейса; обработчик сравнивает
+        # через карту, не через захардкоженный текст
+        self._theme_labels = {c: tr(f"settings.theme.{c}")
+                              for c in ("light", "dark")}
         self.seg_theme = ctk.CTkSegmentedButton(
-            r_theme, values=["Светлая", "Тёмная"], width=170, height=26,
-            dynamic_resizing=False, font=FONT_SMALL, command=self._on_theme)
-        self.seg_theme.set("Тёмная" if _theme == "dark" else "Светлая")
+            r_theme, values=list(self._theme_labels.values()), width=170,
+            height=26, dynamic_resizing=False, font=FONT_SMALL,
+            command=self._on_theme)
+        self.seg_theme.set(self._theme_labels["dark"]
+                           if _theme == "dark"
+                           else self._theme_labels["light"])
         self.seg_theme.pack(side="left", padx=(8, 0))
         # 06.11: Tooltip сюда не вешается — CTkSegmentedButton не
         # поддерживает bind (NotImplementedError), подпись «Тема:» рядом
         self.c_log_wrap = CheckField(
-            s_view.inner, "Переносить длинные строки в журнале",
+            s_view.inner, tr("settings.view.log_wrap"),
             "ui.log_wrap", CFG, default=True,
-            tooltip="Длинные строки отчёта переносятся на следующую "
-                    "строку. Без галочки строка уезжает за край и "
-                    "смотрится горизонтальной прокруткой. Применяется "
-                    "сразу, без перезапуска.")
+            tooltip=tr("settings.view.log_wrap.tt"))
         self.c_log_wrap.pack(anchor="w")
         CheckField(
-            s_view.inner, "Открывать отчёт после сохранения",
+            s_view.inner, tr("settings.view.report_open"),
             "ui.report_open", CFG, default=False,
-            tooltip="Кнопка «Отчёт» на вкладке «Журнал»: после сохранения "
-                    "файл сразу открывается в редакторе (настройка "
-                    "«Редактор» на вкладке «Общее»), не надо искать его "
-                    "в папке."
+            tooltip=tr("settings.view.report_open.tt")
             ).pack(anchor="w")
 
         CheckField(
-            s_view.inner, "Спрашивать при закрытии во время работы",
+            s_view.inner, tr("settings.view.confirm_close"),
             "confirm_close", CFG, default=True,
-            tooltip="Если нажать крестик, пока инструмент ещё пишет файлы, "
-                    "программа спросит подтверждение и предложит мягкую "
-                    "остановку. Без галочки окно закрывается сразу."
+            tooltip=tr("settings.view.confirm_close.tt")
             ).pack(anchor="w")
         CheckField(
-            s_view.inner, "Запоминать размер окна", "remember_geometry",
+            s_view.inner, tr("settings.view.remember_geometry"), "remember_geometry",
             CFG, default=True,
-            tooltip="Сохранять ширину, высоту и положение окна между "
-                    "запусками. Если окно уехало за край, снимите галочку "
-                    "или нажмите «Сбросить размер окна»."
+            tooltip=tr("settings.view.remember_geometry.tt")
             ).pack(anchor="w")
         CheckField(
-            s_view.inner, "Открывать последнюю вкладку", "remember_tab",
+            s_view.inner, tr("settings.view.remember_tab"), "remember_tab",
             CFG, default=True,
-            tooltip="При запуске возвращаться на тот раздел, где вы "
-                    "закончили. Без галочки всегда открывается первая "
-                    "вкладка."
+            tooltip=tr("settings.view.remember_tab.tt")
             ).pack(anchor="w")
         row_view = button_row(s_view.inner)
-        ActionButton(row_view, "Сбросить размер окна", self._reset_geometry,
+        ActionButton(row_view, tr("settings.view.reset_geometry"), self._reset_geometry,
                      kind="neutral", width=230,
-                     tooltip="Вернуть окно к рабочему размеру по центру "
-                             "экрана, если оно уехало за край или стало "
-                             "слишком маленьким.").pack(side="left")
+                     tooltip=tr("settings.view.reset_geometry.tt")).pack(side="left")
 
         # 24.10: мягкая проверка полей — при уходе фокуса, без блокировки ввода
         self.f_default_vault.entry.bind("<FocusOut>", self._check_vault, add="+")
@@ -386,29 +337,23 @@ class SettingsTab(ctk.CTkFrame):
         # --- Помодоро (18.11): длительности и автостарт таймера писателя
         # переехали с вкладки «Помодоро» — все настройки в одном месте,
         # таймер подхватывает правки без перезапуска
-        s_pomo = Section(parent, "Помодоро (таймер писателя)")
+        s_pomo = Section(parent, tr("settings.section.pomo"))
         self.f_pomo_work = EntryField(
-            s_pomo.inner, "Работа, мин:", "pomo.work_min", CFG,
+            s_pomo.inner, tr("settings.pomo.work"), "pomo.work_min", CFG,
             width_label=230, placeholder="25",
-            tooltip="Длительность сфокусированной работы: целое число "
-                    "от 1 до 240. Пусто или не число — классические 25. "
-                    "Новая длительность берёт следующая фаза; пока "
-                    "таймер стоит в начале фазы — сразу.")
+            tooltip=tr("settings.pomo.work.tt"))
         self.f_pomo_short = EntryField(
-            s_pomo.inner, "Короткий перерыв, мин:", "pomo.short_min", CFG,
+            s_pomo.inner, tr("settings.pomo.short"), "pomo.short_min", CFG,
             width_label=230, placeholder="5",
-            tooltip="Пауза после каждого помидора: целое число от 1 "
-                    "до 240. Пусто или не число — классические 5.")
+            tooltip=tr("settings.pomo.short.tt"))
         self.f_pomo_long = EntryField(
-            s_pomo.inner, "Длинный перерыв, мин:", "pomo.long_min", CFG,
+            s_pomo.inner, tr("settings.pomo.long"), "pomo.long_min", CFG,
             width_label=230, placeholder="15",
-            tooltip="Отдых после всей серии помидоров: целое число "
-                    "от 1 до 240. Пусто или не число — классические 15.")
+            tooltip=tr("settings.pomo.long.tt"))
         self.f_pomo_rounds = EntryField(
-            s_pomo.inner, "Помидоров до длинного перерыва:", "pomo.rounds",
+            s_pomo.inner, tr("settings.pomo.rounds"), "pomo.rounds",
             CFG, width_label=230, placeholder="4",
-            tooltip="Сколько помидоров в серии: от 1 до 12. Пусто или "
-                    "не число — классические 4.")
+            tooltip=tr("settings.pomo.rounds.tt"))
 
         # 22.11: пресеты таймера. 50/10 — длинные циклы:
         # 50 работы, 10 перерыв, 30 длинный после 4 помидоров.
@@ -426,47 +371,37 @@ class SettingsTab(ctk.CTkFrame):
 
         from core.pomodoro import PRESETS
         row_preset = button_row(s_pomo.inner)
-        ctk.CTkLabel(row_preset, text="Пресет:", font=FONT_SMALL).pack(
+        ctk.CTkLabel(row_preset, text=tr("settings.pomo.preset"),
+                     font=FONT_SMALL).pack(
             side="left")
         self.b_preset_25 = ActionButton(
-            row_preset, "25/5 (классика)",
+            row_preset, tr("settings.pomo.preset25"),
             command=lambda: _apply_preset(PRESETS["25/5"]),
             kind="neutral", width=170,
-            tooltip="Классический Помодоро: 25 работы, 5 перерыв, "
-                    "15 длинный после 4 помидоров.")
+            tooltip=tr("settings.pomo.preset25.tt"))
         self.b_preset_25.pack(side="left", padx=(8, 6), pady=3)
         self.b_preset_50 = ActionButton(
-            row_preset, "50/10",
+            row_preset, tr("settings.pomo.preset50"),
             command=lambda: _apply_preset(PRESETS["50/10"]),
             kind="primary", width=110,
-            tooltip="Режим 50/10: 50 работы, 10 перерыв, 30 длинный "
-                    "после 4 помидоров — длинные интервалы глубокой "
-                    "работы.")
+            tooltip=tr("settings.pomo.preset50.tt"))
         self.b_preset_50.pack(side="left", pady=3)
         self.c_pomo_auto_break = CheckField(
-            s_pomo.inner, "Автоматически начинать перерыв",
+            s_pomo.inner, tr("settings.pomo.auto_break"),
             "pomo.auto_break", CFG, default=True,
-            tooltip="Фаза работы кончилась — перерыв стартует сам, "
-                    "чтобы отдохнуть не забыть.")
+            tooltip=tr("settings.pomo.auto_break.tt"))
         self.c_pomo_auto_work = CheckField(
-            s_pomo.inner, "Автоматически начинать работу",
+            s_pomo.inner, tr("settings.pomo.auto_work"),
             "pomo.auto_work", CFG, default=False,
-            tooltip="Перерыв кончился — новая работа стартует сама. "
-                    "По умолчанию выключено: когда садиться писать, "
-                    "решает автор.")
+            tooltip=tr("settings.pomo.auto_work.tt"))
         self.c_pomo_sound = CheckField(
-            s_pomo.inner, "Звук в конце фазы", "pomo.sound", CFG,
+            s_pomo.inner, tr("settings.pomo.sound"), "pomo.sound", CFG,
             default=True,
-            tooltip="В конце фазы — системный звук и всплывающая "
-                    "подсказка. Общий звук программы (галочка "
-                    "«Звуковые сигналы» в «Общем») тоже учитывается.")
+            tooltip=tr("settings.pomo.sound.tt"))
         ctk.CTkLabel(
             s_pomo.inner, justify="left", anchor="w", font=FONT_SMALL,
             text_color=("gray45", "gray60"),
-            text="Правка применяется к следующей фазе; пока таймер "
-                 "стоит в начале фазы, новая длительность видна сразу. "
-                 "Кнопки таймера и счётчики дня — на вкладке "
-                 "«Помодоро»."
+            text=tr("settings.pomo.hint")
             ).pack(anchor="w", pady=(0, 2))
         self.f_pomo_work.entry.bind(
             "<FocusOut>", lambda e: self._check_int_range(
@@ -507,127 +442,90 @@ class SettingsTab(ctk.CTkFrame):
                 pass
 
         # --- Сохранение / сброс ---
-        s3 = Section(parent, "Сохранение настроек")
+        s3 = Section(parent, tr("settings.section.save"))
         ctk.CTkLabel(s3.inner, justify="left", anchor="w", font=FONT_SMALL,
-                     wraplength=500, text=(
-            "Все настройки сохраняются автоматически при каждом изменении "
-            "(путь, галочка, тема). Кнопки ниже — для ручного управления."
-        )).pack(anchor="w", pady=(0, 4))
+                     wraplength=500, text=tr("settings.save.hint")
+        ).pack(anchor="w", pady=(0, 4))
         r3 = button_row(s3.inner, pady=(2, 0))
-        ActionButton(r3, "Сохранить сейчас", self._save_now,
+        ActionButton(r3, tr("settings.save.now"), self._save_now,
                      kind="primary", width=190,
-                     tooltip="Принудительно записать все текущие значения "
-                             "в gui_config.json.").pack(side="left", padx=(0, 8))
+                     tooltip=tr("settings.save.now.tt")).pack(side="left", padx=(0, 8))
         # 07.11: submenu=True — синяя кнопка со стрелкой «▸»: открывает
         # файл настроек, а не запускает инструмент
-        b_open = ActionButton(r3, text="Открыть конфиг",
+        b_open = ActionButton(r3, text=tr("settings.save.open_cfg"),
                               command=self._open_config,
                               submenu=True, width=160)
         b_open.pack(side="left", padx=(0, 8))
-        Tooltip(b_open, "Открыть файл настроек в Блокноте. "
-                        "Можно править вручную; изменения подхватятся после перезапуска.")
-        b_reset = ActionButton(r3, "Сбросить всё", self._reset_all,
+        Tooltip(b_open, tr("settings.save.open_cfg.tt"))
+        b_reset = ActionButton(r3, tr("settings.save.reset_all"), self._reset_all,
                                kind="danger", width=160)
         b_reset.pack(side="left")
-        Tooltip(b_reset, "Очистить все сохранённые настройки (пути, галочки, тема). "
-                         "Действие спрашивает подтверждение; после сброса "
-                         "перезапустите программу.")
+        Tooltip(b_reset, tr("settings.save.reset_all.tt"))
 
         # --- Обслуживание бэкапов (01.10) ---
-        s_bak = Section(parent, "Обслуживание бэкапов (.bak и md_replace_backups)")
-        self.f_bak_dir = PathField(s_bak.inner, "Папка хранилища:", "bak_dir", CFG,
+        s_bak = Section(parent, tr("settings.section.backups"))
+        self.f_bak_dir = PathField(s_bak.inner, tr("settings.bak.dir"), "bak_dir", CFG,
                                    file_mode="both",
-                                   tooltip="Папка, в которой искать .bak рядом с "
-                                           "файлами и снимки md_replace_backups.")
-        self.f_bak_file = EntryField(s_bak.inner, "Файл (необязательно):", "bak_file",
-                                     CFG, placeholder="все",
-                                     tooltip="Восстановить только один файл по имени. "
-                                             "Пусто = все найденные.")
-        self.c_bak_restore = CheckField(s_bak.inner, "Восстановить",
+                                   tooltip=tr("settings.bak.dir.tt"))
+        self.f_bak_file = EntryField(s_bak.inner, tr("settings.bak.file"), "bak_file",
+                                     CFG, placeholder=tr("settings.bak.all"),
+                                     tooltip=tr("settings.bak.file.tt"))
+        self.c_bak_restore = CheckField(s_bak.inner, tr("settings.bak.restore"),
                                         "bak_restore", CFG, default=False,
-                                        tooltip="Без галочки — только обзор. "
-                                                "С галочкой — вернуть прежнее "
-                                                "содержимое (текущее сохраняется "
-                                                "как .pre-restore.bak).")
+                                        tooltip=tr("settings.bak.restore.tt"))
         self.c_bak_restore.pack(anchor="w")
         row_bak = button_row(s_bak.inner)
         b_bak = ActionButton(
-            row_bak, "Показать / восстановить бэкапы", self._run_backup,
+            row_bak, tr("settings.bak.run"), self._run_backup,
             kind="safe", width=300,
-            tooltip="Обзор всех бэкапов; с галочкой «Восстановить» — "
-                    "откат к прежнему содержимому.")
+            tooltip=tr("settings.bak.run.tt"))
         b_bak.pack(side="left")
         b_bak.link_danger(self.c_bak_restore.var)
-        self.f_bak_days = EntryField(s_bak.inner, "Старше (дней):", "bak_days", CFG,
+        self.f_bak_days = EntryField(s_bak.inner, tr("settings.bak.days"), "bak_days", CFG,
                                      placeholder="30",
-                                     tooltip="Архивируются бэкапы старше этого "
-                                             "числа дней.")
-        self.c_bak_move = CheckField(s_bak.inner, "Архивировать (перенести)",
+                                     tooltip=tr("settings.bak.days.tt"))
+        self.c_bak_move = CheckField(s_bak.inner, tr("settings.bak.move"),
                                      "bak_move", CFG, default=False,
-                                     tooltip="Без галочки — только обзор. "
-                                             "С галочкой — переносит старые бэкапы "
-                                             "в archive/backups (НИЧЕГО не удаляется, "
-                                             "структура сохраняется).")
+                                     tooltip=tr("settings.bak.move.tt"))
         self.c_bak_move.pack(anchor="w")
         row_bak2 = button_row(s_bak.inner)
         b_arch = ActionButton(
-            row_bak2, "Показать старые бэкапы / Архивировать", self._run_archive,
+            row_bak2, tr("settings.bak.run_arch"), self._run_archive,
             kind="safe", width=320,
-            tooltip="Бэкапы старше N дней переносятся в централизованный "
-                    "архив textools — с сохранением структуры и без "
-                    "перезаписи.")
+            tooltip=tr("settings.bak.run_arch.tt"))
         b_arch.pack(side="left")
         b_arch.link_danger(self.c_bak_move.var)
 
         # --- старые копии и ярлыки (07.11) ---
-        s_doc = Section(parent, "Старые копии и ярлыки (почему «GUI не обновляется»)",
-                        subtitle="форматы: папки-копии и .lnk на диске")
+        s_doc = Section(parent, tr("settings.section.copies"),
+                        subtitle=tr("settings.copies.subtitle"))
         ctk.CTkLabel(s_doc.inner, justify="left", anchor="w", font=FONT_SMALL,
-                       wraplength=500, text=(
-            "Ищет старые копии TextTools на диске (Рабочий стол, Загрузки, "
-            "Документы, меню «Пуск») и ярлыки, которые их запускают: из-за "
-            "них неделями не видно обновлений интерфейса. Старая копия — "
-            "та, где нет маркера версии. Отчёт ничего не меняет; убрать "
-            "найденное — python textools.py copy-doctor --fix (папка "
-            "переименовывается в *_СТАРАЯ, ярлык переезжает в "
-            "_старые_ярлыки_TextTools — всё обратимо).\n"
-            "Кнопка «Создать свежий ярлык» ставит на рабочий стол ярлык "
-            "в ЭТУ копию — он сам обновляется перед запуском, старые "
-            "ярлыки после этого можно просто удалить."
-        )).pack(anchor="w", pady=(0, 4))
+                       wraplength=500, text=tr("settings.copies.text")
+        ).pack(anchor="w", pady=(0, 4))
         row_doc = button_row(s_doc.inner)
-        ActionButton(row_doc, "Найти старые копии и ярлыки", self._run_doctor,
+        ActionButton(row_doc, tr("settings.copies.find"), self._run_doctor,
                      kind="safe", width=260,
-                     tooltip="Скан типовых папок: копии TextTools и ярлыки "
-                             ".lnk к ним. Только отчёт, ничего не меняет."
+                     tooltip=tr("settings.copies.find.tt")
                      ).pack(side="left", padx=(0, 8))
         # 07.11: свежий ярлык — главное лекарство от «запускается старое GUI»:
         # ярлык на рабочем столе ведёт в актуальную копию, сам обновляется
-        ActionButton(row_doc, "Создать свежий ярлык", self._make_shortcut,
+        ActionButton(row_doc, tr("settings.copies.shortcut"), self._make_shortcut,
                      kind="primary", width=230,
-                     tooltip="Создаёт «TextTools.lnk» на рабочем столе, который "
-                             "ведёт в эту копию (textools_gui.bat сам подтягивает "
-                             "обновления перед запуском). Старые ярлыки после "
-                             "этого можно удалить."
+                     tooltip=tr("settings.copies.shortcut.tt")
                      ).pack(side="left")
 
         # --- Журнал операций (02.10) ---
-        s_h = Section(parent, "Журнал операций")
+        s_h = Section(parent, tr("settings.section.history"))
         ctk.CTkLabel(s_h.inner, justify="left", anchor="w", font=FONT_SMALL,
-                     wraplength=500, text=(
-            "Каждый запуск инструмента из GUI пишется в logs/history.log: "
-            "время, команда, код завершения и длительность. "
-            "Удобно вспомнить, что и когда делалось с текстами."
-        )).pack(anchor="w", pady=(0, 4))
-        b_hist = ActionButton(s_h.inner, "Открыть журнал", self._open_history,
+                     wraplength=500, text=tr("settings.history.text")
+        ).pack(anchor="w", pady=(0, 4))
+        b_hist = ActionButton(s_h.inner, tr("settings.history.open"), self._open_history,
                               submenu=True, width=180)
         b_hist.pack(anchor="w")
-        Tooltip(b_hist, "Открыть logs/history.log в Блокноте. "
-                        "Файл можно удалять целиком — при следующей операции "
-                        "он создастся заново.")
+        Tooltip(b_hist, tr("settings.history.open.tt"))
 
         # --- О программе (24.10) ---
-        s_about = Section(parent, "О программе")
+        s_about = Section(parent, tr("settings.section.about"))
         ctk.CTkLabel(
             s_about.inner, justify="left", anchor="w", font=FONT_SMALL,
             text=(f"TextTools {self._version()}  •  Python "
@@ -638,114 +536,80 @@ class SettingsTab(ctk.CTkFrame):
         row_about = button_row(s_about.inner)
         # 05.11: подписи и ширины ужаты — ряд не вылезал за минимальное
         # окно 900px при масштабе интерфейса 1.25
-        ActionButton(row_about, "Зависимости", self._check_deps,
+        ActionButton(row_about, tr("settings.about.deps"), self._check_deps,
                      kind="safe", width=160,
-                     tooltip="Проверить, установлены ли обязательные пакеты "
-                             "и какие у них версии."
+                     tooltip=tr("settings.about.deps.tt")
                      ).pack(side="left", padx=(0, 8))
-        ActionButton(row_about, "Сведения в буфер", self._copy_info,
+        ActionButton(row_about, tr("settings.about.copy_info"), self._copy_info,
                      kind="neutral", width=175,
-                     tooltip="Скопировать версию, Python, систему и версии "
-                             "зависимостей в буфер обмена — удобно приложить "
-                             "к сообщению об ошибке."
+                     tooltip=tr("settings.about.copy_info.tt")
                      ).pack(side="left", padx=(0, 8))
         # 08.11: два ряда вместо одного — при масштабе 1.25 не влезало в 900px
         row_about2 = button_row(s_about.inner, pady=(4, 0))
-        ActionButton(row_about2, "README", self._open_readme,
+        ActionButton(row_about2, tr("settings.about.readme"), self._open_readme,
                      submenu=True, width=110,
-                     tooltip="README.md: описание проекта и список "
-                             "возможностей.").pack(side="left", padx=(0, 8))
-        ActionButton(row_about2, "Полная проверка (doctor)", self._run_app_check,
+                     tooltip=tr("settings.about.readme.tt")).pack(side="left", padx=(0, 8))
+        ActionButton(row_about2, tr("settings.about.doctor"), self._run_app_check,
                      kind="safe", width=215,
-                     tooltip="Целиком проверяет программу: файлы, словари, "
-                             "зависимости, внешние скрипты, версии — то же "
-                             "самое, что python textools.py doctor. "
-                             "Только чтение.").pack(side="left", padx=(0, 8))
-        ActionButton(row_about2, "Папка проекта", self._open_project_dir,
+                     tooltip=tr("settings.about.doctor.tt")
+                     ).pack(side="left", padx=(0, 8))
+        ActionButton(row_about2, tr("settings.about.project_dir"), self._open_project_dir,
                      submenu=True, width=160,
-                     tooltip="Открыть папку, из которой запущена программа."
+                     tooltip=tr("settings.about.project_dir.tt")
                      ).pack(side="left")
 
         # --- Обновление и целостность (21.11) ---
-        s_upd = Section(parent, "Обновление и целостность",
-                        subtitle="GitHub как источник; сеть трогается "
-                                 "только по кнопке")
+        s_upd = Section(parent, tr("settings.section.update"),
+                        subtitle=tr("settings.update.subtitle"))
         ctk.CTkLabel(s_upd.inner, justify="left", anchor="w",
-                     font=FONT_SMALL, wraplength=500, text=(
-            "«Проверить обновления» сверяет вашу версию с GitHub "
-            "(сеть работает только в этот момент). «Обновить сейчас» "
-            "докачивает файлы и обновляет программу поверх, не трогая "
-            "настройки, журнал и отчёты; после обновления перезапустите "
-            "TextTools. «Проверка целостности» без сети сверяет файлы, "
-            "зависимости и версии этой копии — то же, что doctor."
-        )).pack(anchor="w", pady=(0, 4))
+                     font=FONT_SMALL, wraplength=500,
+                     text=tr("settings.update.text")
+        ).pack(anchor="w", pady=(0, 4))
         row_upd = button_row(s_upd.inner)
-        ActionButton(row_upd, "Проверить обновления", self._run_update_check,
+        ActionButton(row_upd, tr("settings.update.check"), self._run_update_check,
                      kind="safe", width=210,
-                     tooltip="Сверить версию с GitHub: сеть включается "
-                             "только на эту проверку."
+                     tooltip=tr("settings.update.check.tt")
                      ).pack(side="left", padx=(0, 8))
-        ActionButton(row_upd, "Обновить сейчас", self._run_update_apply,
+        ActionButton(row_upd, tr("settings.update.apply"), self._run_update_apply,
                      kind="primary", width=190,
-                     tooltip="Скачает свежие файлы с GitHub и обновит "
-                             "программу поверх (настройки и журнал "
-                             "останутся). Потом перезапустите программу."
+                     tooltip=tr("settings.update.apply.tt")
                      ).pack(side="left", padx=(0, 8))
-        ActionButton(row_upd, "Проверка целостности", self._run_integrity,
+        ActionButton(row_upd, tr("settings.update.integrity"), self._run_integrity,
                      kind="safe", width=200,
-                     tooltip="Проверить эту копию без сети: файлы, "
-                             "словари, зависимости, версии. То же, что "
-                             "python textools.py doctor."
+                     tooltip=tr("settings.update.integrity.tt")
                      ).pack(side="left")
         # 21.11: повышение инструментов из рабочих скриптов —
         # метадоки и смоук всех команд
         row_upd2 = button_row(s_upd.inner, pady=(4, 0))
-        ActionButton(row_upd2, "Проверить документацию", self._run_meta_check,
+        ActionButton(row_upd2, tr("settings.update.meta_check"), self._run_meta_check,
                      kind="safe", width=230,
-                     tooltip="Сверить метафайлы проекта: версии и счётчики "
-                             "в README, ссылки, разделы GUIDE, таблицу "
-                             "техдолгов. Только чтение — то же, что "
-                             "python textools.py meta-check."
+                     tooltip=tr("settings.update.meta_check.tt")
                      ).pack(side="left", padx=(0, 8))
-        ActionButton(row_upd2, "Проверка команд (смоук)", self._run_smoke,
+        ActionButton(row_upd2, tr("settings.update.smoke"), self._run_smoke,
                      kind="safe", width=235,
-                     tooltip="Прогнать все команды на демо-полигоне: "
-                             "читающие — по оригиналу, пишущие — по "
-                             "временной копии; ничего своего не меняется. "
-                             "То же, что python textools.py smoke."
+                     tooltip=tr("settings.update.smoke.tt")
                      ).pack(side="left")
 
-        s4 = Section(parent, "Информация")
-        ctk.CTkLabel(s4.inner, justify="left", anchor="w", font=FONT_SMALL, text=(
-            f"Настройки хранятся в: {CONFIG_FILE}\n"
-            "Отчёты сохраняются в: reports/ (рядом с программой)\n\n"
-            "Безопасность:\n"
-            "  • Всё, что меняет файлы, по умолчанию в dry-run (только отчёт)\n"
-            "  • Реальная запись — только явный чекбокс «Применить изменения»\n"
-            "  • Бэкапы: .bak рядом с файлами или md_replace_backups в хранилище\n"
-            "  • Кнопка «Стоп» в статусной строке над вкладками "
-            "прерывает запущенную операцию"
-        )).pack(anchor="w")
+        s4 = Section(parent, tr("settings.section.info"))
+        ctk.CTkLabel(s4.inner, justify="left", anchor="w", font=FONT_SMALL,
+                     text=tr("settings.info.text").format(cfg=CONFIG_FILE)
+        ).pack(anchor="w")
         r4 = button_row(s4.inner, pady=(6, 0))
-        b_rep = ActionButton(r4, "Открыть папку отчётов", self._open_reports,
+        b_rep = ActionButton(r4, tr("settings.info.open_reports"), self._open_reports,
                              submenu=True, width=200)
         b_rep.pack(side="left", padx=(0, 8))
-        Tooltip(b_rep, "Папка отчётов из настроек (по умолчанию reports/). "
-                       "Сюда же предлагается сохранять журнал.")
-        b_par = ActionButton(r4, "Открыть список паразитов", self._open_parasites,
+        Tooltip(b_rep, tr("settings.info.open_reports.tt"))
+        b_par = ActionButton(r4, tr("settings.info.open_parasites"), self._open_parasites,
                              submenu=True, width=210)
         b_par.pack(side="left")
-        Tooltip(b_par, "tools/parasites.yaml — свой список слов-паразитов "
-                       "для статистики. При первом открытии создаётся шаблон "
-                       "из встроенного списка.")
+        Tooltip(b_par, tr("settings.info.open_parasites.tt"))
         # 08.11: инструкция — на второй ряд: при 1.25 ряд не влезал в 900px
         r4b = button_row(s4.inner, pady=(4, 0))
         # 24.10: инструкция по окну лежит рядом с программой
-        b_guide = ActionButton(r4b, "Открыть инструкцию", self._open_guide,
+        b_guide = ActionButton(r4b, tr("settings.info.open_guide"), self._open_guide,
                                submenu=True, width=180)
         b_guide.pack(side="left", padx=8)
-        Tooltip(b_guide, "GUI_GUIDE.md: пошаговое руководство по окну "
-                         "для пользователей без опыта программирования.")
+        Tooltip(b_guide, tr("settings.info.open_guide.tt"))
 
     def _log(self, msg, tag=None):
         from gui_ctk import _app
@@ -899,33 +763,34 @@ class SettingsTab(ctk.CTkFrame):
     def _on_text_lang(self, label):
         """Язык текстов пишется в конфиг сразу; инструменты прочитают
         его при следующем запуске (core.lang читает gui_config.json)."""
-        CFG.set("text_lang", LANG_LABELS.get(label, "ru"))
+        code = LANG_LABELS.get(label, "ru")
+        CFG.set("text_lang", code)
         # 30.11: ответ тостом — переключение выглядело молчащим
-        self._toast(f"Язык текстов: {LANG_LABELS.get(label, 'ru')} "
-                    "(правила применит следующий запуск инструментов)",
-                    "info")
+        self._toast(tr("settings.lang.toast.text").format(code=code), "info")
 
     def _on_ui_lang(self, label):
         """Язык интерфейса пишется в конфиг; подмену строк берёт
         core.i18n (перевод вкладок — по пайплайну docs/LOC_PLAN.md)."""
-        CFG.set("ui_lang", LANG_LABELS.get(label, "ru"))
+        code = LANG_LABELS.get(label, "ru")
+        CFG.set("ui_lang", code)
         # 30.11: ответ тостом — перевод виден по мере пайплайна,
         # а до того кнопка выглядела молчащей
-        self._toast(f"Язык интерфейса: {LANG_LABELS.get(label, 'ru')} — "
-                    "вкладки переводятся по пайплайну (docs/LOC_PLAN.md), "
-                    "часть строк пока на русском", "info")
+        self._toast(tr("settings.lang.toast.ui").format(code=code), "info")
 
     # --- вид и журнал (06.11) ---
 
     def _on_theme(self, label):
         """Тема в карточке «Вид и журнал»: тот же обработчик, что и в
-        шапке; переключатель в шапке синхронизируется внутри."""
+        шапке; переключатель в шапке синхронизируется внутри.
+        Сравнение через карту подписей: текст кнопки зависит от
+        языка интерфейса, код — нет."""
         from gui_ctk import _app
         try:
-            _app._on_theme_change("dark" if label == "Тёмная" else "light")
+            code = "dark" if label == self._theme_labels["dark"] else "light"
+            _app._on_theme_change(code)
         except Exception as e:
             # 30.11: сбой темы не должен молча тонуть в stderr
-            self._toast(f"Тема не переключилась: {e}")
+            self._toast(tr("settings.view.theme.fail").format(e=e))
 
     def _apply_log_wrap(self, *_):
         """Перенос строк журнала включается/выключается на лету."""
@@ -1046,12 +911,13 @@ class SettingsTab(ctk.CTkFrame):
             self.update()
             self._log("Сведения о системе скопированы в буфер обмена.\n", "ok")
         except Exception as e:
-            self._toast(f"Не удалось скопировать сведения: {e}")
+            self._toast(tr("settings.toast.copy_info_fail").format(e=e))
 
     def _open_readme(self):
         readme = DOC_DIR / "README.md"  # 26.10: DOC_DIR (frozen-safe)
         if not readme.exists():
-            self._toast(f"README не найден: {readme}", "warn")
+            self._toast(tr("settings.toast.readme_missing").format(p=readme),
+                        "warn")
             return
         import os
         import subprocess
@@ -1062,7 +928,7 @@ class SettingsTab(ctk.CTkFrame):
                 opener = "open" if sys.platform == "darwin" else "xdg-open"
                 subprocess.Popen([opener, str(readme)])
         except Exception as e:
-            self._toast(f"Не удалось открыть README: {e}")
+            self._toast(tr("settings.toast.readme_fail").format(e=e))
 
     def _open_project_dir(self):
         self._open_in_file_manager(APP_DIR)  # 26.10: APP_DIR (frozen-safe)
@@ -1077,14 +943,15 @@ class SettingsTab(ctk.CTkFrame):
 
     def _update_preset_hint(self):
         if script_preset() == "off":
-            text = "внешние скрипты отключены"
+            text = tr("settings.preset.hint.off")
         else:
             available = 0
             for key in self._script_fields:
                 p = script_path(key)
                 if p and Path(p).is_file():
                     available += 1
-            text = f"найдено {available} из {len(self._script_fields)}"
+            text = tr("settings.preset.hint.found").format(
+                n=available, m=len(self._script_fields))
         try:
             self.preset_hint.configure(text=text)
         except Exception:
@@ -1103,7 +970,7 @@ class SettingsTab(ctk.CTkFrame):
         if script_preset() != "auto":
             if switch:
                 CFG.set("script_preset", "auto")
-                self.preset.set(PRESET_LABELS["auto"])
+                self.preset.set(self.preset_labels["auto"])
             else:
                 self._log("Ручной режим: ищу только незаполненные пути, "
                           "пресет не меняю.\n", "ok")
@@ -1135,7 +1002,7 @@ class SettingsTab(ctk.CTkFrame):
                       "вручную или проверьте раскладку папок.\n", "warn")
 
     def _on_preset(self, label):
-        value = PRESET_KEYS.get(label, "auto")
+        value = self.preset_keys.get(label, "auto")
         CFG.set("script_preset", value)
         from gui_ctk import _app
         try:
@@ -1178,7 +1045,7 @@ class SettingsTab(ctk.CTkFrame):
             self._log("Ни один внешний скрипт не настроен. Нажмите "
                       "«Найти скрипты» или укажите пути вручную.\n", "warn")
         self._log(f"Итого: найдено {ok}, не найдено {miss}, не настроено "
-                  f"{notset}. Пресет: {PRESET_LABELS[script_preset()]}.\n",
+                  f"{notset}. Пресет: {self.preset_labels[script_preset()]}.\n",
                   "ok" if miss == 0 and notset == 0 else "warn")
         self._update_preset_hint()
         # 24.10: проверка путей не запускает процесс — возвращаем статус
@@ -1197,13 +1064,13 @@ class SettingsTab(ctk.CTkFrame):
             self._log("Настройки сохранены: ", "ok")
             self._log(f"{CONFIG_FILE}\n")
         except Exception as e:
-            self._toast(f"Ошибка сохранения настроек: {e}")
+            self._toast(tr("settings.toast.save_fail").format(e=e))
 
     def _run_backup(self):
         from gui_ctk import run_internal
         if not self.f_bak_dir.get():
             # 30.11: подсказка тостом — раньше её было не видно
-            self._toast("Укажите папку хранилища.", "warn")
+            self._toast(tr("settings.bak.dir_needed"), "warn")
             return
         args = ["--input", self.f_bak_dir.get()]
         if self.f_bak_file.get():
@@ -1215,12 +1082,11 @@ class SettingsTab(ctk.CTkFrame):
     def _run_archive(self):
         from gui_ctk import run_internal
         if not self.f_bak_dir.get():
-            self._toast("Укажите папку хранилища.", "warn")
+            self._toast(tr("settings.bak.dir_needed"), "warn")
             return
         days = self.f_bak_days.get() or "30"
         if not days.isdigit() or int(days) < 1:
-            self._toast("«Старше (дней)»: введите целое число 1 или больше.",
-                        "warn")
+            self._toast(tr("settings.bak.days_bad"), "warn")
             return
         args = ["--input", self.f_bak_dir.get(), "--days", days]
         if self.c_bak_move.get():
@@ -1249,7 +1115,7 @@ class SettingsTab(ctk.CTkFrame):
                 opener = "open" if sys.platform == "darwin" else "xdg-open"
                 subprocess.Popen([opener, str(path)])
         except Exception as e:
-            self._toast(f"Не удалось открыть файл: {e}")
+            self._toast(tr("settings.toast.open_file").format(e=e))
 
     def _open_in_file_manager(self, path):
         """Папка в проводнике: explorer на Windows, системный способ
@@ -1262,7 +1128,7 @@ class SettingsTab(ctk.CTkFrame):
                 opener = "open" if sys.platform == "darwin" else "xdg-open"
                 subprocess.Popen([opener, str(path)])
         except Exception as e:
-            self._toast(f"Не удалось открыть папку: {e}")
+            self._toast(tr("settings.toast.open_dir").format(e=e))
 
     def _open_config(self):
         self._open_text_file(CONFIG_FILE)
@@ -1270,8 +1136,7 @@ class SettingsTab(ctk.CTkFrame):
     def _open_history(self):
         from gui_ctk import HISTORY_FILE
         if not HISTORY_FILE.exists():
-            self._toast("Журнал пуст — ещё ни одной операции не было.",
-                        "info")
+            self._toast(tr("settings.history.empty"), "info")
             return
         self._open_text_file(HISTORY_FILE)
 
@@ -1288,7 +1153,7 @@ class SettingsTab(ctk.CTkFrame):
             self._log("Размер окна сброшен, окно поставлено по центру.\n",
                       "ok")
         except Exception as e:
-            self._toast(f"Не удалось сбросить размер окна: {e}")
+            self._toast(tr("settings.toast.geometry_fail").format(e=e))
 
     def _open_guide(self):
         # 24.10: пошаговая инструкция по окну рядом с программой
@@ -1296,7 +1161,8 @@ class SettingsTab(ctk.CTkFrame):
         import subprocess
         guide = DOC_DIR / "GUI_GUIDE.md"  # 26.10: DOC_DIR (frozen-safe)
         if not guide.exists():
-            self._toast(f"Инструкция не найдена: {guide}", "warn")
+            self._toast(tr("settings.toast.guide_missing").format(p=guide),
+                        "warn")
             return
         try:
             if sys.platform == "win32":
@@ -1330,10 +1196,8 @@ class SettingsTab(ctk.CTkFrame):
         # чтобы случайный клик не стёр пути к скриптам
         from tkinter import messagebox
         if not messagebox.askyesno(
-                "Сброс настроек",
-                "Очистить все сохранённые настройки?\n\n"
-                "Пути, галочки и тема будут удалены. Тексты и бэкапы "
-                "не затрагиваются.", icon="warning",
+                tr("settings.reset.dialog.title"),
+                tr("settings.reset.dialog.text"), icon="warning",
                 parent=self.winfo_toplevel()):
             return
         import gui_config
@@ -1342,7 +1206,7 @@ class SettingsTab(ctk.CTkFrame):
             try:
                 CONFIG_FILE.unlink()
             except Exception as e:
-                self._toast(f"Ошибка сброса настроек: {e}")
+                self._toast(tr("settings.toast.reset_fail").format(e=e))
                 return
         # 20.10: конфиг в памяти тоже сбрасываем — иначе следующий ввод
         # в любом поле молча восстановит старые настройки
