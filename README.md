@@ -53,7 +53,7 @@ pymorphy3 работают на локальном диске, файлы ник
 [docs/CLI_GUI_MAP.md](docs/CLI_GUI_MAP.md) (соответствие CLI и GUI),
 [docs/LOC_PLAN.md](docs/LOC_PLAN.md) (пайплайн английского языка).
 Целая ли копия — одной командой: `python textools.py doctor`.
-Версия 1.11.0, Windows, Python 3.10+, лицензия MIT.
+Версия 1.12.0, Windows, Python 3.10+, лицензия MIT.
 
 ## Скриншоты
 
@@ -78,6 +78,7 @@ pymorphy3 работают на локальном диске, файлы ник
 | Кавычки, тире и многоточия вразнобой | `typography`: «ёлочки» (включая „лапки“ и вложенные цитаты), тире, многоточия, диалоговое тире, по желанию неразрывные пробелы |
 | Штампы и вода | `phrase_check` по словарю `phrases.yaml`; витрина даёт выбрать вхождения, а не принять всё скопом. `check-all --plan` собирает репетицию чистки — единый план штампов и АНТИРЕШИМОСТИ до всякой правки |
 | Повторы рядом и предложения на полстраницы | `style-report` (окно повторов, длинные предложения), `stats` (объём, диалоги, слова-паразиты, CSV-дневник, `--history` — темп в день). `echo` ловит «эхо-фразы» — повторы конструкций между РАЗНЫМИ главами |
+| Пассив душит действие: «Яблоко было съедено мальчиком» вместо «Мальчик съел яблоко» | `passive` подсвечивает кандидатов, не ошибки: ru — «быть» + краткое причастие и «-ся» с деятелем (pymorphy3), en — be + причастие; решение по контексту за автором. Без pymorphy3 — честная деградация по окончаниям |
 | Пропала ё: все/всё, небо/нёбо | `yo_audit`: словарные пары, омографы и имена из реестра; замена только по выбранным местам, в docx — пословно по всему документу с сохранением регистра |
 | Бета-ридеры живут в Word | `export-docx` превращает главу .md в .docx: заголовки → стили Heading, списки, цитаты, [[вики-ссылки]] → алиасы |
 | Бэкапы расползлись по папке | `restore` показывает, что можно вернуть; `archive-backups` переносит старое в `archive/backups`. Ничего не удаляется |
@@ -181,6 +182,7 @@ python textools.py stats            --input <папка> [--out report.md] [--cs
 python textools.py yo               --input <папка> [--registry <yaml>] [--review] [--out отчёт.md]
 python textools.py export-docx      --input <глава.md> --out <глава.docx> [--force]
 python textools.py echo             --input <папка> [--n 3] [--min-files 2] [--top 25] [--registry <yaml>] [--out отчёт.md]
+python textools.py passive          --input <папка/файл> [--lang ru|en] [--json отчёт.json] [--quiet]
 python textools.py typography       --input <папка> [--fix] [--nbsp] [--check]
 python textools.py cast             --input <папка/файл> [--out reports/cast_list.txt] [--min-count 1]
 python textools.py name-check       --name "Название" [--out отчёт.md]

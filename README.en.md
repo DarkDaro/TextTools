@@ -50,7 +50,7 @@ register of technical debt), [docs/AUDIT.md](docs/AUDIT.md)
 current state), [docs/CLI_GUI_MAP.md](docs/CLI_GUI_MAP.md)
 (CLI-to-GUI correspondence).
 Check whether your copy is intact with
-one command: `python textools.py doctor`. Version 1.11.0, Windows,
+one command: `python textools.py doctor`. Version 1.12.0, Windows,
 Python 3.10+, MIT license.
 
 ## Screenshots
@@ -172,6 +172,7 @@ functional deficit; that is its boundary.
 | Quotes, dashes and ellipses all over the place | `typography`: «guillemets» (including „inner quotes" and nested quotations), dashes, ellipses, dialogue dashes, optionally non-breaking spaces |
 | Clichés and filler | `phrase_check` against the `phrases.yaml` dictionary; the showcase lets you pick occurrences instead of accepting everything wholesale. `check-all --plan` assembles a rehearsal of the cleanup — a single plan of clichés and ANTIRESONANCE before any edit |
 | Nearby repetitions and half-page sentences | `style-report` (repetition window, long sentences), `stats` (volume, dialogue, filler words, CSV diary, `--history` — pace per day). `echo` catches "echo phrases" — repeated constructions across DIFFERENT chapters |
+| Passive voice smothers the action: "The apple was eaten by the boy" instead of "The boy ate the apple" | `passive` highlights candidates, not errors: ru — «быть» + short participle and «-ся» with an agent (pymorphy3), en — be + participle; the context call stays with the author. Without pymorphy3 it degrades honestly to endings |
 | The ё has gone missing: все/всё, небо/нёбо | `yo_audit`: dictionary pairs, homographs and names from the registry; replacement only at the places you pick; in docx — word by word across the whole document, preserving case |
 | Beta readers live in Word | `export-docx` turns a .md chapter into .docx: headings → Heading styles, lists, quotes, [[wiki-links]] → aliases |
 | Backups scattered across the folder | `restore` shows what can be brought back; `archive-backups` moves old copies into `archive/backups`. Nothing is ever deleted |
@@ -365,6 +366,7 @@ python textools.py stats            --input <folder> [--out report.md] [--csv] [
 python textools.py yo               --input <folder> [--registry <yaml>] [--review] [--out report.md]
 python textools.py export-docx      --input <chapter.md> --out <chapter.docx> [--force]
 python textools.py echo             --input <folder> [--n 3] [--min-files 2] [--top 25] [--registry <yaml>] [--out report.md]
+python textools.py passive          --input <folder/file> [--lang ru|en] [--json report.json] [--quiet]
 python textools.py typography       --input <folder> [--fix] [--nbsp] [--check]
 python textools.py cast             --input <folder/file> [--out reports/cast_list.txt] [--min-count 1]
 python textools.py name-check       --name "Title" [--out report.md]

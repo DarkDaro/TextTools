@@ -64,7 +64,8 @@ import argparse
 # 30.11: 1.10.0 — make_shortcuts.bat (ярлыки одним кликом), тосты
 # для молчащих кнопок «Настроек», README перелинкован (манифест —
 # в docs/PHILOSOPHY.md), BOM в ps1 и chcp 65001 в лаунчере
-__version__ = "1.11.0"
+# 04.12: 1.12.0 — проверка пассивного залога ru/en (заход №1 ROADMAP)
+__version__ = "1.12.0"
 
 
 def main():

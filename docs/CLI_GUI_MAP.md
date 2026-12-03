@@ -45,6 +45,7 @@
 | Статистика | text_stats | stats | --input, --csv, --history (18.11) | --out, --limit |
 | Почистить паразитов | parasite_clean | parasites | --input (сухой отчёт; чистка — снять галочку «Только отчёт») | --clean --yes/--dry-run, --words, --lang, --limit (30.11) |
 | Эхо-фразы | echo_finder | echo | --input, --n, --min-files, --top | --registry, --out |
+| Пассивный залог | core/passive.py | passive | --input (путь в поле; язык из text_lang) | --lang, --limit, --json, --quiet (04.12) |
 | Ё/Е-аудит (витрина) | yo_audit | yo | движок в потоке + витрина | --input, --registry, --review, --out (пакетный прогон) |
 | Типографика / Вычитка | typography | typography | --input, --fix, --nbsp; --check | — |
 | Экспорт в Word | export_docx | export-docx | --input, --out, --force | — |
