@@ -50,7 +50,7 @@ register of technical debt), [docs/AUDIT.md](docs/AUDIT.md)
 current state), [docs/CLI_GUI_MAP.md](docs/CLI_GUI_MAP.md)
 (CLI-to-GUI correspondence).
 Check whether your copy is intact with
-one command: `python textools.py doctor`. Version 1.10.1, Windows,
+one command: `python textools.py doctor`. Version 1.11.0, Windows,
 Python 3.10+, MIT license.
 
 ## Screenshots
@@ -256,7 +256,8 @@ five are present: `python textools.py doctor`.
 not live inside the app. It does not sync the vault either.
 
 **Not for macOS and Linux.** Written and tested on Windows. The
-application interface itself is in Russian.
+application interface is bilingual: Russian and English, the choice
+lives on the Settings tab (`ui_lang`).
 
 **Not a publisher.** No epub, no pdf, no layout. This is about the
 state of the text, not about releasing a book.
@@ -392,8 +393,8 @@ from them.
 A step-by-step guide to the window, every button and the working
 scenarios: [GUI_GUIDE.md](GUI_GUIDE.md).
 
-Tabs (the interface itself is in Russian; the English glosses are
-here to help you navigate):
+Tabs (the interface is bilingual — Russian/English, switched on
+Settings; the Russian names below are the internal tab keys):
 
 * **Writers (Писателям)**: ANTIRESONANCE (finding and cleaning
   inflated pathos), AI-text clichés (search, cleanup, interactive
