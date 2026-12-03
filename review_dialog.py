@@ -10,6 +10,7 @@ import threading
 
 import customtkinter as ctk
 
+from core.i18n import tr
 from widgets_ctk import ActionButton, FONT_BOLD, FONT_PILL, FONT_TINY
 
 MAX_ROWS = 400
@@ -22,7 +23,7 @@ def show(owner, hits, on_apply):
     04.11: номер строки доходит до инструментов, правятся только
     отмеченные вхождения."""
     win = ctk.CTkToplevel(owner)
-    win.title("Выберите вхождения")
+    win.title(tr("rv.title"))
     # 05.11: геометрия адаптируется к экрану. Было жёстко 980x640 —
     # на экране ниже 640px кнопки «Применить»/«Отмена» уходили за
     # нижний край, и применить выбор было невозможно.
@@ -58,7 +59,7 @@ def show(owner, hits, on_apply):
     # 07.11 (редизайн): шапка диалога — заголовок + живой счётчик выбранных
     head = ctk.CTkFrame(win, fg_color="transparent")
     head.pack(fill="x", padx=14, pady=(12, 4))
-    ctk.CTkLabel(head, text="Выберите вхождения",
+    ctk.CTkLabel(head, text=tr("rv.title"),
                  font=FONT_BOLD, anchor="w").pack(side="left")
     total_rows = min(len(hits), MAX_ROWS)
     counter = ctk.CTkLabel(head, text="", font=FONT_PILL, anchor="e",
@@ -67,9 +68,9 @@ def show(owner, hits, on_apply):
                            corner_radius=8)
     counter.pack(side="right", padx=(10, 0))
 
-    sub = f"Найдено вхождений: {len(hits)}"
+    sub = tr("rv.found").format(n=len(hits))
     if len(hits) > MAX_ROWS:
-        sub += f" (показаны первые {MAX_ROWS})"
+        sub += " " + tr("rv.truncated").format(n=MAX_ROWS)
     ctk.CTkLabel(win, text=sub, font=FONT_TINY, anchor="w",
                  text_color=("gray40", "gray55")
                  ).pack(fill="x", padx=14, pady=(0, 2))
@@ -85,13 +86,14 @@ def show(owner, hits, on_apply):
     def _update_counter(*_):
         try:
             n = sum(1 for v in all_vars if v.get())
-            counter.configure(text=f"выбрано {n} из {total_rows}")
+            counter.configure(text=tr("rv.selected").format(n=n,
+                                                             t=total_rows))
         except Exception:
             pass
 
     for ph, repl, f, ln, frag in hits[:MAX_ROWS]:
         if ph not in groups:
-            action = f"→ «{repl}»" if repl else "→ удалить"
+            action = f"→ «{repl}»" if repl else tr("rv.to_remove")
             frame = ctk.CTkFrame(scroll, fg_color=("#ffffff", "#1a1d24"),
                                  border_width=1,
                                  border_color=("#e3e6ec", "#2a2f3a"),
@@ -125,7 +127,7 @@ def show(owner, hits, on_apply):
             var.set(val)
 
     for ph, g in groups.items():
-        m = ctk.CTkCheckBox(g["frame"], text="все", variable=g["master"],
+        m = ctk.CTkCheckBox(g["frame"], text=tr("rv.all"), variable=g["master"],
                             # 20.10: g тоже замыкаем как default — иначе
                             # «все» любой группы переключает строки последней
                             command=lambda ph=ph, g=g: toggle_group(
@@ -156,7 +158,7 @@ def show(owner, hits, on_apply):
         started = True
         if callable(begin):
             try:
-                started = bool(begin("Применение витрины"))
+                started = bool(begin(tr("rv.bg")))
             except Exception:
                 started = False
             if not started:
@@ -184,7 +186,8 @@ def show(owner, hits, on_apply):
                 return
             try:
                 if kind == "err":
-                    owner.log_line(f"Ошибка применения: {payload}\n", "err")
+                    owner.log_line(tr("rv.apply_error").format(msg=payload),
+                                   "err")
                 else:
                     for item in payload or []:
                         if isinstance(item, (tuple, list)):
@@ -204,8 +207,8 @@ def show(owner, hits, on_apply):
 
     btns = ctk.CTkFrame(win, fg_color="transparent")
     btns.pack(fill="x", padx=14, pady=10)
-    ActionButton(btns, "Применить выбранные", apply_selected,
+    ActionButton(btns, tr("rv.apply_btn"), apply_selected,
                  kind="danger", width=220).pack(side="left")
-    ActionButton(btns, "Отмена", close,
+    ActionButton(btns, tr("rv.cancel"), close,
                  kind="neutral", width=100).pack(side="left", padx=8)
     return win

@@ -12,6 +12,8 @@ from pathlib import Path
 
 import customtkinter as ctk
 
+from core.i18n import tr
+
 # 22.09: gui_theme.py остался только старому GUI (архив) — мёртвый импорт убран
 
 # 02.10: drag&drop путей (tkinterdnd2 — опционально, без него всё работает)
@@ -153,19 +155,20 @@ def attach_clip_menu(entry, extra=None, on_change=None, readonly=False):
         base.delete(0, "end")
         changed()
 
-    menu.add_command(label="Вырезать", command=cut)
-    menu.add_command(label="Копировать", command=copy_sel)
-    menu.add_command(label="Вставить из буфера", command=paste)
+    menu.add_command(label=tr("w.menu.cut"), command=cut)
+    menu.add_command(label=tr("w.menu.copy"), command=copy_sel)
+    menu.add_command(label=tr("w.menu.paste"), command=paste)
     if extra:
         menu.add_command(label=extra[0], command=extra[1])
     menu.add_separator()
-    menu.add_command(label="Выделить всё", command=select_all)
+    menu.add_command(label=tr("w.menu.select_all"), command=select_all)
     if not readonly:
-        menu.add_command(label="Очистить поле", command=clear_field)
+        menu.add_command(label=tr("w.menu.clear_field"), command=clear_field)
         # readonly — поле только для чтения (журнал): правка не имеет смысла
     else:
-        menu.entryconfigure("Вырезать", state="disabled")
-        menu.entryconfigure("Вставить из буфера", state="disabled")
+        # 03.12: по индексам, не по подписям — подпись двуязычна
+        menu.entryconfigure(0, state="disabled")
+        menu.entryconfigure(2, state="disabled")
 
     def popup(e):
         try:
@@ -213,12 +216,12 @@ def attach_text_clip_menu(text, label_note=None):
         base.tag_add("sel", "1.0", "end")
         base.mark_set("insert", "end-1c")
 
-    menu.add_command(label="Копировать выделенное", command=copy_sel)
-    menu.add_command(label="Копировать всё", command=copy_all)
+    menu.add_command(label=tr("w.menu.copy_sel"), command=copy_sel)
+    menu.add_command(label=tr("w.menu.copy_all"), command=copy_all)
     if label_note:
         menu.add_command(label=label_note[0], command=label_note[1])
     menu.add_separator()
-    menu.add_command(label="Выделить всё", command=select_all)
+    menu.add_command(label=tr("w.menu.select_all"), command=select_all)
 
     def popup(e):
         try:
@@ -454,8 +457,9 @@ class PathField(ctk.CTkFrame):
             start = str(Path(cur).parent) if cur else str(self.cfg.home)
             p = filedialog.askopenfilename(
                 initialdir=start,
-                filetypes=[("Текст и документы", "*.md *.txt *.yaml *.yml *.docx *.log"),
-                           ("Все файлы", "*.*")])
+                filetypes=[(tr("w.path.filetypes_text"),
+                            "*.md *.txt *.yaml *.yml *.docx *.log"),
+                           (tr("w.path.filetypes_all"), "*.*")])
             if p:
                 self._set(p)
 
@@ -467,13 +471,14 @@ class PathField(ctk.CTkFrame):
                                command=browse_dir if self._mode in ("both", "dir")
                                else browse_file, **SMALL_BUTTON)
         b_pick.pack(side="left", padx=(0, 2))
-        Tooltip(b_pick, "Выбрать папку. Обход рекурсивный, включая подпапки."
-                if self._mode in ("both", "dir") else "Выбрать файл.")
+        Tooltip(b_pick, tr("w.tip.pick_dir")
+                if self._mode in ("both", "dir") else tr("w.tip.pick_file"))
         if self._mode == "both":
-            b_file = ctk.CTkButton(self, text="Файл", width=54, height=30,
+            b_file = ctk.CTkButton(self, text=tr("w.path.file_btn"),
+                                   width=54, height=30,
                                    command=browse_file, **SMALL_BUTTON)
             b_file.pack(side="left", padx=(0, 2))
-            Tooltip(b_file, "Выбрать отдельный файл — обработается только он.")
+            Tooltip(b_file, tr("w.tip.pick_single"))
         # 02.10: список недавних путей этого поля. 07.11: кнопка в стиле
         # «open», как крупные кнопки-открыватели: синяя РАМКА вместо
         # заливки — сразу видно, что за ней раскрывается список, а не
@@ -487,8 +492,8 @@ class PathField(ctk.CTkFrame):
             border_width=2,
             border_color=ACTION_STYLES["open"]["border"])
         b_recent.pack(side="left", padx=(0, 2))
-        Tooltip(b_recent, "Недавние пути этого поля (последние "
-                          f"{self._history_limit()}).")
+        Tooltip(b_recent, tr("w.tip.recent").format(
+            n=self._history_limit()))
         self._recent_btn = b_recent
         # 02.10: drag&drop папки/файла прямо в поле
         if DND_ENABLED:
@@ -521,14 +526,14 @@ class PathField(ctk.CTkFrame):
                     Path(data).parent.exists() else home
                 p = filedialog.askopenfilename(
                     initialdir=start,
-                    filetypes=[("Текст и документы",
+                    filetypes=[(tr("w.path.filetypes_text"),
                                 "*.md *.txt *.yaml *.yml *.docx *.log"),
-                               ("Все файлы", "*.*")])
+                               (tr("w.path.filetypes_all"), "*.*")])
             if p:
                 self._set(p)
 
-        label = ("Вставить и выбрать папку…" if self._mode in ("both", "dir")
-                 else "Вставить и выбрать файл…")
+        label = (tr("w.path.paste_dir") if self._mode in ("both", "dir")
+                 else tr("w.path.paste_file"))
         self._clip_menu = attach_clip_menu(self.entry, extra=(label, _paste_and_pick))
 
     def _set(self, p):
@@ -752,7 +757,7 @@ class HelpBox(ctk.CTkFrame):
                                    text_color=ACCENT_HELP,
                                    width=22)
         self._arrow.pack(side="left")
-        lbl = ctk.CTkLabel(head, text="Как это работает",
+        lbl = ctk.CTkLabel(head, text=tr("w.help.title"),
                            font=FONT_BOLD,
                            text_color=ACCENT_HELP,
                            anchor="w", cursor="hand2")
@@ -1015,23 +1020,22 @@ class LogPanel(ctk.CTkFrame):
 
         self.search_var = tk.StringVar()
         self.search = ctk.CTkEntry(top, textvariable=self.search_var,
-                                   placeholder_text="Поиск в журнале…",
+                                   placeholder_text=tr("w.log.search_ph"),
                                    height=30, width=280, font=FONT)
         self.search.pack(side="left")
         self.search.bind("<Return>", lambda e: self.run_search())
         self.search.bind("<Escape>", lambda e: self.clear_search())
-        Tooltip(self.search, "Поиск по тексту журнала без учёта регистра. "
-                             "Enter — подсветить все вхождения, Esc — сброс.")
+        Tooltip(self.search, tr("w.tip.search"))
 
-        b_find = ctk.CTkButton(top, text="Найти", width=76, height=30,
+        b_find = ctk.CTkButton(top, text=tr("w.log.find"), width=76, height=30,
                                font=FONT, command=self.run_search,
                                **SMALL_BUTTON)
         b_find.pack(side="left", padx=(6, 0))
-        b_reset = ctk.CTkButton(top, text="Сброс", width=70, height=30,
+        b_reset = ctk.CTkButton(top, text=tr("w.log.reset"), width=70, height=30,
                                 font=FONT, command=self.clear_search,
                                 **SMALL_BUTTON)
         b_reset.pack(side="left", padx=(4, 0))
-        Tooltip(b_reset, "Снять подсветку поиска и очистить строку.")
+        Tooltip(b_reset, tr("w.tip.reset"))
 
         self.search_label = ctk.CTkLabel(top, text="", font=FONT_SMALL,
                                          text_color=("gray40", "gray55"))
@@ -1040,34 +1044,33 @@ class LogPanel(ctk.CTkFrame):
         b_plus = ctk.CTkButton(top, text="А+", width=38, height=30, font=FONT,
                                command=lambda: self.zoom(1), **SMALL_BUTTON)
         b_plus.pack(side="right")
-        Tooltip(b_plus, "Крупнее шрифт журнала. Размер запоминается.")
+        Tooltip(b_plus, tr("w.tip.bigger"))
         self.zoom_label = ctk.CTkLabel(top, text=str(self._font_size),
                                        font=FONT_SMALL, width=26)
         self.zoom_label.pack(side="right", padx=2)
         b_minus = ctk.CTkButton(top, text="А-", width=38, height=30, font=FONT,
                                 command=lambda: self.zoom(-1), **SMALL_BUTTON)
         b_minus.pack(side="right")
-        Tooltip(b_minus, "Мельче шрифт журнала. Размер запоминается.")
+        Tooltip(b_minus, tr("w.tip.smaller"))
 
         tools = ctk.CTkFrame(self, fg_color="transparent")
         tools.pack(fill="x", padx=12, pady=(2, 4))
-        b_clear = ctk.CTkButton(tools, text="Очистить", width=90, height=28,
+        b_clear = ctk.CTkButton(tools, text=tr("w.log.clear"), width=90, height=28,
                                 font=FONT_SMALL, command=self.clear,
                                 **SMALL_BUTTON)
         b_clear.pack(side="left")
-        Tooltip(b_clear, "Очистить окно вывода (файлы не затрагиваются).")
-        b_copy = ctk.CTkButton(tools, text="Копировать всё", width=120,
+        Tooltip(b_clear, tr("w.tip.clear"))
+        b_copy = ctk.CTkButton(tools, text=tr("w.menu.copy_all"), width=120,
                                height=28, font=FONT_SMALL,
                                command=self.copy_all, **SMALL_BUTTON)
         b_copy.pack(side="left", padx=6)
-        Tooltip(b_copy, "Скопировать весь журнал в буфер обмена.")
-        b_rep = ctk.CTkButton(tools, text="Отчёт", width=80, height=28,
+        Tooltip(b_copy, tr("w.tip.copy_all"))
+        b_rep = ctk.CTkButton(tools, text=tr("w.log.report"), width=80, height=28,
                               font=FONT_SMALL, command=self.save_report,
                               **SMALL_BUTTON)
         b_rep.pack(side="left")
-        Tooltip(b_rep, "Сохранить журнал в файл (reports/ или выбранная папка).")
-        ctk.CTkLabel(tools, text="Ctrl+F — поиск, Ctrl+S — сохранить "
-                                 "настройки",
+        Tooltip(b_rep, tr("w.tip.report"))
+        ctk.CTkLabel(tools, text=tr("w.log.hints"),
                      font=FONT_SMALL, text_color=("gray45", "gray55"),
                      anchor="e").pack(side="right")
 
@@ -1204,19 +1207,19 @@ class LogPanel(ctk.CTkFrame):
             if state == "disabled":
                 self.text.configure(state="disabled")
             self.clear_search()
-            self.search_label.configure(text="журнал очищен")
+            self.search_label.configure(text=tr("w.log.cleared"))
         except Exception:
             pass
 
     def copy_all(self):
         data = self.get_text()
         if not data:
-            self.search_label.configure(text="журнал пуст")
+            self.search_label.configure(text=tr("w.log.empty"))
             return
         try:
             self.clipboard_clear()
             self.clipboard_append(data)
-            self.search_label.configure(text="скопировано в буфер")
+            self.search_label.configure(text=tr("w.log.copied"))
         except Exception:
             pass
 
@@ -1256,7 +1259,8 @@ class LogPanel(ctk.CTkFrame):
         except Exception:
             pass
         self.search_label.configure(
-            text=f"найдено: {count}" if count else "не найдено")
+            text=tr("w.log.found").format(n=count) if count
+            else tr("w.log.not_found"))
 
     def clear_search(self):
         self._query = ""

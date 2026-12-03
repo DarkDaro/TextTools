@@ -3136,5 +3136,109 @@ _APP = {
 
 STRINGS.update(_APP)
 
+# Общие виджеты (widgets_ctk) и диалог-витрина (review_dialog) —
+# последний словарь захода перевода интерфейса (03.12). Контекстные
+# меню переключаются по индексам, не по подписям: подпись теперь
+# двуязычна, а индекс стабилен.
+_WIDGETS = {
+    "w.menu.cut": {"ru": "Вырезать", "en": "Cut"},
+    "w.menu.copy": {"ru": "Копировать", "en": "Copy"},
+    "w.menu.paste": {"ru": "Вставить из буфера", "en": "Paste from clipboard"},
+    "w.menu.select_all": {"ru": "Выделить всё", "en": "Select all"},
+    "w.menu.clear_field": {"ru": "Очистить поле", "en": "Clear the field"},
+    "w.menu.copy_sel": {"ru": "Копировать выделенное",
+                        "en": "Copy selection"},
+    "w.menu.copy_all": {"ru": "Копировать всё", "en": "Copy all"},
+    "w.path.filetypes_text": {"ru": "Текст и документы",
+                              "en": "Text and documents"},
+    "w.path.filetypes_all": {"ru": "Все файлы", "en": "All files"},
+    "w.tip.pick_dir": {
+        "ru": "Выбрать папку. Обход рекурсивный, включая подпапки.",
+        "en": "Pick a folder. The walk is recursive, subfolders "
+              "included.",
+    },
+    "w.tip.pick_file": {"ru": "Выбрать файл.", "en": "Pick a file."},
+    "w.path.file_btn": {"ru": "Файл", "en": "File"},
+    "w.tip.pick_single": {
+        "ru": "Выбрать отдельный файл — обработается только он.",
+        "en": "Pick a single file — only it will be processed.",
+    },
+    "w.tip.recent": {
+        "ru": "Недавние пути этого поля (последние {n}).",
+        "en": "Recent paths of this field (the last {n}).",
+    },
+    "w.path.paste_dir": {"ru": "Вставить и выбрать папку…",
+                         "en": "Paste and pick a folder…"},
+    "w.path.paste_file": {"ru": "Вставить и выбрать файл…",
+                          "en": "Paste and pick a file…"},
+    "w.help.title": {"ru": "Как это работает", "en": "How it works"},
+    "w.log.search_ph": {"ru": "Поиск в журнале…", "en": "Search the journal…"},
+    "w.tip.search": {
+        "ru": "Поиск по тексту журнала без учёта регистра. Enter — "
+              "подсветить все вхождения, Esc — сброс.",
+        "en": "Search the journal text case-insensitively. Enter — "
+              "highlight all matches, Esc — reset.",
+    },
+    "w.log.find": {"ru": "Найти", "en": "Find"},
+    "w.log.reset": {"ru": "Сброс", "en": "Reset"},
+    "w.tip.reset": {
+        "ru": "Снять подсветку поиска и очистить строку.",
+        "en": "Remove the search highlight and clear the field.",
+    },
+    "w.tip.bigger": {
+        "ru": "Крупнее шрифт журнала. Размер запоминается.",
+        "en": "Bigger journal font. The size is remembered.",
+    },
+    "w.tip.smaller": {
+        "ru": "Мельче шрифт журнала. Размер запоминается.",
+        "en": "Smaller journal font. The size is remembered.",
+    },
+    "w.log.clear": {"ru": "Очистить", "en": "Clear"},
+    "w.tip.clear": {
+        "ru": "Очистить окно вывода (файлы не затрагиваются).",
+        "en": "Clear the output pane (files are not touched).",
+    },
+    "w.tip.copy_all": {
+        "ru": "Скопировать весь журнал в буфер обмена.",
+        "en": "Copy the whole journal to the clipboard.",
+    },
+    "w.log.report": {"ru": "Отчёт", "en": "Report"},
+    "w.tip.report": {
+        "ru": "Сохранить журнал в файл (reports/ или выбранная папка).",
+        "en": "Save the journal to a file (reports/ or the chosen "
+              "folder).",
+    },
+    "w.log.hints": {
+        "ru": "Ctrl+F — поиск, Ctrl+S — сохранить настройки",
+        "en": "Ctrl+F — search, Ctrl+S — save settings",
+    },
+    "w.log.cleared": {"ru": "журнал очищен", "en": "journal cleared"},
+    "w.log.empty": {"ru": "журнал пуст", "en": "journal is empty"},
+    "w.log.copied": {"ru": "скопировано в буфер",
+                     "en": "copied to the clipboard"},
+    "w.log.found": {"ru": "найдено: {n}", "en": "found: {n}"},
+    "w.log.not_found": {"ru": "не найдено", "en": "not found"},
+}
+
+_WIDGETS_REVIEW = {
+    "rv.title": {"ru": "Выберите вхождения", "en": "Pick the occurrences"},
+    "rv.found": {"ru": "Найдено вхождений: {n}",
+                 "en": "Occurrences found: {n}"},
+    "rv.truncated": {"ru": "(показаны первые {n})",
+                     "en": "(showing the first {n})"},
+    "rv.selected": {"ru": "выбрано {n} из {t}",
+                    "en": "selected {n} of {t}"},
+    "rv.all": {"ru": "все", "en": "all"},
+    "rv.to_remove": {"ru": "→ удалить", "en": "→ remove"},
+    "rv.bg": {"ru": "Применение витрины", "en": "Applying the showcase"},
+    "rv.apply_error": {"ru": "Ошибка применения: {msg}\n",
+                       "en": "Applying failed: {msg}\n"},
+    "rv.apply_btn": {"ru": "Применить выбранные", "en": "Apply selected"},
+    "rv.cancel": {"ru": "Отмена", "en": "Cancel"},
+}
+
+STRINGS.update(_WIDGETS)
+STRINGS.update(_WIDGETS_REVIEW)
+
 
 
