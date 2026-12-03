@@ -800,6 +800,36 @@ def main():
                 check(f"«{want}» на экране",
                       want in texts,
                       str([t for t in texts if want.split()[0] in t][:4]))
+
+            # 03.12: вкладка «Имена персонажей» — та же пересборка app2
+            for want in ("The registry (YAML) — what it is",
+                         "Step 1 — find name candidates (registry-builder)",
+                         "Step 2 — check texts against the registry "
+                         "(consistency)",
+                         "Step 3 — the mention matrix (who appears where)",
+                         "Registry case forms (pymorphy3)",
+                         "Candidates -> registry (no manual copying)",
+                         "Character MOC notes (Obsidian)",
+                         "Character list and title check",
+                         "Find candidates", "Check names",
+                         "Build the matrix", "Show missing cases",
+                         "Add candidates to the registry",
+                         "Character list (log)",
+                         "Check name (availability)",
+                         "Texts (folder):", "Registry (yaml):",
+                         "Save to:", "Min. mentions:",
+                         "Fill into the registry",
+                         "Candidates (yaml):", "Names (comma-separated):",
+                         "Apply (fill into the registry)",
+                         "Notes folder:", "Create notes",
+                         "Append to existing", "Character MOC notes",
+                         "Texts (folder/file):", "Title or name:"):
+                check(f"«{want}» на экране",
+                      want in texts,
+                      str([t for t in texts if want.split()[0] in t][:4]))
+            check("примечание Consistency переведено",
+                  any("Consistency reads this file and checks whether"
+                      in t for t in texts), "")
         finally:
             app2.destroy()
             gui_config.CFG.set("ui_lang", "ru")

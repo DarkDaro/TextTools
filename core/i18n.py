@@ -1981,5 +1981,340 @@ _VAULT = {
 
 STRINGS.update(_VAULT)
 
+# Вкладка «Имена персонажей» — полный заход (03.12, docs/LOC_PLAN.md):
+# три шага (registry-builder / consistency / матрица), падежные формы,
+# кандидаты → реестр, MOC-заметки, список персонажей. YAML-пример реестра
+# остаётся литералом — это данные русской схемы, которую едят скрипты.
+_NAMES = {
+    "names.help": {
+        "ru": "Как это работает:\n"
+              "1) Registry-builder сканирует ваши тексты и находит "
+              "повторяющиеся слова-кандидаты — это могут быть имена "
+              "персонажей.\n"
+              "2) Вы смотрите список, оставляете нужные и сохраняете их "
+              "в «реестр» — это простой YAML-файл со списком имён (кто "
+              "текущее имя, кто старые варианты).\n"
+              "3) Consistency проверяет тексты по реестру: находит "
+              "старые имена, опечатки и опасные формы (например, падежи "
+              "старого имени).",
+        "en": "How it works:\n"
+              "1) Registry-builder scans your texts and finds repeated "
+              "candidate words — these can be character names.\n"
+              "2) You look through the list, keep the ones you need and "
+              "save them into the «registry» — a plain YAML file with a "
+              "list of names (which is the current name, which are the "
+              "old variants).\n"
+              "3) Consistency checks the texts against the registry: it "
+              "finds old names, typos and dangerous forms (for example, "
+              "cases of an old name).",
+    },
+    "names.section.registry": {
+        "ru": "Реестр (YAML) — что это",
+        "en": "The registry (YAML) — what it is",
+    },
+    "names.fmt.yaml": {"ru": "форматы: .yaml (реестр)",
+                       "en": "formats: .yaml (the registry)"},
+    "names.fmt.word": {
+        "ru": "форматы: .md, .txt, .docx (Word)",
+        "en": "formats: .md, .txt, .docx (Word)",
+    },
+    "names.fmt.obs": {"ru": "форматы: .md (заметки Obsidian)",
+                      "en": "formats: .md (Obsidian notes)"},
+    "names.fmt.all": {
+        "ru": "форматы: .md, .txt, .docx (Word), .html",
+        "en": "formats: .md, .txt, .docx (Word), .html",
+    },
+    "names.tip.registry0": {
+        "ru": "Реестр — обычный текстовый файл .yaml со списком "
+              "персонажей. Его создаёт registry-builder (кнопка ниже), "
+              "а вы потом редактируете вручную в блокноте.",
+        "en": "The registry is a plain .yaml text file with the list of "
+              "characters. Registry-builder creates it (the button "
+              "below), and you edit it by hand in a text editor later.",
+    },
+    "names.registry.note": {
+        "ru": "Consistency читает этот файл и проверяет: нет ли в "
+              "текстах старых имён и опечаток из реестра.",
+        "en": "Consistency reads this file and checks whether the texts "
+              "contain old names and typos from the registry.",
+    },
+    "names.section.step1": {
+        "ru": "Шаг 1 — найти имена-кандидаты (registry-builder)",
+        "en": "Step 1 — find name candidates (registry-builder)",
+    },
+    "names.path.texts": {"ru": "Тексты (папка):", "en": "Texts (folder):"},
+    "names.tip.texts": {
+        "ru": "Папка или файл .md/.txt/.docx, где искать имена.",
+        "en": "A folder or .md/.txt/.docx file to search for names.",
+    },
+    "names.path.registry": {"ru": "Реестр (yaml):", "en": "Registry (yaml):"},
+    "names.tip.registry_skip": {
+        "ru": "Существующий реестр — его имена будут исключены из "
+              "кандидатов. Можно не указывать.",
+        "en": "An existing registry — its names will be excluded from "
+              "the candidates. Optional.",
+    },
+    "names.tip.registry_ex": {
+        "ru": "Файл реестра со списком персонажей (см. пример выше).",
+        "en": "The registry file with the list of characters (see the "
+              "example above).",
+    },
+    "names.tip.registry_same": {
+        "ru": "Реестр персонажей (тот же, что в шаге 2).",
+        "en": "The character registry (the same one as in step 2).",
+    },
+    "names.tip.registry_plain": {
+        "ru": "Реестр персонажей.",
+        "en": "The character registry.",
+    },
+    "names.tip.registry_main": {
+        "ru": "Ваш основной реестр персонажей. Существующие имена "
+              "не дублируются.",
+        "en": "Your main character registry. Existing names are not "
+              "duplicated.",
+    },
+    "names.path.out": {"ru": "Сохранить в:", "en": "Save to:"},
+    "names.tip.out": {
+        "ru": "Куда записать найденных кандидатов (yaml). Пусто = "
+              "только показать в окне.",
+        "en": "Where to write the found candidates (yaml). Empty = "
+              "show them in the window only.",
+    },
+    "names.e.min": {"ru": "Мин. упоминаний:", "en": "Min. mentions:"},
+    "names.tip.min": {
+        "ru": "Слова, встречающиеся реже этого числа, не показываются. "
+              "Для больших текстов ставьте 5–10, чтобы отсечь "
+              "техно-лексикон (bass, serum, cyberpunk и т.п.).",
+        "en": "Words occurring less often than this number are not "
+              "shown. For long texts set 5–10 to cut off the tech "
+              "lexicon (bass, serum, cyberpunk and so on).",
+    },
+    "names.hint.min": {
+        "ru": "5–10 для больших текстов — меньше мусора",
+        "en": "5–10 for long texts — less noise",
+    },
+    "names.b.builder": {"ru": "Найти кандидатов", "en": "Find candidates"},
+    "names.tip.builder": {
+        "ru": "Сканирует тексты и показывает слова-кандидаты в имена.",
+        "en": "Scans the texts and shows candidate words for names.",
+    },
+    "names.section.step2": {
+        "ru": "Шаг 2 — проверить тексты по реестру (consistency)",
+        "en": "Step 2 — check texts against the registry (consistency)",
+    },
+    "names.tip.cons_input": {
+        "ru": "Папка или файл (.md/.txt/.docx), где проверять имена.",
+        "en": "A folder or file (.md/.txt/.docx) where to check names.",
+    },
+    "names.b.consistency": {"ru": "Проверить имена", "en": "Check names"},
+    "names.tip.consistency": {
+        "ru": "Проверяет тексты по реестру: старые имена, опечатки. "
+              "Падежные формы находятся автоматически (pymorphy3).",
+        "en": "Checks the texts against the registry: old names, "
+              "typos. Case forms are found automatically (pymorphy3).",
+    },
+    "names.section.step3": {
+        "ru": "Шаг 3 — матрица упоминаний (кто где встречается)",
+        "en": "Step 3 — the mention matrix (who appears where)",
+    },
+    "names.tip.mat_input": {
+        "ru": "Папка или файл, где считать упоминания.",
+        "en": "A folder or file where to count mentions.",
+    },
+    "names.b.matrix": {"ru": "Построить матрицу", "en": "Build the matrix"},
+    "names.tip.matrix": {
+        "ru": "Таблица «персонаж × файл»: где и сколько раз упоминается "
+              "каждый персонаж (включая падежи).",
+        "en": "A «character × file» table: where and how many times "
+              "each character is mentioned (cases included).",
+    },
+    "names.section.forms": {
+        "ru": "Падежные формы реестра (pymorphy3)",
+        "en": "Registry case forms (pymorphy3)",
+    },
+    "names.hint.forms": {
+        "ru": "Показывает, каких падежных форм не хватает в реестре. "
+              "Дописывает по кнопке ниже, с .bak-бэкапом.",
+        "en": "Shows which case forms are missing in the registry. "
+              "Fills them in with the button below, with a .bak backup.",
+    },
+    "names.c.fill": {"ru": "Дописать в реестр",
+                     "en": "Fill into the registry"},
+    "names.tip.fill": {
+        "ru": "Не только показать, но и дописать формы в YAML (с .bak).",
+        "en": "Not only show, but also write the forms into the YAML "
+              "(with .bak).",
+    },
+    "names.b.forms": {"ru": "Показать недостающие падежи",
+                      "en": "Show missing cases"},
+    "names.tip.forms": {
+        "ru": "Сравнивает реестр с формами pymorphy3 и выводит "
+              "недостающие (тот же реестр, что в шаге 2).",
+        "en": "Compares the registry with the pymorphy3 forms and lists "
+              "the missing ones (the same registry as in step 2).",
+    },
+    "names.section.merge": {
+        "ru": "Кандидаты -> реестр (без ручного копирования)",
+        "en": "Candidates -> registry (no manual copying)",
+    },
+    "names.path.cands": {"ru": "Кандидаты (yaml):", "en": "Candidates (yaml):"},
+    "names.tip.cands": {
+        "ru": "Файл кандидатов, который создал registry-builder (поле "
+              "«Сохранить в» выше).",
+        "en": "The candidates file created by registry-builder (the "
+              "Save to field above).",
+    },
+    "names.e.names": {"ru": "Имена (через запятую):",
+                      "en": "Names (comma-separated):"},
+    "names.ph.all": {"ru": "все", "en": "all"},
+    "names.tip.names": {
+        "ru": "Пусто = добавить всех кандидатов. Или перечислите "
+              "нужные: Эрика, Кайдзо.",
+        "en": "Empty = add all candidates. Or list the ones you need: "
+              "Эрика, Кайдзо.",
+    },
+    "names.c.merge_apply": {"ru": "Применить (дописать в реестр)",
+                            "en": "Apply (fill into the registry)"},
+    "names.tip.merge_apply": {
+        "ru": "Без галочки — только отчёт. С галочкой — дописывает "
+              "(с .bak).",
+        "en": "Unchecked — report only. Checked — appends (with .bak).",
+    },
+    "names.b.merge": {"ru": "Добавить кандидатов в реестр",
+                      "en": "Add candidates to the registry"},
+    "names.tip.merge": {
+        "ru": "Сводит кандидатов registry-builder'а с реестром и "
+              "дописывает недостающих персонажей.",
+        "en": "Merges registry-builder's candidates with the registry "
+              "and appends the missing characters.",
+    },
+    "names.section.moc": {
+        "ru": "MOC-заметки персонажей (Obsidian)",
+        "en": "Character MOC notes (Obsidian)",
+    },
+    "names.tip.moc_input": {
+        "ru": "Хранилище, где искать упоминания.",
+        "en": "The vault where to search for mentions.",
+    },
+    "names.path.moc_dir": {"ru": "Папка заметок:", "en": "Notes folder:"},
+    "names.tip.moc_dir": {
+        "ru": "Например <vault>/Персонажи. Существующие заметки "
+              "не перезаписываются.",
+        "en": "For example <vault>/Characters. Existing notes are not "
+              "overwritten.",
+    },
+    "names.c.moc_apply": {"ru": "Создать заметки", "en": "Create notes"},
+    "names.tip.moc_apply": {
+        "ru": "Без галочки — только отчёт. С галочкой — создаёт заметки "
+              "<Имя>.md со ссылками на файлы с упоминаниями.",
+        "en": "Unchecked — report only. Checked — creates <Name>.md "
+              "notes with links to the files containing mentions.",
+    },
+    "names.c.moc_update": {"ru": "Дописать в существующие",
+                           "en": "Append to existing"},
+    "names.tip.moc_update": {
+        "ru": "CLI-ключ --update: существующие заметки не пропускаются — "
+              "в них добавляются свежие ссылки в конец. Работает вместе "
+              "с «Создать заметки».",
+        "en": "The --update CLI key: existing notes are not skipped — "
+              "fresh links are appended to their end. Works together "
+              "with Create notes.",
+    },
+    "names.b.moc": {"ru": "MOC-заметки персонажей",
+                    "en": "Character MOC notes"},
+    "names.tip.moc": {
+        "ru": "Заметка на каждого персонажа: кто где встречается, "
+              "вики-ссылками — Obsidian покажет обратные ссылки.",
+        "en": "A note per character: who appears where, as wiki links — "
+              "Obsidian will show backlinks.",
+    },
+    "names.section.cast": {
+        "ru": "Список персонажей и проверка названий",
+        "en": "Character list and title check",
+    },
+    "names.path.cast": {"ru": "Тексты (папка/файл):",
+                        "en": "Texts (folder/file):"},
+    "names.tip.cast": {
+        "ru": "Роман целиком или папка с главами. Инструмент сам "
+              "собирает все имена с заглавной буквы, без реестра.",
+        "en": "The whole novel or a folder with chapters. The tool "
+              "collects every capitalized name by itself, without a "
+              "registry.",
+    },
+    "names.b.cast": {"ru": "Список персонажей (лог)",
+                     "en": "Character list (log)"},
+    "names.tip.cast_btn": {
+        "ru": "Все имена без повторов + счётчик вхождений + пары «Имя "
+              "Фамилия» + места, где одно имя пишется по-разному "
+              "(Семён/Семен). Лог: reports/cast_list.txt.",
+        "en": "All names without repeats + an occurrence counter + "
+              "First/Last name pairs + places where one name is spelled "
+              "differently (Семён/Семен). Log: reports/cast_list.txt.",
+    },
+    "names.e.name": {"ru": "Название или имя:", "en": "Title or name:"},
+    "names.ph.name": {"ru": "например, название корпорации",
+                      "en": "e.g. a corporation name"},
+    "names.tip.name": {
+        "ru": "Проверка придуманного названия на занятость: "
+              "оффлайн-справочник известных приложений и брендов + "
+              "советы, где проверить, + готовый дисклеймер для книги.",
+        "en": "Checks a made-up title for collisions: an offline "
+              "reference of known apps and brands + advice where to "
+              "check + a ready disclaimer for the book.",
+    },
+    "names.b.name_check": {"ru": "Проверить имя (занятость)",
+                           "en": "Check name (availability)"},
+    "names.tip.name_check": {
+        "ru": "Оффлайн-проверка: точные совпадения с известными "
+              "названиями, оценка риска и план проверки до печати "
+              "книги.",
+        "en": "An offline check: exact matches with known titles, a "
+              "risk estimate and a verification plan before the book is "
+              "printed.",
+    },
+    "names.log.texts": {
+        "ru": "Укажите папку текстов.\n",
+        "en": "Specify the texts folder.\n",
+    },
+    "names.log.min_int": {
+        "ru": "Мин. упоминаний: введите целое число 1 или больше.\n",
+        "en": "Min. mentions: enter an integer of 1 or more.\n",
+    },
+    "names.log.registry": {
+        "ru": "Укажите файл реестра (yaml).\n",
+        "en": "Specify the registry file (yaml).\n",
+    },
+    "names.log.cands": {
+        "ru": "Укажите файл кандидатов (yaml).\n",
+        "en": "Specify the candidates file (yaml).\n",
+    },
+    "names.log.vault": {
+        "ru": "Укажите vault.\n",
+        "en": "Specify the vault.\n",
+    },
+    "names.log.moc_dir": {
+        "ru": "Укажите папку для заметок.\n",
+        "en": "Specify the notes folder.\n",
+    },
+    "names.log.cast_path": {
+        "ru": "Укажите папку или файл с текстами.\n",
+        "en": "Specify a folder or file with the texts.\n",
+    },
+    "names.log.collecting": {
+        "ru": "Собираю персонажей...\n",
+        "en": "Collecting characters...\n",
+    },
+    "names.log.name_empty": {
+        "ru": "Введите название или имя для проверки.\n",
+        "en": "Enter a title or name to check.\n",
+    },
+    "names.log.checking": {
+        "ru": "Проверяю название «{name}»...\n",
+        "en": "Checking the title «{name}»...\n",
+    },
+}
+
+STRINGS.update(_NAMES)
+
 
 
