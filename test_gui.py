@@ -759,6 +759,33 @@ def main():
                 check(f"«{want}» на экране",
                       want in texts,
                       str([t for t in texts if want.split()[0] in t][:4]))
+
+            # 03.12: вкладка «Замены» — та же пересборка app2
+            rp = app2._tabs["Замены"]
+            check("«Заменить слово» переведена",
+                  rp.b_fix_word.cget("text") == "Replace word",
+                  rp.b_fix_word.cget("text"))
+            check("плейсхолдер персонажа переведён",
+                  rp.f_cs_char.entry.get() == ""
+                  and "empty = all" in str(rp.f_cs_char.entry.cget(
+                      "placeholder_text")),
+                  str(rp.f_cs_char.entry.cget("placeholder_text")))
+            for want in ("1. Text replace (md_replace)",
+                         "2. md_replace special modes (diagnostics and "
+                         "repair)",
+                         "3. Character names by registry (char_search)",
+                         "4. Regex replace in a folder (refile)",
+                         "Vault:", "Find:", "Replace with:",
+                         "Regex (pattern)", "No backup", "Replace",
+                         "Find problem characters", "Fix UTF-8",
+                         "Strip junk", "Apply", "Check", "Replace word",
+                         "Run", "Pattern (regex):", "Replacement:",
+                         "Extensions:", "Character:",
+                         "Word (incorrect):",
+                         "Report only (dry-run)", "Fix old names (--fix)"):
+                check(f"«{want}» на экране",
+                      want in texts,
+                      str([t for t in texts if want.split()[0] in t][:4]))
         finally:
             app2.destroy()
             gui_config.CFG.set("ui_lang", "ru")

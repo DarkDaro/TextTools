@@ -1530,5 +1530,263 @@ _CLEAN = {
 
 STRINGS.update(_CLEAN)
 
+# Вкладка «Замены» — полный заход (03.12, docs/LOC_PLAN.md): помощь,
+# четыре секции md_replace/спецрежимы/char_search/refile, поля и
+# галочки с подсказками, кнопки, журнальные ответы на пустой ввод.
+# Примеры-имена (Кайзо/Кайдзо) остаются как есть — это данные.
+_REPLACE = {
+    "replace.help": {
+        "ru": "Как это работает:\n"
+              "• Замена текста — массово заменяет текст во всех "
+              ".md/.txt/.docx файлах хранилища. Типичный случай: "
+              "переименовали персонажа — замените старое имя на новое "
+              "везде. В docx правится только текст, форматирование "
+              "сохраняется.\n"
+              "• Спецрежимы — диагностика и починка проблемных символов "
+              "и кодировки (fix-encoding работает для .md/.txt; docx — "
+              "это zip, кодировка файла к нему неприменима).\n"
+              "• Имена персонажей — проверка по реестру characters.yaml "
+              "(старые имена, опечатки) и авто-замена старых на текущие.\n"
+              "• Regex по папке — замена по регулярному выражению в "
+              "любых файлах (docx подключается только явно: расширение "
+              "docx в поле «Расширения»).\n"
+              "Безопасность: по умолчанию dry-run (покажет, что "
+              "заменится). Реальная замена — только с чекбоксом "
+              "«Применить». Бэкап создаётся автоматически в "
+              "md_replace_backups внутри хранилища.",
+        "en": "How it works:\n"
+              "• Text replace — mass-replaces text across all "
+              ".md/.txt/.docx files of the vault. The typical case: a "
+              "character was renamed — replace the old name with the "
+              "new one everywhere. In docx only the text is edited, "
+              "formatting is preserved.\n"
+              "• Special modes — diagnostics and repair of problem "
+              "characters and encodings (fix-encoding works for "
+              ".md/.txt; docx is a zip, a file encoding does not apply "
+              "to it).\n"
+              "• Character names — a check against the characters.yaml "
+              "registry (old names, typos) and auto-replacement of old "
+              "names with current ones.\n"
+              "• Regex in a folder — replace by regular expression in "
+              "any files (docx is included only explicitly: the docx "
+              "extension in the Extensions field).\n"
+              "Safety: dry-run by default (shows what would be "
+              "replaced). A real replacement only with the Apply "
+              "checkbox. A backup is created automatically in "
+              "md_replace_backups inside the vault.",
+    },
+    "replace.section.md": {
+        "ru": "1. Замена текста (md_replace)",
+        "en": "1. Text replace (md_replace)",
+    },
+    "replace.fmt.word": {
+        "ru": "форматы: .md, .txt, .docx (Word)",
+        "en": "formats: .md, .txt, .docx (Word)",
+    },
+    "replace.fmt.custom": {
+        "ru": "форматы: настраиваются (--exts)",
+        "en": "formats: configurable (--exts)",
+    },
+    "replace.path.vault": {"ru": "Хранилище (vault):", "en": "Vault:"},
+    "replace.tip.vault": {
+        "ru": "Папка хранилища (обход по всем .md/.txt/.docx внутри) "
+              "или один файл.",
+        "en": "The vault folder (walking all .md/.txt/.docx inside) or "
+              "a single file.",
+    },
+    "replace.tip.vault_shared": {
+        "ru": "Тот же vault, что и выше (общее поле). Можно папку или "
+              "один файл.",
+        "en": "The same vault as above (a shared field). A folder or a "
+              "single file.",
+    },
+    "replace.tip.cs_vault": {
+        "ru": "Папка хранилища или один файл (.md/.txt/.docx) для "
+              "проверки имён.",
+        "en": "The vault folder or a single file (.md/.txt/.docx) for "
+              "the name check.",
+    },
+    "replace.path.both": {"ru": "Папка или файл:", "en": "Folder or file:"},
+    "replace.tip.rf_path": {
+        "ru": "Папка (обход рекурсивный) или один файл.",
+        "en": "A folder (recursive walk) or a single file.",
+    },
+    "replace.e.find": {"ru": "Найти:", "en": "Find:"},
+    "replace.tip.find": {
+        "ru": "Текст или регулярное выражение (с галочкой Regex).",
+        "en": "Text or a regular expression (with Regex ticked).",
+    },
+    "replace.e.repl": {"ru": "Заменить на:", "en": "Replace with:"},
+    "replace.tip.repl": {
+        "ru": "Новый текст. Пусто = просто удалить найденное.",
+        "en": "The new text. Empty = just remove what was found.",
+    },
+    "replace.c.regex": {"ru": "Regex (паттерн)", "en": "Regex (pattern)"},
+    "replace.tip.regex": {
+        "ru": "Искать по регулярному выражению, например "
+              "\\d{2}\\.\\d{2}\\.\\d{4} — любая дата.",
+        "en": "Search by regular expression, for example "
+              "\\d{2}\\.\\d{2}\\.\\d{4} — any date.",
+    },
+    "replace.c.apply": {"ru": "Применить изменения", "en": "Apply changes"},
+    "replace.tip.apply": {
+        "ru": "Без галочки — dry-run. С галочкой — реально заменяет "
+              "(бэкап создаётся автоматически).",
+        "en": "Unchecked — dry-run. Checked — actually replaces (a "
+              "backup is created automatically).",
+    },
+    "replace.tip.rf_apply": {
+        "ru": "Без галочки — dry-run. С галочкой — реально меняет "
+              "файлы.",
+        "en": "Unchecked — dry-run. Checked — actually changes files.",
+    },
+    "replace.c.nobak": {"ru": "Без бэкапа", "en": "No backup"},
+    "replace.tip.nobak": {
+        "ru": "Не создавать бэкап. Не рекомендуется.",
+        "en": "Do not create a backup. Not recommended.",
+    },
+    "replace.b.md": {"ru": "Заменить", "en": "Replace"},
+    "replace.tip.md": {
+        "ru": "Массовая замена по всем .md/.txt/.docx. Без «Применить» — "
+              "только отчёт.",
+        "en": "Mass replacement across all .md/.txt/.docx. Without "
+              "Apply — report only.",
+    },
+    "replace.section.spec": {
+        "ru": "2. Спецрежимы md_replace (диагностика и починка)",
+        "en": "2. md_replace special modes (diagnostics and repair)",
+    },
+    "replace.b.find_bad": {"ru": "Найти проблемные символы",
+                           "en": "Find problem characters"},
+    "replace.tip.find_bad": {
+        "ru": "Показать все подозрительные unicode-символы в .md файлах "
+              "(битые кавычки, невидимые символы и т.п.). Ничего "
+              "не меняет.",
+        "en": "Show all suspicious unicode characters in .md files "
+              "(broken quotes, invisible characters and so on). Changes "
+              "nothing.",
+    },
+    "replace.b.fix_utf8": {"ru": "Починить UTF-8", "en": "Fix UTF-8"},
+    "replace.tip.fix_utf8": {
+        "ru": "Пересохранить файлы в нормальную кодировку UTF-8. "
+              "С «Применить» — реально исправляет, с бэкапом.",
+        "en": "Re-save the files into proper UTF-8 encoding. With "
+              "Apply — actually repairs, with a backup.",
+    },
+    "replace.b.strip": {"ru": "Вырезать мусор", "en": "Strip junk"},
+    "replace.tip.strip": {
+        "ru": "Удалить мусорные unicode-символы из .md файлов. "
+              "С «Применить» — реально вырезает, с бэкапом.",
+        "en": "Remove junk unicode characters from .md files. With "
+              "Apply — actually strips them, with a backup.",
+    },
+    "replace.c.spec": {"ru": "Применить", "en": "Apply"},
+    "replace.tip.spec": {
+        "ru": "Без галочки — только отчёт. С галочкой — реально "
+              "исправляет.",
+        "en": "Unchecked — report only. Checked — actually repairs.",
+    },
+    "replace.section.cs": {
+        "ru": "3. Имена персонажей по реестру (char_search)",
+        "en": "3. Character names by registry (char_search)",
+    },
+    "replace.e.cs_char": {"ru": "Персонаж:", "en": "Character:"},
+    "replace.ph.all": {"ru": "пусто = все", "en": "empty = all"},
+    "replace.tip.cs_char": {
+        "ru": "Имя одного персонажа для проверки. Пусто = проверить "
+              "всех из реестра.",
+        "en": "The name of one character to check. Empty = check "
+              "everyone from the registry.",
+    },
+    "replace.c.cs_fix": {"ru": "Исправить старые имена (--fix)",
+                         "en": "Fix old names (--fix)"},
+    "replace.tip.cs_fix": {
+        "ru": "Без галочки — только отчёт. С галочкой — заменяет старые "
+              "имена на текущие (с бэкапом).",
+        "en": "Unchecked — report only. Checked — replaces old names "
+              "with current ones (with a backup).",
+    },
+    "replace.e.word_bad": {"ru": "Слово (неверно):",
+                           "en": "Word (incorrect):"},
+    "replace.tip.word_bad": {
+        "ru": "Найденное слово для замены: опечатка или старое имя. "
+              "Заменяется ТОЛЬКО оно.",
+        "en": "The found word to replace: a typo or an old name. ONLY "
+              "that word is replaced.",
+    },
+    "replace.tip.word_good": {
+        "ru": "Правильное написание.",
+        "en": "The correct spelling.",
+    },
+    "replace.c.dry": {"ru": "Только отчёт (dry-run)",
+                      "en": "Report only (dry-run)"},
+    "replace.tip.fw_dry": {
+        "ru": "С галочкой — показать что заменится. Без — реально "
+              "заменить (с бэкапом).",
+        "en": "Checked — show what would be replaced. Unchecked — "
+              "actually replace (with a backup).",
+    },
+    "replace.b.cs": {"ru": "Проверить", "en": "Check"},
+    "replace.tip.cs": {
+        "ru": "Ищет формы персонажа по реестру characters.yaml "
+              "(у внешнего скрипта).",
+        "en": "Searches the character's forms against the "
+              "characters.yaml registry (kept by the external script).",
+    },
+    "replace.b.fix_word": {"ru": "Заменить слово", "en": "Replace word"},
+    "replace.tip.fix_word": {
+        "ru": "Точечная замена одного слова по всем .md/.txt/.docx "
+              "хранилища.",
+        "en": "A targeted replacement of one word across all "
+              ".md/.txt/.docx of the vault.",
+    },
+    "replace.section.rf": {
+        "ru": "4. Regex-замена по папке (refile)",
+        "en": "4. Regex replace in a folder (refile)",
+    },
+    "replace.e.pattern": {"ru": "Паттерн (regex):", "en": "Pattern (regex):"},
+    "replace.tip.pattern": {
+        "ru": "Регулярное выражение. Пример: \\bИван\\b — слово Иван "
+              "целиком.",
+        "en": "A regular expression. Example: \\bIvan\\b — the word "
+              "Ivan as a whole.",
+    },
+    "replace.e.replacement": {"ru": "Замена:", "en": "Replacement:"},
+    "replace.tip.replacement": {
+        "ru": "Чем заменить. Пусто = удалить.",
+        "en": "What to replace with. Empty = remove.",
+    },
+    "replace.e.exts": {"ru": "Расширения:", "en": "Extensions:"},
+    "replace.tip.exts": {
+        "ru": "Какие файлы обрабатывать. Через пробел: md txt py js",
+        "en": "Which files to process. Space-separated: md txt py js",
+    },
+    "replace.b.run": {"ru": "Запустить", "en": "Run"},
+    "replace.tip.run": {
+        "ru": "Regex-замена по файлам с выбранными расширениями. "
+              "Без «Применить» — только отчёт.",
+        "en": "Regex replacement in files with the chosen extensions. "
+              "Without Apply — report only.",
+    },
+    "replace.log.vault_old": {
+        "ru": "Укажите хранилище и текст «Найти».\n",
+        "en": "Specify the vault and the Find text.\n",
+    },
+    "replace.log.vault": {
+        "ru": "Укажите хранилище.\n",
+        "en": "Specify the vault.\n",
+    },
+    "replace.log.words": {
+        "ru": "Укажите «Слово (неверно)» и «Заменить на».\n",
+        "en": "Specify Word (incorrect) and Replace with.\n",
+    },
+    "replace.log.folder_pattern": {
+        "ru": "Укажите папку и паттерн.\n",
+        "en": "Specify the folder and the pattern.\n",
+    },
+}
+
+STRINGS.update(_REPLACE)
+
 
 
