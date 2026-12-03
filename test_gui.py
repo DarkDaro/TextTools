@@ -830,6 +830,55 @@ def main():
             check("примечание Consistency переведено",
                   any("Consistency reads this file and checks whether"
                       in t for t in texts), "")
+
+            # 03.12: вкладка «Писателям» — та же пересборка app2
+            wr = app2._tabs["Писателям"]
+            check("«Запустить АНТИРЕШИМОСТЬ» переведена",
+                  any(t == "Run ANTIRESONANCE" for t in texts), "")
+            check("«Найти штампы» переведена",
+                  any(t == "Find clichés" for t in texts), "")
+            check("«Почистить паразитов» переведена",
+                  any(t == "Clean parasites" for t in texts), "")
+            check("«Ё/Е-аудит (витрина)» переведена",
+                  any(t.startswith("Ё/Е audit (showcase)") for t in texts),
+                  "")
+            check("«Экспорт в Word» переведена",
+                  any(t == "Export to Word" for t in texts), "")
+            for want in ("1. ANTIRESONANCE — forbidden vocabulary and "
+                         "pathos",
+                         "2. AI-text clichés and officialese",
+                         "3. Stylistics: nearby repeats and long "
+                         "sentences",
+                         "4. Text statistics (volume, dialogues, "
+                         "parasites)",
+                         "5. Ё/Е audit",
+                         "6. Typography: «guillemets», dashes, "
+                         "punctuation",
+                         "7. Export to Word",
+                         "8. Echo phrases — repeated constructions "
+                         "across chapters",
+                         "Clean up (cut the hard ones)",
+                         "Report only (do not change)",
+                         "Selective (showcase)",
+                         "Custom dictionary (yaml):",
+                         "Character registry (yaml):",
+                         "Repeat window (words):",
+                         "Long sentence (words):",
+                         "Build the stylistic report",
+                         "Append to the CSV diary",
+                         "Volume dynamics from the diary (--history)",
+                         "Build the statistics",
+                         "Texts (folder/file):", "Registry (yaml):",
+                         "Non-breaking spaces",
+                         "Proofread: find problems", "Run typography",
+                         "From (.md):", "To (.docx):",
+                         "Overwrite existing .docx",
+                         "Chapters (folder/file):",
+                         "Words in a phrase:", "Min. chapters:",
+                         "In top:", "Find echo phrases"):
+                check(f"«{want}» на экране",
+                      want in texts,
+                      str([t for t in texts if want.split()[0] in t][:4]))
         finally:
             app2.destroy()
             gui_config.CFG.set("ui_lang", "ru")

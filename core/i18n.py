@@ -2316,5 +2316,611 @@ _NAMES = {
 
 STRINGS.update(_NAMES)
 
+# Вкладка «Писателям» — полный заход (03.12, docs/LOC_PLAN.md):
+# редакторский цикл из восьми карточек — АНТИРЕШИМОСТЬ, штампы,
+# стилистика, статистика, Ё/Е, типографика, экспорт, эхо. Заголовки
+# окна занятости, журнальные сообщения и подписи полей переведены;
+# маркеры движка ([ОЧИЩЕН], [Ё]) остаются русскими — это протокол.
+_WRITERS = {
+    "writers.help": {
+        "ru": "Как это работает:\n"
+              "Вкладка собрана для работы с рукописью — романом, "
+              "повестью, длинными текстами. Сверху вниз — редакторский "
+              "цикл:\n"
+              "• АНТИРЕШИМОСТЬ — ищет запрещённую лексику памятки "
+              "(решимость, лозунги, пафос) и умеет вырезать её с "
+              "подсказками для ручной правки. Эмоции — через действие, "
+              "а не через выводы.\n"
+              "• Штампы ИИ-текста и канцелярит — находит шаблонные "
+              "обороты («стоит отметить, что», «в современном мире»); "
+              "чистит по словарю или выборочно через витрину.\n"
+              "• Стилистика — повторы слов рядом (тавтологии) и слишком "
+              "длинные предложения. Только отчёт, файлы не меняются.\n"
+              "• Статистика — объём, средняя длина предложения, доля "
+              "диалогов, слова-паразиты; умеет вести CSV-дневник "
+              "объёма.\n"
+              "• Ё/Е-аудит — спорные места с ё: имена из реестра, "
+              "словарные пары, омографы (все/всё). Замена — выборочно "
+              "в витрине.\n"
+              "• Типографика — «ёлочки», тире, многоточия, пунктуация и "
+              "неразрывные пробелы; вычитка показывает проблемные места "
+              "по строкам (для Word — по абзацам).\n"
+              "• Экспорт в Word — глава .md превращается в .docx для "
+              "беты и редактора.\n"
+              "• Эхо-фразы — одинаковые зачины и конструкции, "
+              "повторяющиеся между главами.\n"
+              "Форматы: подпись у каждой карточки говорит, что она "
+              "читает. (Word) — .docx читается и правится; «только "
+              "заметки» — только .md/.txt, Word не трогается.\n"
+              "Безопасность: по умолчанию всё только читает и пишет "
+              "отчёт. Реальная запись — по галочке, с бэкапом (.bak "
+              "рядом с файлом).",
+        "en": "How it works:\n"
+              "The tab is built for manuscript work — a novel, a "
+              "novella, long texts. Top to bottom — the editing cycle:\n"
+              "• ANTIRESONANCE — looks for the forbidden vocabulary of "
+              "the memo (resolve, slogans, pathos) and can cut it with "
+              "hints for manual editing. Emotions go through action, "
+              "not through conclusions.\n"
+              "• AI-text clichés and officialese — finds stock phrases "
+              "(«it is worth noting that», «in the modern world»); "
+              "cleans by dictionary or selectively via the showcase.\n"
+              "• Stylistics — nearby word repeats (tautologies) and "
+              "overly long sentences. Report only, files are not "
+              "changed.\n"
+              "• Statistics — volume, average sentence length, dialogue "
+              "share, parasite words; can keep a CSV volume diary.\n"
+              "• Ё/Е audit — debatable ё spots: names from the "
+              "registry, dictionary pairs, homographs (все/всё). "
+              "Replacement — selectively in the showcase.\n"
+              "• Typography — «guillemets», dashes, ellipses, "
+              "punctuation and non-breaking spaces; proofreading shows "
+              "problem spots by line (for Word — by paragraph).\n"
+              "• Export to Word — a .md chapter becomes a .docx for "
+              "beta readers and the editor.\n"
+              "• Echo phrases — identical openers and constructions "
+              "repeated across chapters.\n"
+              "Formats: the caption of each card says what it reads. "
+              "(Word) — .docx is read and edited; «notes only» — only "
+              ".md/.txt, Word is not touched.\n"
+              "Safety: by default everything only reads and writes a "
+              "report. Real writing — by checkbox, with a backup (.bak "
+              "next to the file).",
+    },
+    "writers.section.ar": {
+        "ru": "1. АНТИРЕШИМОСТЬ — запрещённая лексика и пафос",
+        "en": "1. ANTIRESONANCE — forbidden vocabulary and pathos",
+    },
+    "writers.fmt.word": {
+        "ru": "форматы: .md, .txt, .docx (Word)",
+        "en": "formats: .md, .txt, .docx (Word)",
+    },
+    "writers.fmt.txt_first": {
+        "ru": "форматы: .txt, .md, .docx (Word)",
+        "en": "formats: .txt, .md, .docx (Word)",
+    },
+    "writers.fmt.md2docx": {
+        "ru": "форматы: .md/.markdown → .docx",
+        "en": "formats: .md/.markdown → .docx",
+    },
+    "writers.path.both": {"ru": "Папка или файл:", "en": "Folder or file:"},
+    "writers.tip.file_or_folder": {
+        "ru": "Папка (обход рекурсивный) или один файл .md/.txt/.docx.",
+        "en": "A folder (recursive walk) or a single .md/.txt/.docx "
+              "file.",
+    },
+    "writers.c.ar_clean": {"ru": "Зачистить (вырезать hard)",
+                           "en": "Clean up (cut the hard ones)"},
+    "writers.tip.ar_clean": {
+        "ru": "Без галочки — только поиск, лог и отчёт. С галочкой — "
+              "вырезает жёсткие вхождения (решимость, лозунги, "
+              "превозмогание…), создавая .bak рядом с файлом. "
+              "soft-слова (надежда, штампы) только подсвечиваются — "
+              "решает автор.",
+        "en": "Unchecked — search, log and report only. Checked — cuts "
+              "the hard occurrences (resolve, slogans, "
+              "perseverance-porn…), creating a .bak next to the file. "
+              "soft words (hope, clichés) are only highlighted — the "
+              "author decides.",
+    },
+    "writers.hint.ar": {
+        "ru": "Словари: data/resolve_db.yaml (лексика памятки) и "
+              "data/pathos_db.yaml (антипафос) — правятся вручную. "
+              "Находки с подсказками («Она смотрела в одну точку. "
+              "Не мигала») дописываются в лог reports/antiresolve.log. "
+              "Эмоции — через действие.",
+        "en": "Dictionaries: data/resolve_db.yaml (memo vocabulary) "
+              "and data/pathos_db.yaml (anti-pathos) — edited by hand. "
+              "Findings with hints («She stared at one spot. Did not "
+              "blink») are appended to the log "
+              "reports/antiresolve.log. Emotions go through action.",
+    },
+    "writers.b.ar": {"ru": "Запустить АНТИРЕШИМОСТЬ",
+                     "en": "Run ANTIRESONANCE"},
+    "writers.tip.ar": {
+        "ru": "Поиск запрещённой лексики и пафоса. С галочкой "
+              "«Зачистить» — правка с .bak.",
+        "en": "Search for forbidden vocabulary and pathos. With Clean "
+              "up ticked — editing with .bak.",
+    },
+    "writers.section.pc": {
+        "ru": "2. Штампы ИИ-текста и канцелярит",
+        "en": "2. AI-text clichés and officialese",
+    },
+    "writers.tip.pc_input": {
+        "ru": "Папка с текстами (.md/.txt/.docx) или один файл. "
+              "Обход рекурсивный.",
+        "en": "A folder with texts (.md/.txt/.docx) or a single file. "
+              "The walk is recursive.",
+    },
+    "writers.e.custom": {"ru": "Свой словарь (yaml):",
+                         "en": "Custom dictionary (yaml):"},
+    "writers.ph.optional": {"ru": "необязательно", "en": "optional"},
+    "writers.tip.custom": {
+        "ru": "YAML-файл со списком своих фраз. Пусто = встроенный "
+              "словарь (~60 штампов).",
+        "en": "A YAML file with your own list of phrases. Empty = the "
+              "built-in dictionary (~60 clichés).",
+    },
+    "writers.e.phrase": {"ru": "Своя фраза:", "en": "Custom phrase:"},
+    "writers.tip.phrase": {
+        "ru": "Фраза для разового поиска (регистр не важен).",
+        "en": "A phrase for a one-off search (case does not matter).",
+    },
+    "writers.c.pc_add": {"ru": "Запомнить фразу в словарь",
+                         "en": "Remember the phrase in the dictionary"},
+    "writers.tip.pc_add": {
+        "ru": "Добавит фразу в phrases.yaml — она будет искаться "
+              "всегда.",
+        "en": "Adds the phrase to phrases.yaml — it will always be "
+              "searched for.",
+    },
+    "writers.b.pc_find": {"ru": "Найти штампы", "en": "Find clichés"},
+    "writers.tip.pc_find": {
+        "ru": "Ищет шаблонные нейросетевые обороты и канцелярит по всем "
+              ".md/.txt/.docx. Только отчёт, ничего не изменяет.",
+        "en": "Searches stock neural-network phrases and officialese "
+              "across all .md/.txt/.docx. Report only, changes "
+              "nothing.",
+    },
+    "writers.c.dry": {"ru": "Только отчёт (не менять)",
+                      "en": "Report only (do not change)"},
+    "writers.tip.pc_dry": {
+        "ru": "ВКЛ — показывается план замен без правки файлов. "
+              "ВЫКЛ — реальные замены (с бэкапом).",
+        "en": "ON — a replacement plan is shown without editing files. "
+              "OFF — real replacements (with a backup).",
+    },
+    "writers.tip.par_dry": {
+        "ru": "ВКЛ — отчёт: где и сколько паразитов. ВЫКЛ — чистка: "
+              "паразиты удаляются с бэкапом .bak (движок чистки "
+              "штампов).",
+        "en": "ON — a report: where and how many parasites. OFF — "
+              "cleaning: parasites are removed with a .bak backup (the "
+              "cliché-cleaning engine).",
+    },
+    "writers.b.pc_clean": {"ru": "Почистить штампы", "en": "Clean clichés"},
+    "writers.tip.pc_clean": {
+        "ru": "Удаляет/заменяет штампы по словарю очистки "
+              "(phrases_clean.yaml можно дополнить своими правилами). "
+              "Например: «в современном мире» -> «сегодня», «стоит "
+              "отметить, что» -> удалить. С бэкапом.",
+        "en": "Removes/replaces clichés by the cleaning dictionary "
+              "(phrases_clean.yaml can be extended with your own "
+              "rules). For example: «in the modern world» -> «today», "
+              "«it is worth noting that» -> remove. With a backup.",
+    },
+    "writers.c.review": {"ru": "Выборочно (витрина)",
+                         "en": "Selective (showcase)"},
+    "writers.tip.review": {
+        "ru": "Показать каждое вхождение с контекстом и выбрать, что "
+              "чистить. Работает с кнопкой «Почистить штампы».",
+        "en": "Show every occurrence with context and choose what to "
+              "clean. Works with the Clean clichés button.",
+    },
+    "writers.section.style": {
+        "ru": "3. Стилистика: повторы рядом и длинные предложения",
+        "en": "3. Stylistics: nearby repeats and long sentences",
+    },
+    "writers.tip.style_input": {
+        "ru": "Папка с текстами (.md/.txt/.docx) или один файл. Только "
+              "чтение, файлы не изменяются.",
+        "en": "A folder with texts (.md/.txt/.docx) or a single file. "
+              "Read-only, files are not changed.",
+    },
+    "writers.e.registry": {"ru": "Реестр персонажей (yaml):",
+                           "en": "Character registry (yaml):"},
+    "writers.tip.registry": {
+        "ru": "Формы имён из реестра не будут считаться повторами.",
+        "en": "Name forms from the registry will not count as "
+              "repeats.",
+    },
+    "writers.e.window": {"ru": "Окно повтора (слов):",
+                         "en": "Repeat window (words):"},
+    "writers.tip.window": {
+        "ru": "Слово считается повтором, если встретилось второй раз в "
+              "пределах этого числа слов.",
+        "en": "A word counts as a repeat if it occurs a second time "
+              "within this number of words.",
+    },
+    "writers.e.long": {"ru": "Длинное предложение (слов):",
+                       "en": "Long sentence (words):"},
+    "writers.tip.long": {
+        "ru": "Предложения длиннее этого числа слов попадают в отчёт.",
+        "en": "Sentences longer than this number of words go into the "
+              "report.",
+    },
+    "writers.b.style": {"ru": "Построить стилистический отчёт",
+                        "en": "Build the stylistic report"},
+    "writers.tip.style": {
+        "ru": "Повторы слов в пределах окна (тавтологии, кроме "
+              "служебных и форм имён) и слишком длинные предложения. "
+              "Файлы не изменяются.",
+        "en": "Word repeats within the window (tautologies, except "
+              "service words and name forms) and overly long "
+              "sentences. Files are not changed.",
+    },
+    "writers.section.stats": {
+        "ru": "4. Статистика текста (объём, диалоги, паразиты)",
+        "en": "4. Text statistics (volume, dialogues, parasites)",
+    },
+    "writers.tip.stats_input": {
+        "ru": "Папка с текстами (.md/.txt/.docx) или один файл. Только "
+              "чтение.",
+        "en": "A folder with texts (.md/.txt/.docx) or a single file. "
+              "Read-only.",
+    },
+    "writers.c.csv": {"ru": "Дописывать в CSV-дневник",
+                      "en": "Append to the CSV diary"},
+    "writers.tip.csv": {
+        "ru": "Каждый запуск добавляет строку «дата; файл; слова; …» в "
+              "reports/stats_log.csv — удобно следить за прогрессом в "
+              "Excel.",
+        "en": "Every run appends a line «date; file; words; …» to "
+              "reports/stats_log.csv — handy for tracking progress in "
+              "Excel.",
+    },
+    "writers.c.history": {"ru": "Динамика объёма из дневника (--history)",
+                          "en": "Volume dynamics from the diary (--history)"},
+    "writers.tip.history": {
+        "ru": "CLI-ключ --history: слова по датам, дельты и темп из "
+              "reports/stats_log.csv (дневник заполняют обычный прогон "
+              "с «Дописывать в CSV-дневник»). Тексты не сканируются — "
+              "папку указывать не обязательно.",
+        "en": "The --history CLI key: words per date, deltas and pace "
+              "from reports/stats_log.csv (the diary is filled by a "
+              "regular run with Append to the CSV diary). Texts are "
+              "not scanned — the folder is optional.",
+    },
+    "writers.b.stats": {"ru": "Построить статистику",
+                        "en": "Build the statistics"},
+    "writers.tip.stats": {
+        "ru": "Объём, средняя длина предложения, доля диалогов, "
+              "частотные слова-паразиты на 1000 слов.",
+        "en": "Volume, average sentence length, dialogue share, "
+              "frequent parasite words per 1000 words.",
+    },
+    "writers.b.par": {"ru": "Почистить паразитов", "en": "Clean parasites"},
+    "writers.tip.par": {
+        "ru": "Слова-паразиты из tools/parasites.yaml (дописывайте свои "
+              "в файл!). Слабые кандидаты («даже», «только», «еще») "
+              "лучше чистить выборочно — CLI: --words «очень, как бы».",
+        "en": "Parasite words from tools/parasites.yaml (add your own "
+              "to the file!). Weak candidates («даже», «только», "
+              "«еще») are better cleaned selectively — CLI: --words "
+              "«очень, как бы».",
+    },
+    "writers.section.yo": {"ru": "5. Ё/Е-аудит", "en": "5. Ё/Е audit"},
+    "writers.path.texts": {"ru": "Тексты (папка/файл):",
+                           "en": "Texts (folder/file):"},
+    "writers.tip.yo_input": {
+        "ru": "Папка или файл .md/.txt/.docx. В docx правки применяются "
+              "пословно по отмеченным формам во всём документе (строки "
+              "витрины там условны).",
+        "en": "A folder or .md/.txt/.docx file. In docx the edits are "
+              "applied word by word for the marked forms across the "
+              "whole document (showcase lines are approximate there).",
+    },
+    "writers.path.registry": {"ru": "Реестр (yaml):", "en": "Registry (yaml):"},
+    "writers.tip.yo_reg": {
+        "ru": "Реестр персонажей: имена с ё (Семён) сверяются с "
+              "написанием в тексте (Семен).",
+        "en": "The character registry: names with ё (Семён) are checked "
+              "against the spelling in the text (Семен).",
+    },
+    "writers.b.yo": {"ru": "Ё/Е-аудит (витрина)", "en": "Ё/Е audit (showcase)"},
+    "writers.tip.yo": {
+        "ru": "Собирает спорные места: имена из реестра, словарные пары "
+              "и омографы (все/всё). Замена — только по выбранным "
+              "вхождением в диалоге.",
+        "en": "Collects the debatable spots: names from the registry, "
+              "dictionary pairs and homographs (все/всё). Replacement — "
+              "only for the occurrences selected in the dialog.",
+    },
+    "writers.section.typo": {
+        "ru": "6. Типографика: «ёлочки», тире, пунктуация",
+        "en": "6. Typography: «guillemets», dashes, punctuation",
+    },
+    "writers.c.apply": {"ru": "Применить изменения", "en": "Apply changes"},
+    "writers.tip.apply": {
+        "ru": "Без галочки — dry-run (только отчёт). С галочкой — "
+              "реально правит, создавая .bak рядом с файлом.",
+        "en": "Unchecked — dry-run (report only). Checked — actually "
+              "edits, creating a .bak next to the file.",
+    },
+    "writers.c.nbsp": {"ru": "Неразрывные пробелы",
+                       "en": "Non-breaking spaces"},
+    "writers.tip.nbsp": {
+        "ru": "Неразрывный пробел: предлоги/союзы (в, и, с, на…), «№», "
+              "перед тире; инициалы «И. И. Иванов»; «т. д.», «и др.»; "
+              "число не отрывается от слова («10 лет», «1812 г.»).",
+        "en": "A non-breaking space: prepositions/conjunctions (в, и, "
+              "с, на…), «№», before a dash; initials «И. И. Иванов»; "
+              "«т. д.», «и др.»; a number is not separated from its "
+              "word («10 лет», «1812 г.»).",
+    },
+    "writers.hint.typo": {
+        "ru": "Кавычки \"...\" и „лапки“ → «ёлочки», 3+ точки → …, "
+              "«?...» → «?..», «слово - слово» → «слово — слово», "
+              "диапазон лет «1941-1945» → «1941—1945», «- Реплика» → "
+              "«— Реплика» (txt/docx). Пунктуация: «Да,нет» → "
+              "«Да, нет», «слово ,» → «слово,», «А.С.Пушкин» → "
+              "«А. С. Пушкин», двойные пробелы сжимаются. Код-блоки, "
+              "frontmatter и inline-код не трогаются. Вычитка — только "
+              "список проблем, файлы не меняет.",
+        "en": "Straight quotes \"...\" and „low“ quotes → «guillemets», "
+              "3+ dots → …, «?...» → «?..», «word - word» → «word — "
+              "word», a year range «1941-1945» → «1941—1945», «- Line» "
+              "→ «— Line» (txt/docx). Punctuation: «Да,нет» → "
+              "«Да, нет», «word ,» → «word,», «А.С.Пушкин» → "
+              "«А. С. Пушкин», double spaces are squeezed. Code "
+              "blocks, frontmatter and inline code are not touched. "
+              "Proofreading — a list of problems only, it changes no "
+              "files.",
+    },
+    "writers.b.typo_check": {"ru": "Вычитка: найти проблемы",
+                             "en": "Proofread: find problems"},
+    "writers.tip.typo_check": {
+        "ru": "Список проблем с адресами (файл:строка, для Word — "
+              "абзац): прямые кавычки, ёлочки без пары, дефис вместо "
+              "тире, двойные пробелы, «?...» вместо «?..» и другое. "
+              "Файлы не изменяются.",
+        "en": "A list of problems with addresses (file:line, for Word "
+              "— paragraph): straight quotes, unpaired guillemets, a "
+              "hyphen instead of a dash, double spaces, «?...» instead "
+              "of «?..» and more. Files are not changed.",
+    },
+    "writers.b.typo": {"ru": "Запустить типографику", "en": "Run typography"},
+    "writers.tip.typo": {
+        "ru": "«Ёлочки», тире, многоточия, пунктуация, неразрывные "
+              "пробелы (опция). Dry-run по умолчанию.",
+        "en": "«Guillemets», dashes, ellipses, punctuation, "
+              "non-breaking spaces (option). Dry-run by default.",
+    },
+    "writers.section.export": {"ru": "7. Экспорт в Word",
+                               "en": "7. Export to Word"},
+    "writers.path.from": {"ru": "Откуда (.md):", "en": "From (.md):"},
+    "writers.tip.export_in": {
+        "ru": "Глава или папка с главами .md/.markdown. Папка: каждый "
+              ".md → одноимённый .docx, вложенные папки "
+              "воспроизводятся.",
+        "en": "A chapter or a folder with .md/.markdown chapters. For "
+              "a folder: each .md → a same-named .docx, subfolders are "
+              "reproduced.",
+    },
+    "writers.path.to": {"ru": "Куда (.docx):", "en": "To (.docx):"},
+    "writers.tip.export_out": {
+        "ru": "Файл .docx (для одной главы) или папка приёмник (для "
+              "папки глав).",
+        "en": "A .docx file (for one chapter) or a destination folder "
+              "(for a folder of chapters).",
+    },
+    "writers.c.force": {"ru": "Перезаписывать существующие .docx",
+                        "en": "Overwrite existing .docx"},
+    "writers.tip.force": {
+        "ru": "Без галочки существующий .docx не затирается — экспорт "
+              "молча терять главы нельзя. С галочкой — перезапись "
+              "всегда.",
+        "en": "Unchecked, an existing .docx is not overwritten — the "
+              "export must not lose chapters silently. Checked — "
+              "always overwrite.",
+    },
+    "writers.b.export": {"ru": "Экспорт в Word", "en": "Export to Word"},
+    "writers.tip.export": {
+        "ru": "Собирает .docx: заголовки, списки, курсив. Пишет новые "
+              "файлы — существующие только с галочкой перезаписи.",
+        "en": "Assembles the .docx: headings, lists, italics. Writes "
+              "new files — existing ones only with the overwrite "
+              "checkbox.",
+    },
+    "writers.section.echo": {
+        "ru": "8. Эхо-фразы — повторы конструкций между главами",
+        "en": "8. Echo phrases — repeated constructions across chapters",
+    },
+    "writers.path.chapters": {"ru": "Главы (папка/файл):",
+                              "en": "Chapters (folder/file):"},
+    "writers.tip.echo_input": {
+        "ru": "Главы .md/.txt/.docx или папка. Эхо — это повтор между "
+              "РАЗНЫМИ файлами, внутри одного файла ищет «Стилистика».",
+        "en": "Chapters .md/.txt/.docx or a folder. An echo is a "
+              "repeat across DIFFERENT files; within one file, "
+              "Stylistics does the searching.",
+    },
+    "writers.e.n": {"ru": "Слов во фразе:", "en": "Words in a phrase:"},
+    "writers.lbl.n": {"ru": "Слов во фразе", "en": "Words in a phrase"},
+    "writers.tip.n": {
+        "ru": "Длина n-граммы: сколько слов должны повторяться подряд. "
+              "По умолчанию 3.",
+        "en": "The n-gram length: how many words must repeat in a row. "
+              "Default 3.",
+    },
+    "writers.e.min": {"ru": "Мин. глав:", "en": "Min. chapters:"},
+    "writers.lbl.min": {"ru": "Мин. глав", "en": "Min. chapters"},
+    "writers.tip.min": {
+        "ru": "Фраза попадает в отчёт, если встретилась минимум в этом "
+              "числе РАЗНЫХ файлов. По умолчанию 2.",
+        "en": "A phrase goes into the report if it occurs in at least "
+              "this many DIFFERENT files. Default 2.",
+    },
+    "writers.e.top": {"ru": "В топ:", "en": "In top:"},
+    "writers.lbl.top": {"ru": "В топ", "en": "In top"},
+    "writers.tip.top": {
+        "ru": "Сколько самых частых эхо показывать в отчёте. По "
+              "умолчанию 25.",
+        "en": "How many of the most frequent echoes to show in the "
+              "report. Default 25.",
+    },
+    "writers.b.echo": {"ru": "Найти эхо-фразы", "en": "Find echo phrases"},
+    "writers.tip.echo": {
+        "ru": "N-граммы (по умолчанию 3 слова), встретившиеся в двух и "
+              "более главах: «мир сжался», «задышал ровнее». Топ-25 в "
+              "отчёте. Файлы не меняются.",
+        "en": "N-grams (3 words by default) that occurred in two or "
+              "more chapters: «мир сжался», «задышал ровнее». Top-25 in "
+              "the report. Files are not changed.",
+    },
+    "writers.bg.review": {"ru": "Витрина штампов", "en": "Cliché showcase"},
+    "writers.bg.yo": {"ru": "Ё/Е-аудит", "en": "Ё/Е audit"},
+    "writers.log.path": {
+        "ru": "Укажите папку или файл.\n",
+        "en": "Specify a folder or a file.\n",
+    },
+    "writers.log.proof": {
+        "ru": "Вычитка: ищу проблемные места (файл:строка)...\n",
+        "en": "Proofread: looking for problem spots (file:line)...\n",
+    },
+    "writers.log.export_paths": {
+        "ru": "Укажите, откуда брать .md и куда класть .docx.\n",
+        "en": "Specify where to take .md from and where to put "
+              ".docx.\n",
+    },
+    "writers.log.export": {
+        "ru": "Экспорт в Word: {src} → {dst}\n",
+        "en": "Export to Word: {src} → {dst}\n",
+    },
+    "writers.log.echo_path": {
+        "ru": "Укажите папку или файл для поиска эхо-фраз.\n",
+        "en": "Specify a folder or file for the echo-phrase search.\n",
+    },
+    "writers.log.echo_int": {
+        "ru": "Эхо-фразы, «{label}»: введите целое число.\n",
+        "en": "Echo phrases, «{label}»: enter an integer.\n",
+    },
+    "writers.log.echo_run": {
+        "ru": "Ищу эхо-фразы — повторы между главами...\n",
+        "en": "Looking for echo phrases — repeats across chapters...\n",
+    },
+    "writers.log.pc_path": {
+        "ru": "Укажите папку или файл для поиска штампов.\n",
+        "en": "Specify a folder or file for the cliché search.\n",
+    },
+    "writers.log.phrase_saved": {
+        "ru": "Фраза учтена в словаре.\n",
+        "en": "The phrase is saved into the dictionary.\n",
+    },
+    "writers.log.remember_fail": {
+        "ru": "Не удалось запомнить фразу: {e}\n",
+        "en": "Could not remember the phrase: {e}\n",
+    },
+    "writers.log.pc_run": {
+        "ru": "Ищу штампы в {p} — прогресс внизу над логом...\n",
+        "en": "Searching clichés in {p} — the progress is above the "
+              "log below...\n",
+    },
+    "writers.log.pc_clean_path": {
+        "ru": "Укажите папку или файл для чистки штампов.\n",
+        "en": "Specify a folder or file for cliché cleaning.\n",
+    },
+    "writers.log.plan": {
+        "ru": "План чистки (dry-run)", "en": "Cleaning plan (dry-run)",
+    },
+    "writers.log.cleaning": {
+        "ru": "ЧИСТКА (реальная замена)", "en": "CLEANING (real replacement)",
+    },
+    "writers.log.progress": {
+        "ru": "{what}: {p} — прогресс внизу над логом...\n",
+        "en": "{what}: {p} — the progress is above the log below...\n",
+    },
+    "writers.log.win_int": {
+        "ru": "«Окно повтора»: введите целое число.\n",
+        "en": "«Repeat window»: enter an integer.\n",
+    },
+    "writers.log.long_int": {
+        "ru": "«Длинное предложение»: введите целое число.\n",
+        "en": "«Long sentence»: enter an integer.\n",
+    },
+    "writers.log.history": {
+        "ru": "Динамика объёма: читаю reports/stats_log.csv...\n",
+        "en": "Volume dynamics: reading reports/stats_log.csv...\n",
+    },
+    "writers.log.par_path": {
+        "ru": "Укажите папку или файл для паразитов.\n",
+        "en": "Specify a folder or file for the parasites.\n",
+    },
+    "writers.log.par_report": {
+        "ru": "Отчёт по паразитам: {p}...\n",
+        "en": "Parasite report: {p}...\n",
+    },
+    "writers.log.par_clean": {
+        "ru": "ЧИСТКА паразитов (с .bak): {p}...\n",
+        "en": "PARASITE CLEANING (with .bak): {p}...\n",
+    },
+    "writers.log.review_timeout": {
+        "ru": "Витрина не успела за {m} мин и была остановлена.\n",
+        "en": "The showcase did not finish within {m} min and was "
+              "stopped.\n",
+    },
+    "writers.log.review_fail": {
+        "ru": "Витрина не запустилась: {e}\n",
+        "en": "The showcase did not start: {e}\n",
+    },
+    "writers.log.review_stopped": {
+        "ru": "Витрина остановлена.\n",
+        "en": "The showcase was stopped.\n",
+    },
+    "writers.log.review_run": {
+        "ru": "Витрина: собираю вхождения штампов...\n",
+        "en": "Showcase: collecting cliché occurrences...\n",
+    },
+    "writers.log.review_empty": {
+        "ru": "Штампов не найдено — витрина пуста.\n",
+        "en": "No clichés found — the showcase is empty.\n",
+    },
+    "writers.log.review_count": {
+        "ru": "Витрина: {n} вхождений.\n",
+        "en": "Showcase: {n} occurrences.\n",
+    },
+    "writers.log.yo_path": {
+        "ru": "Укажите папку или файл для Ё/Е-аудита.\n",
+        "en": "Specify a folder or file for the Ё/Е audit.\n",
+    },
+    "writers.log.yo_fail": {
+        "ru": "Ё/Е-аудит не удался: {e}",
+        "en": "The Ё/Е audit failed: {e}",
+    },
+    "writers.log.yo_stopped": {
+        "ru": "Ё/Е-аудит остановлен.\n",
+        "en": "The Ё/Е audit was stopped.\n",
+    },
+    "writers.log.yo_start_fail": {
+        "ru": "Ё/Е-аудит не запустился: {e}\n",
+        "en": "The Ё/Е audit did not start: {e}\n",
+    },
+    "writers.log.yo_run": {
+        "ru": "Ё/Е-аудит: собираю спорные места...\n",
+        "en": "Ё/Е audit: collecting debatable spots...\n",
+    },
+    "writers.log.yo_empty": {
+        "ru": "Ё/Е-аудит: спорных мест не найдено.\n",
+        "en": "Ё/Е audit: no debatable spots found.\n",
+    },
+    "writers.log.yo_count": {
+        "ru": "Ё/Е-аудит: {n} вхождений.\n",
+        "en": "Ё/Е audit: {n} occurrences.\n",
+    },
+}
+
+STRINGS.update(_WRITERS)
+
 
 
