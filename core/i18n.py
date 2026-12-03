@@ -1788,5 +1788,198 @@ _REPLACE = {
 
 STRINGS.update(_REPLACE)
 
+# Вкладка «Хранилище» — полный заход (03.12, docs/LOC_PLAN.md): помощь,
+# секция vault с пятью проверками, валидатор Obsidian, поиск иероглифов.
+# Кнопка «Orphans» двуязычна по построению — остаётся литералом.
+_VAULT = {
+    "vault.help": {
+        "ru": "Как это работает:\n"
+              "Укажите папку хранилища (vault) — инструмент обойдёт все "
+              ".md/.txt/.docx файлы внутри.\n"
+              "• Orphans — заметки, на которые никто не ссылается и "
+              "которые сами ни на кого не ссылаются (одиночки, возможно "
+              "забыты).\n"
+              "• Битые ссылки — ссылки [[вот так]], ведущие на "
+              "несуществующую заметку.\n"
+              "• Дубликаты — заметки с очень похожим содержимым или "
+              "почти одинаковым именем — кандидаты на слияние (ищутся и "
+              "в Word-файлах .docx).\n"
+              "• Целостность — пустые файлы, битая кодировка, "
+              "незакрытый frontmatter, отсутствие заголовка.\n"
+              "• Валидатор Obsidian — всё то, что Obsidian молча ломает "
+              "при чтении: таблицы, заголовки, теги, ссылки, code fence. "
+              "По умолчанию только читает; галочка «Исправить "
+              "однозначное» включает запись с бэкапом .bak.\n"
+              "• Иероглифы — китайские знаки, японские азбуки, мойбейк "
+              "и невидимые символы: частая порча текста после языковых "
+              "моделей.\n"
+              "Все проверки, кроме «Исправить однозначное», ТОЛЬКО "
+              "читают файлы.",
+        "en": "How it works:\n"
+              "Point at the vault folder — the tool walks every "
+              ".md/.txt/.docx file inside.\n"
+              "• Orphans — notes nobody links to and that link to "
+              "nobody themselves (loners, possibly forgotten).\n"
+              "• Broken links — [[links like this]] pointing to a note "
+              "that does not exist.\n"
+              "• Duplicates — notes with very similar content or almost "
+              "identical names — merge candidates (also searched in "
+              "Word .docx files).\n"
+              "• Integrity — empty files, broken encoding, unclosed "
+              "frontmatter, a missing heading.\n"
+              "• Obsidian validator — everything Obsidian silently "
+              "breaks when reading: tables, headings, tags, links, code "
+              "fence. Read-only by default; the Fix the unambiguous "
+              "checkbox enables writing with a .bak backup.\n"
+              "• CJK — Chinese characters, Japanese kana, mojibake and "
+              "invisible characters: a frequent corruption of text "
+              "after language models.\n"
+              "All checks except Fix the unambiguous ONLY read files.",
+    },
+    "vault.section.vault": {"ru": "Хранилище (vault)", "en": "Vault"},
+    "vault.fmt.md": {
+        "ru": "форматы: заметки .md; дубликаты — и .docx",
+        "en": "formats: .md notes; duplicates — also .docx",
+    },
+    "vault.fmt.obs": {
+        "ru": "форматы: .md (заметки Obsidian)",
+        "en": "formats: .md (Obsidian notes)",
+    },
+    "vault.fmt.word": {
+        "ru": "форматы: .md, .txt, .docx (Word)",
+        "en": "formats: .md, .txt, .docx (Word)",
+    },
+    "vault.path.folder": {"ru": "Папка vault:", "en": "Vault folder:"},
+    "vault.path.both": {"ru": "Папка или файл:", "en": "Folder or file:"},
+    "vault.tip.vault": {
+        "ru": "Обычно это папка хранилища Obsidian (например Daro "
+              "Coding) — обход рекурсивный. Но можно выбрать и один .md "
+              "файл — инструмент проверит только его.",
+        "en": "Usually this is the Obsidian vault folder (for example "
+              "Daro Coding) — the walk is recursive. But you can pick a "
+              "single .md file — the tool will check only it.",
+    },
+    "vault.tip.broken": {
+        "ru": "Ссылки [[такие]], ведущие на несуществующие заметки.",
+        "en": "[[Links like this]] pointing to notes that do not "
+              "exist.",
+    },
+    "vault.tip.orphans": {
+        "ru": "Заметки без входящих и исходящих ссылок.",
+        "en": "Notes with no incoming and no outgoing links.",
+    },
+    "vault.b.broken": {"ru": "Битые ссылки", "en": "Broken links"},
+    "vault.b.merge": {"ru": "Дубликаты", "en": "Duplicates"},
+    "vault.tip.merge": {
+        "ru": "Похожие заметки (.md/.txt/.docx) — кандидаты на слияние.",
+        "en": "Similar notes (.md/.txt/.docx) — merge candidates.",
+    },
+    "vault.b.integrity": {"ru": "Целостность", "en": "Integrity"},
+    "vault.tip.integrity": {
+        "ru": "Пустые файлы, битый UTF-8, незакрытый frontmatter, "
+              "отсутствие заголовка ##. Только чтение.",
+        "en": "Empty files, broken UTF-8, unclosed frontmatter, a "
+              "missing ## heading. Read-only.",
+    },
+    "vault.b.all": {"ru": "Проверить всё (6 проверок)",
+                    "en": "Check all (6 checks)"},
+    "vault.tip.all": {
+        "ru": "валидатор Obsidian → иероглифы → целостность → дубликаты "
+              "→ штампы ИИ (скан) → АНТИРЕШИМОСТЬ (скан, без зачистки). "
+              "Только чтение, сводка в журнале. Серьёзные находки "
+              "(валидатор, иероглифы, целостность) — статус «есть "
+              "замечания».",
+        "en": "Obsidian validator → CJK → integrity → duplicates → AI "
+              "clichés (scan) → ANTIRESONANCE (scan, no cleanup). "
+              "Read-only, a summary in the journal. Serious findings "
+              "(validator, CJK, integrity) — the «has remarks» status.",
+    },
+    "vault.c.save_report": {"ru": "Сохранять отчёт в папку отчётов",
+                            "en": "Save the report to the reports folder"},
+    "vault.tip.save_report": {
+        "ru": "Кроме окна, отчёт будет записан в папку отчётов "
+              "(по умолчанию reports/ внутри textools).",
+        "en": "Besides the window, the report will be written to the "
+              "reports folder (reports/ inside textools by default).",
+    },
+    "vault.tip.obs_report": {
+        "ru": "Пишет полный отчёт со всеми замечаниями в папку отчётов "
+              "(по умолчанию reports/).",
+        "en": "Writes the full report with all remarks to the reports "
+              "folder (reports/ by default).",
+    },
+    "vault.section.obs": {
+        "ru": "Валидатор заметок Obsidian (obsidian-check)",
+        "en": "Obsidian note validator (obsidian-check)",
+    },
+    "vault.tip.obs_path": {
+        "ru": "Папка хранилища или одна заметка. Проверяет frontmatter, "
+              "таблицы, заголовки, теги, ссылки и code fence.",
+        "en": "The vault folder or a single note. Checks frontmatter, "
+              "tables, headings, tags, links and the code fence.",
+    },
+    "vault.c.obs_fix": {"ru": "Исправить однозначное (--fix)",
+                        "en": "Fix the unambiguous (--fix)"},
+    "vault.tip.obs_fix": {
+        "ru": "Правит только машинно-однозначное: кавычки в значениях "
+              "frontmatter, '|' внутри `кода` в таблице, посимвольно "
+              "разбитый текст. Перед записью создаётся .bak.",
+        "en": "Fixes only what is machine-unambiguous: quotes in "
+              "frontmatter values, '|' inside `code` in a table, text "
+              "split character by character. A .bak is created before "
+              "writing.",
+    },
+    "vault.b.obs": {"ru": "Проверить заметки", "en": "Check notes"},
+    "vault.tip.obs": {
+        "ru": "ERROR — Obsidian отрисует неверно или потеряет данные, "
+              "WARN — сломана структура, INFO — косметика. Без галочки "
+              "только читает.",
+        "en": "ERROR — Obsidian will render it wrongly or lose data, "
+              "WARN — the structure is broken, INFO — cosmetics. "
+              "Unchecked, it only reads.",
+    },
+    "vault.section.cjk": {
+        "ru": "Иероглифы и порча кодировки (find_cjk)",
+        "en": "CJK and encoding corruption (find_cjk)",
+    },
+    "vault.tip.cjk_path": {
+        "ru": "Проверяет .md/.txt/.json/.yaml на китайские иероглифы, "
+              "японские и корейские азбуки, мойбейк, невидимые символы. "
+              "Только чтение.",
+        "en": "Checks .md/.txt/.json/.yaml for Chinese characters, "
+              "Japanese and Korean kana, mojibake, invisible characters. "
+              "Read-only.",
+    },
+    "vault.c.json": {"ru": "Сохранять полный отчёт в JSON",
+                     "en": "Save the full report as JSON"},
+    "vault.tip.json": {
+        "ru": "JSON со всеми находками (файл, строка, колонка, код "
+              "символа) в папке отчётов.",
+        "en": "A JSON with all findings (file, line, column, character "
+              "code) in the reports folder.",
+    },
+    "vault.b.cjk": {"ru": "Найти иероглифы", "en": "Find CJK"},
+    "vault.tip.cjk": {
+        "ru": "Иероглифы, мойбейк (UTF-8, прочитанный как "
+              "latin-1/cp1251) и BOM внутри текста. Файлы не меняются.",
+        "en": "CJK characters, mojibake (UTF-8 read as latin-1/cp1251) "
+              "and a BOM inside the text. Files are not changed.",
+    },
+    "vault.log.vault": {
+        "ru": "Укажите папку vault.\n",
+        "en": "Specify the vault folder.\n",
+    },
+    "vault.log.obs": {
+        "ru": "Укажите папку vault для проверки Obsidian.\n",
+        "en": "Specify the vault folder for the Obsidian check.\n",
+    },
+    "vault.log.cjk": {
+        "ru": "Укажите папку или файл для поиска иероглифов.\n",
+        "en": "Specify a folder or file for the CJK search.\n",
+    },
+}
+
+STRINGS.update(_VAULT)
+
 
 

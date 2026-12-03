@@ -786,6 +786,20 @@ def main():
                 check(f"«{want}» на экране",
                       want in texts,
                       str([t for t in texts if want.split()[0] in t][:4]))
+
+            # 03.12: вкладка «Хранилище» — та же пересборка app2
+            for want in ("Broken links", "Duplicates", "Integrity",
+                         "Orphans", "Check all (6 checks)",
+                         "Vault folder:", "Folder or file:",
+                         "Obsidian note validator (obsidian-check)",
+                         "CJK and encoding corruption (find_cjk)",
+                         "Fix the unambiguous (--fix)",
+                         "Save the report to the reports folder",
+                         "Save the full report as JSON", "Check notes",
+                         "Find CJK"):
+                check(f"«{want}» на экране",
+                      want in texts,
+                      str([t for t in texts if want.split()[0] in t][:4]))
         finally:
             app2.destroy()
             gui_config.CFG.set("ui_lang", "ru")

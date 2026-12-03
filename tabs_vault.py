@@ -8,6 +8,7 @@ from pathlib import Path
 import customtkinter as ctk
 
 from gui_config import CFG
+from core.i18n import tr
 from widgets_ctk import (PathField, CheckField, HelpBox, Section,
                          ActionButton, button_row)
 
@@ -18,124 +19,84 @@ class VaultTab(ctk.CTkFrame):
     LABEL = "Хранилище"
 
     def _build(self, parent):
-        HelpBox(parent, text=(
-            "Как это работает:\n"
-            "Укажите папку хранилища (vault) — инструмент обойдёт все .md/.txt/.docx файлы внутри.\n"
-            "• Orphans — заметки, на которые никто не ссылается и которые сами ни на кого не ссылаются "
-            "(одиночки, возможно забыты).\n"
-            "• Битые ссылки — ссылки [[вот так]], ведущие на несуществующую заметку.\n"
-            "• Дубликаты — заметки с очень похожим содержимым или почти одинаковым именем — "
-            "кандидаты на слияние (ищутся и в Word-файлах .docx).\n"
-            "• Целостность — пустые файлы, битая кодировка, незакрытый frontmatter, "
-            "отсутствие заголовка.\n"
-            "• Валидатор Obsidian — всё то, что Obsidian молча ломает при чтении: "
-            "таблицы, заголовки, теги, ссылки, code fence. По умолчанию только читает; "
-            "галочка «Исправить однозначное» включает запись с бэкапом .bak.\n"
-            "• Иероглифы — китайские знаки, японские азбуки, мойбейк и невидимые "
-            "символы: частая порча текста после языковых моделей.\n"
-            "Все проверки, кроме «Исправить однозначное», ТОЛЬКО читают файлы."))
+        HelpBox(parent, text=tr("vault.help"))
 
-        s = Section(parent, "Хранилище (vault)",
-                    subtitle="форматы: заметки .md; дубликаты — и .docx")
-        self.f_vault = PathField(s.inner, "Папка vault:", "vault_input", CFG,
+        s = Section(parent, tr("vault.section.vault"),
+                    subtitle=tr("vault.fmt.md"))
+        self.f_vault = PathField(s.inner, tr("vault.path.folder"),
+                                 "vault_input", CFG,
                                  file_mode="both",
-                                 tooltip="Обычно это папка хранилища Obsidian "
-                                         "(например Daro Coding) — обход рекурсивный. "
-                                         "Но можно выбрать и один .md файл — "
-                                         "инструмент проверит только его.")
+                                 tooltip=tr("vault.tip.vault"))
 
         btns = button_row(s.inner, pady=(6, 0))
         ActionButton(btns, "Orphans", self._run_orphans,
                      kind="safe", width=130,
-                     tooltip="Заметки без входящих и исходящих ссылок."
+                     tooltip=tr("vault.tip.orphans")
                      ).pack(side="left", padx=(0, 8))
-        ActionButton(btns, "Битые ссылки", self._run_broken,
+        ActionButton(btns, tr("vault.b.broken"), self._run_broken,
                      kind="safe", width=145,
-                     tooltip="Ссылки [[такие]], ведущие на несуществующие заметки."
+                     tooltip=tr("vault.tip.broken")
                      ).pack(side="left", padx=(0, 8))
-        ActionButton(btns, "Дубликаты", self._run_merge,
+        ActionButton(btns, tr("vault.b.merge"), self._run_merge,
                      kind="safe", width=140,
-                     tooltip="Похожие заметки (.md/.txt/.docx) — кандидаты "
-                             "на слияние."
+                     tooltip=tr("vault.tip.merge")
                      ).pack(side="left", padx=(0, 8))
-        ActionButton(btns, "Целостность", self._run_integrity,
+        ActionButton(btns, tr("vault.b.integrity"), self._run_integrity,
                      kind="safe", width=145,
-                     tooltip="Пустые файлы, битый UTF-8, незакрытый frontmatter, "
-                             "отсутствие заголовка ##. Только чтение."
+                     tooltip=tr("vault.tip.integrity")
                      ).pack(side="left")
 
         # 04.11: профиль «проверить всё»; 05.11 — уже шесть проверок:
         # добавлены штампы ИИ и АНТИРЕШИМОСТЬ в скан-режиме
         row_all = button_row(s.inner)
-        ActionButton(row_all, "Проверить всё (6 проверок)", self._run_fullcheck,
+        ActionButton(row_all, tr("vault.b.all"), self._run_fullcheck,
                      kind="safe", width=235,
-                     tooltip="валидатор Obsidian → иероглифы → целостность → "
-                             "дубликаты → штампы ИИ (скан) → АНТИРЕШИМОСТЬ "
-                             "(скан, без зачистки). Только чтение, сводка "
-                             "в журнале. Серьёзные находки (валидатор, "
-                             "иероглифы, целостность) — статус «есть замечания».").pack(side="left")
+                     tooltip=tr("vault.tip.all")).pack(side="left")
 
-        self.c_report = CheckField(s.inner, "Сохранять отчёт в папку отчётов",
+        self.c_report = CheckField(s.inner, tr("vault.c.save_report"),
                                    "vault_save_report", CFG,
-                                   tooltip="Кроме окна, отчёт будет записан "
-                                           "в папку отчётов (по умолчанию "
-                                           "reports/ внутри textools).")
+                                   tooltip=tr("vault.tip.save_report"))
         self.c_report.pack(anchor="w", pady=(0, 4))
 
         # --- 24.10: валидатор метафайлов Obsidian ---
-        s_obs = Section(parent, "Валидатор заметок Obsidian (obsidian-check)",
-                        subtitle="форматы: .md (заметки Obsidian)")
-        self.f_obs = PathField(s_obs.inner, "Папка vault:", "obs_input", CFG,
+        s_obs = Section(parent, tr("vault.section.obs"),
+                        subtitle=tr("vault.fmt.obs"))
+        self.f_obs = PathField(s_obs.inner, tr("vault.path.folder"), "obs_input", CFG,
                                file_mode="both",
-                               tooltip="Папка хранилища или одна заметка. "
-                                       "Проверяет frontmatter, таблицы, "
-                                       "заголовки, теги, ссылки и code fence.")
+                               tooltip=tr("vault.tip.obs_path"))
         r_obs = ctk.CTkFrame(s_obs.inner, fg_color="transparent")
         r_obs.pack(fill="x", pady=4)
-        self.c_obs_fix = CheckField(r_obs, "Исправить однозначное (--fix)",
+        self.c_obs_fix = CheckField(r_obs, tr("vault.c.obs_fix"),
                                     "obs_fix", CFG, default=False,
-                                    tooltip="Правит только машинно-однозначное: "
-                                            "кавычки в значениях frontmatter, "
-                                            "'|' внутри `кода` в таблице, "
-                                            "посимвольно разбитый текст. "
-                                            "Перед записью создаётся .bak.")
+                                    tooltip=tr("vault.tip.obs_fix"))
         self.c_obs_fix.pack(side="left", padx=(0, 16))
-        self.c_obs_report = CheckField(r_obs, "Сохранять отчёт в папку отчётов",
+        self.c_obs_report = CheckField(r_obs, tr("vault.c.save_report"),
                                        "obs_report", CFG, default=False,
-                                       tooltip="Пишет полный отчёт со всеми "
-                                               "замечаниями в папку отчётов "
-                                               "(по умолчанию reports/).")
+                                       tooltip=tr("vault.tip.obs_report"))
         self.c_obs_report.pack(side="left", padx=16)
         row_obs = button_row(s_obs.inner)
-        b_obs = ActionButton(row_obs, "Проверить заметки", self._run_obsidian,
+        b_obs = ActionButton(row_obs, tr("vault.b.obs"), self._run_obsidian,
                              kind="safe", width=185,
-                             tooltip="ERROR — Obsidian отрисует неверно или "
-                                     "потеряет данные, WARN — сломана структура, "
-                                     "INFO — косметика. Без галочки только читает.")
+                             tooltip=tr("vault.tip.obs"))
         b_obs.pack(side="left")
         b_obs.link_danger(self.c_obs_fix.var)
 
         # --- 24.10: поиск иероглифов и порчи кодировки (find_cjk) ---
-        s_cjk = Section(parent, "Иероглифы и порча кодировки (find_cjk)",
-                        subtitle="форматы: .md, .txt, .docx (Word)")
-        self.f_cjk = PathField(s_cjk.inner, "Папка или файл:", "cjk_input", CFG,
+        s_cjk = Section(parent, tr("vault.section.cjk"),
+                        subtitle=tr("vault.fmt.word"))
+        self.f_cjk = PathField(s_cjk.inner, tr("vault.path.both"), "cjk_input", CFG,
                                file_mode="both",
-                               tooltip="Проверяет .md/.txt/.json/.yaml на китайские "
-                                       "иероглифы, японские и корейские азбуки, "
-                                       "мойбейк, невидимые символы. Только чтение.")
+                               tooltip=tr("vault.tip.cjk_path"))
         self.c_cjk_json = CheckField(s_cjk.inner,
-                                     "Сохранять полный отчёт в JSON",
+                                     tr("vault.c.json"),
                                      "cjk_json", CFG, default=False,
-                                     tooltip="JSON со всеми находками (файл, "
-                                             "строка, колонка, код символа) "
-                                             "в папке отчётов.")
+                                     tooltip=tr("vault.tip.json"))
         self.c_cjk_json.pack(anchor="w")
         row_cjk = button_row(s_cjk.inner)
-        ActionButton(row_cjk, "Найти иероглифы", self._run_cjk,
+        ActionButton(row_cjk, tr("vault.b.cjk"), self._run_cjk,
                      kind="safe", width=185,
-                     tooltip="Иероглифы, мойбейк (UTF-8, прочитанный как "
-                             "latin-1/cp1251) и BOM внутри текста. "
-                             "Файлы не меняются.").pack(side="left")
+                     tooltip=tr("vault.tip.cjk")
+                     ).pack(side="left")
 
         # 05.11: штампы, статистика и стилистика переехали во вкладку
         # «Писателям» (tabs_writers)
@@ -144,7 +105,7 @@ class VaultTab(ctk.CTkFrame):
         from gui_ctk import run_internal, _app
         path = self.f_vault.get()
         if not path:
-            _app.log_line("Укажите папку vault.\n")
+            _app.log_line(tr("vault.log.vault"))
             return
         args = ["--input", path]
         # 18.09: vault_save_report теперь реально пишет отчёт в reports/
@@ -160,7 +121,7 @@ class VaultTab(ctk.CTkFrame):
         from gui_ctk import run_internal, _app
         path = self.f_vault.get()
         if not path:
-            _app.log_line("Укажите папку vault.\n")
+            _app.log_line(tr("vault.log.vault"))
             return
         run_internal("full_check", ["--input", path])
 
@@ -181,7 +142,7 @@ class VaultTab(ctk.CTkFrame):
         from gui_ctk import run_internal, _app
         p = self.f_obs.get()
         if not p:
-            _app.log_line("Укажите папку vault для проверки Obsidian.\n")
+            _app.log_line(tr("vault.log.obs"))
             return
         args = ["--input", p]
         # 04.11: без --exit-zero — код 1 при ERROR теперь показывается
@@ -205,7 +166,7 @@ class VaultTab(ctk.CTkFrame):
         from gui_ctk import run_cmd, _app
         p = self.f_cjk.get()
         if not p:
-            _app.log_line("Укажите папку или файл для поиска иероглифов.\n")
+            _app.log_line(tr("vault.log.cjk"))
             return
         # 25.10: код 1 у find_cjk — находки. GUI показывает статус
         # «есть замечания», поэтому --exit-zero здесь не нужен.
