@@ -318,6 +318,24 @@ def main():
     p_yo.add_argument("--limit", type=int)
     p_yo.add_argument("--out", help="отчёт в .md")
 
+    # 04.12: кандидаты пассивного залога ru/en (заход №1 ROADMAP) —
+    # подсветка кандидатов, не ошибка; движок core/passive.py
+    p_pas = sub.add_parser("passive",
+                           help="кандидаты пассивного залога ru/en "
+                                "(подсветка, решение за автором)")
+    p_pas.add_argument("--input", required=True,
+                       help="папка или файл .md/.txt/.html/.docx")
+    p_pas.add_argument("--lang", choices=["ru", "en"],
+                       help="язык текстов (по умолчанию — из настроек)")
+    p_pas.add_argument("--limit", type=int,
+                       help="обработать не больше N файлов")
+    p_pas.add_argument("--json", dest="json_out",
+                       help="отчёт в JSON («-» — в stdout)")
+    p_pas.add_argument("--quiet", action="store_true",
+                       help="только итог, без деталей")
+    p_pas.add_argument("--exit-zero", action="store_true",
+                       help="код 0 даже при находках (для скриптов)")
+
     # 05.11 (BACKLOG №4): экспорт главы Obsidian в Word для беты
     p_exp = sub.add_parser("export-docx",
                            help="глава .md → Word .docx (для беты)")
@@ -499,6 +517,18 @@ def main():
                 # 04.11: код 1 — штатные находки; флаг для скриптов
                 *(["--exit-zero"] if args.exit_zero else [])]
         sys.exit(cjk_main(opts))
+    if args.cmd == "passive":
+        sys.path.insert(0, str(here))
+        from core.passive import main as passive_main
+        opts = [args.input,
+                *(["--lang", args.lang] if args.lang else []),
+                *(["--limit", str(args.limit)]
+                  if args.limit is not None else []),
+                *(["--json", args.json_out] if args.json_out else []),
+                *(["--quiet"] if args.quiet else []),
+                # 04.11: код 1 — штатные кандидаты; флаг для скриптов
+                *(["--exit-zero"] if args.exit_zero else [])]
+        sys.exit(passive_main(opts))
     # 04.11: коды выхода инструментов больше не теряются — раньше
     # sys.exit стоял только у части веток, и consistency/matrix/typography
     # и др. возвращали 0 даже при найденных проблемах.

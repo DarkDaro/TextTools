@@ -16,7 +16,7 @@ a manuscript to hunt typos is the kind of work you burn out on before
 you finish the book; the program takes that work for itself.
 
 There are no clouds, no subscriptions and no artificial intelligence
-here. What there is: 36 CLI subcommands (37 names), a window with eight tabs,
+here. What there is: 37 CLI subcommands (38 names), a window with eight tabs,
 and your folder of texts, to which all of it is applied.
 
 Built for Russian-language prose in Obsidian: names and their
@@ -525,7 +525,7 @@ Restoration lives on the Settings tab.
 The main suite is pytest:
 
 ```
-python -m pytest test/ -q             # 391 tests: engines, CLI, docx, pomodoro, GUI utilities, language, updater, fuses, AI traces
+python -m pytest test/ -q             # 399 tests: engines, CLI, docx, pomodoro, passive, GUI utilities, language, updater, fuses, AI traces
 ```
 
 The GUI is checked by separate scripts in the root (they open a

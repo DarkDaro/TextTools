@@ -41,6 +41,7 @@ READ_ONLY = [
     ["integrity", "--input", "{vault}"],
     ["obsidian-check", "--input", "{vault}", "--exit-zero"],
     ["cjk", "--input", "{vault}", "--exit-zero"],
+    ["passive", "--input", "{vault}", "--exit-zero"],
     ["typography", "--input", "{vault}"],
     ["style-report", "--input", "{vault}", "--registry", "{reg}"],
     ["whitespace", "--input", "{vault}"],
