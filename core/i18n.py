@@ -1202,5 +1202,333 @@ _POMODORO = {
 STRINGS.update(_SETTINGS_3)
 STRINGS.update(_POMODORO)
 
+# Вкладка «Чистка» — полный заход (03.12, docs/LOC_PLAN.md): помощь,
+# шесть секций, поля и галочки с подсказками, кнопки, статичные
+# подсказки-абзацы и журнальные ответы вкладки на пустой ввод.
+# Терминология — по README.en.md (ANTIRESONANCE, clichés, typography).
+_CLEAN = {
+    "clean.help": {
+        "ru": "Как это работает:\n"
+              "• Чистка эмодзи — удаляет эмодзи и текстовые смайлы из "
+              ".txt/.md/.docx. Шахматы, ноты, масти карт и Mac-символы "
+              "НЕ трогаются.\n"
+              "• Чистка мусора — удаляет служебный мусор и CJK-символы "
+              "(китайские/японские) из .txt/.md по белому списку "
+              "разрешённых символов.\n"
+              "• Эмодзи → SVG-иконки — заменяет эмодзи-иконки интерфейса "
+              "на векторные SVG в html-файлах (вид одинаковый на любой "
+              "системе).\n"
+              "• Чистка разделителей — убирает строки-отбойники из "
+              "повторяющихся символов (///// ***** ====== ———), к тексту "
+              "они отношения не имеют.\n"
+              "Инструменты стиля рукописи (АНТИРЕШИМОСТЬ, штампы, "
+              "стилистика, статистика, ё/е, типографика) — на вкладке "
+              "«Писателям».\n"
+              "Безопасность: по умолчанию всё в режиме dry-run (только "
+              "отчёт). Чтобы реально изменить файлы — снимите dry-run / "
+              "поставьте «Применить». С бэкапом (.bak рядом с файлом) "
+              "всегда можно откатить.",
+        "en": "How it works:\n"
+              "• Emoji clean — removes emoji and text emoticons from "
+              ".txt/.md/.docx. Chess pieces, musical notes, card suits "
+              "and Mac symbols are NOT touched.\n"
+              "• Garbage clean — removes service garbage and CJK "
+              "characters (Chinese/Japanese) from .txt/.md against the "
+              "whitelist of allowed characters.\n"
+              "• Emoji → SVG icons — replaces interface emoji icons with "
+              "vector SVG in html files (the look is identical on any "
+              "system).\n"
+              "• Separator clean — removes fence lines made of repeated "
+              "characters (///// ***** ====== ———); they have nothing to "
+              "do with the text.\n"
+              "Manuscript style tools (ANTIRESONANCE, clichés, "
+              "stylistics, statistics, Ё/Е, typography) live on the "
+              "Writers tab.\n"
+              "Safety: everything is dry-run (report only) by default. "
+              "To actually change files — untick dry-run / tick Apply. "
+              "With a backup (.bak next to the file) you can always "
+              "roll back.",
+    },
+    "clean.section.emoji": {
+        "ru": "1. Чистка эмодзи и смайлов",
+        "en": "1. Emoji and smiley clean",
+    },
+    "clean.fmt.word": {
+        "ru": "форматы: .txt, .md, .docx (Word)",
+        "en": "formats: .txt, .md, .docx (Word)",
+    },
+    "clean.fmt.md": {
+        "ru": "форматы: .txt, .md (только заметки)",
+        "en": "formats: .txt, .md (notes only)",
+    },
+    "clean.fmt.html": {
+        "ru": "форматы: .html (иконки интерфейса)",
+        "en": "formats: .html (interface icons)",
+    },
+    "clean.path.both": {"ru": "Папка или файл:", "en": "Folder or file:"},
+    "clean.path.folder": {"ru": "Папка:", "en": "Folder:"},
+    "clean.tip.path_any": {
+        "ru": "Можно выбрать как папку (обработаются все txt/md/docx "
+              "внутри), так и один файл.",
+        "en": "Pick either a folder (every txt/md/docx inside is "
+              "processed) or a single file.",
+    },
+    "clean.tip.path_folder": {
+        "ru": "Папка с txt/md файлами. Обход рекурсивный.",
+        "en": "A folder with txt/md files. The walk is recursive.",
+    },
+    "clean.tip.file_or_folder": {
+        "ru": "Папка (обход рекурсивный) или один файл .md/.txt/.docx.",
+        "en": "A folder (recursive walk) or a single .md/.txt/.docx "
+              "file.",
+    },
+    "clean.tip.path_utf8": {
+        "ru": "Старые файлы (koi8-r, cp1251…) перекодируются в UTF-8. "
+              ".docx — это zip, к нему не применяется.",
+        "en": "Old files (koi8-r, cp1251…) are converted to UTF-8. "
+              ".docx is a zip and is not touched.",
+    },
+    "clean.tip.path_icons": {
+        "ru": "HTML-файл или папка с html-файлами (обход рекурсивный).",
+        "en": "An html file or a folder with html files (recursive "
+              "walk).",
+    },
+    "clean.c.dry": {"ru": "Только отчёт (dry-run)",
+                    "en": "Report only (dry-run)"},
+    "clean.tip.dry": {
+        "ru": "Файлы не изменяются, показывается, что было бы удалено.",
+        "en": "Files are not changed; the report shows what would be "
+              "removed.",
+    },
+    "clean.c.bak": {"ru": "Бэкап .bak", "en": ".bak backup"},
+    "clean.tip.bak": {
+        "ru": "Перед изменением рядом с файлом создаётся копия "
+              "<имя>.bak. Откат — кнопкой ниже.",
+        "en": "Before changing a file, a <name>.bak copy is created "
+              "next to it. Roll back with the checkbox below.",
+    },
+    "clean.c.res": {"ru": "Вернуть .bak", "en": "Restore .bak"},
+    "clean.tip.res": {
+        "ru": "Откат: вернуть содержимое из копий .bak. Сами копии "
+              "не удаляются.",
+        "en": "Roll back: restore the content from .bak copies. The "
+              "copies themselves are not deleted.",
+    },
+    "clean.b.emoji": {"ru": "Запустить чистку эмодзи",
+                      "en": "Run emoji clean"},
+    "clean.tip.emoji": {
+        "ru": "Удаляет эмодзи и текстовые смайлы. Шахматы, ноты "
+              "и масти карт не трогаются.",
+        "en": "Removes emoji and text emoticons. Chess pieces, notes "
+              "and card suits are not touched.",
+    },
+    "clean.c.invisible": {"ru": "Невидимые символы",
+                          "en": "Invisible characters"},
+    "clean.tip.invisible": {
+        "ru": "Нулевые символы, двунаправленные метки, теги-водяные "
+              "знаки ИИ, мягкий перенос — чистятся и в код-блоках.",
+        "en": "Zero-width characters, bidirectional marks, AI watermark "
+              "tag characters, soft hyphens — cleaned even inside code "
+              "blocks.",
+    },
+    "clean.c.ws": {"ru": "Пробелы и табы", "en": "Spaces and tabs"},
+    "clean.tip.ws": {
+        "ru": "Табы между словами - один пробел, необычные "
+              "unicode-пробелы - обычный. Отступы и код не трогаются.",
+        "en": "Tabs between words become one space, unusual unicode "
+              "spaces become a regular one. Indents and code are not "
+              "touched.",
+    },
+    "clean.b.ai": {"ru": "Следы ИИ (отчёт)", "en": "AI traces (report)"},
+    "clean.tip.ai": {
+        "ru": "Только чтение: невидимые символы, слова с подменой "
+              "алфавита (латиница/кириллица), в docx - скрытый и "
+              "белый текст. Файлы не меняются.",
+        "en": "Read-only: invisible characters, mixed-alphabet words "
+              "(Latin/Cyrillic), hidden and white text in docx. Files "
+              "are not changed.",
+    },
+    "clean.section.garbage": {
+        "ru": "2. Чистка мусора и CJK-символов",
+        "en": "2. Garbage and CJK clean",
+    },
+    "clean.c.fix": {"ru": "Применить изменения (--fix)",
+                    "en": "Apply changes (--fix)"},
+    "clean.tip.fix": {
+        "ru": "Без галочки — только отчёт. С галочкой — реально "
+              "чистит, создавая .bak бэкапы.",
+        "en": "Unchecked — report only. Checked — actually cleans, "
+              "creating .bak backups.",
+    },
+    "clean.hint.report_only": {
+        "ru": "Без галочки — только отчёт (что было бы удалено), файлы "
+              "не меняются.",
+        "en": "Unchecked — report only (what would be removed); files "
+              "are not changed.",
+    },
+    "clean.b.garbage": {"ru": "Запустить чистку мусора",
+                        "en": "Run garbage clean"},
+    "clean.tip.garbage": {
+        "ru": "Удаляет служебный мусор и CJK-символы по белому списку "
+              "разрешённых.",
+        "en": "Removes service garbage and CJK characters against the "
+              "whitelist of allowed ones.",
+    },
+    "clean.section.ws": {
+        "ru": "3. Чистка пробелов и пустых строк",
+        "en": "3. Whitespace and blank lines clean",
+    },
+    "clean.c.apply": {"ru": "Применить изменения", "en": "Apply changes"},
+    "clean.tip.apply_plain": {
+        "ru": "Без галочки — dry-run (только отчёт). С галочкой — "
+              "реально правит, создавая .bak рядом с файлом.",
+        "en": "Unchecked — dry-run (report only). Checked — actually "
+              "edits, creating a .bak next to the file.",
+    },
+    "clean.c.keep_breaks": {"ru": "Сохранять переносы (2 пробела)",
+                            "en": "Keep line breaks (2 spaces)"},
+    "clean.tip.keep_breaks": {
+        "ru": "Markdown-перенос строки — два пробела в конце строки. "
+              "Без галочки они удаляются как обычные пробелы.",
+        "en": "A Markdown line break is two spaces at the end of a "
+              "line. Unchecked, they are removed as ordinary spaces.",
+    },
+    "clean.hint.ws": {
+        "ru": "Убирает: пробелы/табы в конце строк, лишние пустые строки "
+              "(оставляет одну между абзацами), пустые строки в начале "
+              "файла. Блоки кода ``` не трогаются. В docx правится "
+              "только текст — форматирование (жирный, курсив, таблицы) "
+              "сохраняется.",
+        "en": "Removes: spaces/tabs at the ends of lines, extra blank "
+              "lines (keeps one between paragraphs), blank lines at the "
+              "start of a file. ``` code blocks are not touched. In "
+              "docx only the text is edited — formatting (bold, "
+              "italics, tables) is preserved.",
+    },
+    "clean.b.ws": {"ru": "Запустить чистку пробелов",
+                   "en": "Run whitespace clean"},
+    "clean.tip.ws_run": {
+        "ru": "Хвосты пробелов, табы, лишние пустые строки. "
+              "Код-блоки не трогаются.",
+        "en": "Trailing spaces, tabs, extra blank lines. Code blocks "
+              "are not touched.",
+    },
+    "clean.section.utf8": {
+        "ru": "4. Кодировки: приведение к UTF-8",
+        "en": "4. Encodings: convert to UTF-8",
+    },
+    "clean.tip.utf8_fix": {
+        "ru": "Без галочки — отчёт «в какой кодировке что». С галочкой — "
+              "перекодирует (с .bak).",
+        "en": "Unchecked — a report of which file is in which encoding. "
+              "Checked — converts (with .bak).",
+    },
+    "clean.b.utf8": {"ru": "Проверить кодировки", "en": "Check encodings"},
+    "clean.tip.utf8": {
+        "ru": "Покажет, какие файлы не в UTF-8; с галочкой «Применить» — "
+              "перекодирует (koi8-r, cp1251 и т.п.).",
+        "en": "Shows which files are not in UTF-8; with Apply checked — "
+              "converts them (koi8-r, cp1251 and the like).",
+    },
+    "clean.section.icons": {
+        "ru": "5. Эмодзи → SVG-иконки в интерфейсе",
+        "en": "5. Emoji → SVG icons in the interface",
+    },
+    "clean.tip.icons_fix": {
+        "ru": "Без галочки — отчёт: какие файлы и сколько иконок будут "
+              "заменены. С галочкой — замена, копия .bak рядом с файлом.",
+        "en": "Unchecked — a report: which files and how many icons "
+              "would be replaced. Checked — replacement, a .bak copy "
+              "next to the file.",
+    },
+    "clean.c.no_bak": {"ru": "Без бэкапа .bak", "en": "No .bak backup"},
+    "clean.tip.no_bak": {
+        "ru": "Для папок под git: копии .bak не создаются. Внимание: "
+              "без бэкапа откатить замену нечем.",
+        "en": "For git-tracked folders: no .bak copies are created. "
+              "Warning: without a backup there is nothing to roll the "
+              "replacement back with.",
+    },
+    "clean.hint.icons": {
+        "ru": "Эмодзи-иконки интерфейса (💰 ❤️ ⏩ 🔊 …) заменяются на "
+              "векторные SVG: вид одинаковый на любой системе и не "
+              "зависит от шрифтов эмодзи. Повторный запуск безопасен — "
+              "уже обработанные файлы пропускаются. Свой набор замен — "
+              "ключ --map в командной строке.",
+        "en": "Interface emoji icons (💰 ❤️ ⏩ 🔊 …) are replaced with "
+              "vector SVG: the look is identical on any system and does "
+              "not depend on emoji fonts. A second run is safe — already "
+              "processed files are skipped. Your own replacement set — "
+              "the --map key on the command line.",
+    },
+    "clean.b.icons": {"ru": "Заменить иконки", "en": "Replace icons"},
+    "clean.tip.icons": {
+        "ru": "Эмодзи-иконки → SVG в html. Dry-run по умолчанию, "
+              "с галочкой «Применить» — замена с .bak.",
+        "en": "Emoji icons → SVG in html. Dry-run by default; with "
+              "Apply checked — replacement with .bak.",
+    },
+    "clean.section.sep": {
+        "ru": "6. Чистка мусорных разделителей",
+        "en": "6. Junk separator clean",
+    },
+    "clean.tip.sep_fix": {
+        "ru": "Без галочки — dry-run (только отчёт). С галочкой — "
+              "реально чистит, создавая .bak рядом с файлом.",
+        "en": "Unchecked — dry-run (report only). Checked — actually "
+              "cleans, creating a .bak next to the file.",
+    },
+    "clean.e.min": {"ru": "Минимальная серия:", "en": "Minimum run:"},
+    "clean.tip.min": {
+        "ru": "Сколько одинаковых символов подряд считать разделителем. "
+              "Пусто — 3 (по умолчанию).",
+        "en": "How many identical characters in a row make a separator. "
+              "Empty — 3 (the default).",
+    },
+    "clean.e.syms": {"ru": "Символы разделителей:",
+                     "en": "Separator characters:"},
+    "clean.tip.syms": {
+        "ru": "Из каких символов может состоять строка-разделитель. "
+              "Пусто — набор по умолчанию.",
+        "en": "Which characters a separator line may consist of. "
+              "Empty — the default set.",
+    },
+    "clean.hint.sep": {
+        "ru": "Убирает строки-отбойники из повторяющихся символов: "
+              "/////, *****, ======, ———, * * *. Frontmatter, код-блоки, "
+              "заголовки из решёток и таблицы не трогаются. На месте "
+              "разделителя остаётся пустая строка — текст не склеивается.",
+        "en": "Removes fence lines of repeated characters: /////, "
+              "*****, ======, ———, * * *. Frontmatter, code blocks, "
+              "hash headings and tables are not touched. An empty line "
+              "stays where the separator was — the text does not glue "
+              "together.",
+    },
+    "clean.b.sep": {"ru": "Запустить чистку разделителей",
+                    "en": "Run separator clean"},
+    "clean.tip.sep": {
+        "ru": "Строки из повторяющихся символов (///// ***** ======). "
+              "Dry-run по умолчанию, с галочкой «Применить» — "
+              "правка с .bak.",
+        "en": "Lines of repeated characters (///// ***** ======). "
+              "Dry-run by default; with Apply checked — editing with "
+              ".bak.",
+    },
+    "clean.log.no_input": {
+        "ru": "Укажите папку или файл.\n",
+        "en": "Specify a folder or a file.\n",
+    },
+    "clean.log.no_folder": {
+        "ru": "Укажите папку.\n",
+        "en": "Specify a folder.\n",
+    },
+    "clean.log.min_int": {
+        "ru": "Минимальная серия — целое число, например 3.\n",
+        "en": "The minimum run must be an integer, for example 3.\n",
+    },
+}
+
+STRINGS.update(_CLEAN)
+
 
 

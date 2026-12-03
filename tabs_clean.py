@@ -4,6 +4,7 @@
 import customtkinter as ctk
 
 from gui_config import CFG
+from core.i18n import tr
 from widgets_ctk import (PathField, CheckField, HelpBox, Section,
                          ActionButton, button_row, EntryField, FONT_SMALL)
 from wrappers import cmd_emoji_clean, cmd_clean_text
@@ -13,43 +14,28 @@ class CleanTab(ctk.CTkFrame):
     LABEL = "Чистка"
 
     def _build(self, parent):
-        HelpBox(parent, text=(
-            "Как это работает:\n"
-            "• Чистка эмодзи — удаляет эмодзи и текстовые смайлы из .txt/.md/.docx. "
-            "Шахматы, ноты, масти карт и Mac-символы НЕ трогаются.\n"
-            "• Чистка мусора — удаляет служебный мусор и CJK-символы (китайские/японские) "
-            "из .txt/.md по белому списку разрешённых символов.\n"
-            "• Эмодзи → SVG-иконки — заменяет эмодзи-иконки интерфейса на векторные "
-            "SVG в html-файлах (вид одинаковый на любой системе).\n"
-            "• Чистка разделителей — убирает строки-отбойники из повторяющихся "
-            "символов (///// ***** ====== ———), к тексту они отношения не имеют.\n"
-            "Инструменты стиля рукописи (АНТИРЕШИМОСТЬ, штампы, стилистика, "
-            "статистика, ё/е, типографика) — на вкладке «Писателям».\n"
-            "Безопасность: по умолчанию всё в режиме dry-run (только отчёт). "
-            "Чтобы реально изменить файлы — снимите dry-run / поставьте «Применить». "
-            "С бэкапом (.bak рядом с файлом) всегда можно откатить."))
+        HelpBox(parent, text=tr("clean.help"))
 
         # --- emoji ---
-        s1 = Section(parent, "1. Чистка эмодзи и смайлов",
-                     subtitle="форматы: .txt, .md, .docx (Word)")
-        self.f_emoji = PathField(s1.inner, "Папка или файл:", "clean_emoji_input", CFG,
+        s1 = Section(parent, tr("clean.section.emoji"),
+                     subtitle=tr("clean.fmt.word"))
+        self.f_emoji = PathField(s1.inner, tr("clean.path.both"),
+                                 "clean_emoji_input", CFG,
                                  file_mode="both",
-                                 tooltip="Можно выбрать как папку (обработаются все "
-                                         "txt/md/docx внутри), так и один файл.")
+                                 tooltip=tr("clean.tip.path_any"))
         r1 = ctk.CTkFrame(s1.inner, fg_color="transparent")
         r1.pack(fill="x", pady=4)
-        self.c_dry = CheckField(r1, "Только отчёт (dry-run)", "emoji_dry_run", CFG,
+        self.c_dry = CheckField(r1, tr("clean.c.dry"), "emoji_dry_run", CFG,
                                 default=True,
-                                tooltip="Файлы не изменяются, показывается, что было бы удалено.")
+                                tooltip=tr("clean.tip.dry"))
         self.c_dry.pack(side="left", padx=(0, 12))
-        self.c_bak = CheckField(r1, "Бэкап .bak", "emoji_backup", CFG, default=False,
-                                tooltip="Перед изменением рядом с файлом создаётся копия "
-                                        "<имя>.bak. Откат — кнопкой ниже.")
-        self.c_bak.pack(side="left", padx=12)
-        self.c_res = CheckField(r1, "Вернуть .bak", "emoji_restore", CFG,
+        self.c_bak = CheckField(r1, tr("clean.c.bak"), "emoji_backup", CFG,
                                 default=False,
-                                tooltip="Откат: вернуть содержимое из копий .bak. "
-                                        "Сами копии не удаляются.")
+                                tooltip=tr("clean.tip.bak"))
+        self.c_bak.pack(side="left", padx=12)
+        self.c_res = CheckField(r1, tr("clean.c.res"), "emoji_restore", CFG,
+                                default=False,
+                                tooltip=tr("clean.tip.res"))
         self.c_res.pack(side="left", padx=12)
 
         # 24.10: при восстановлении из .bak режим dry-run и бэкап
@@ -70,10 +56,9 @@ class CleanTab(ctk.CTkFrame):
 
         row1 = button_row(s1.inner)
         self.b_emoji = ActionButton(
-            row1, "Запустить чистку эмодзи", self._run_emoji,
+            row1, tr("clean.b.emoji"), self._run_emoji,
             kind="safe", width=235,
-            tooltip="Удаляет эмодзи и текстовые смайлы. Шахматы, ноты "
-                    "и масти карт не трогаются.")
+            tooltip=tr("clean.tip.emoji"))
         self.b_emoji.pack(side="left")
 
         # 24.10: кнопка краснеет, если возможна реальная запись —
@@ -92,185 +77,142 @@ class CleanTab(ctk.CTkFrame):
         r2 = ctk.CTkFrame(s1.inner, fg_color="transparent")
         r2.pack(fill="x", pady=(0, 4))
         self.c_invisible = CheckField(
-            r2, "Невидимые символы", "emoji_invisible", CFG, default=False,
-            tooltip="Нулевые символы, двунаправленные метки, теги-водяные "
-                    "знаки ИИ, мягкий перенос — чистятся и в код-блоках.")
+            r2, tr("clean.c.invisible"), "emoji_invisible", CFG, default=False,
+            tooltip=tr("clean.tip.invisible"))
         self.c_invisible.pack(side="left", padx=(0, 12))
         self.c_ws = CheckField(
-            r2, "Пробелы и табы", "emoji_ws", CFG, default=False,
-            tooltip="Табы между словами - один пробел, необычные "
-                    "unicode-пробелы - обычный. Отступы и код не трогаются.")
+            r2, tr("clean.c.ws"), "emoji_ws", CFG, default=False,
+            tooltip=tr("clean.tip.ws"))
         self.c_ws.pack(side="left", padx=12)
 
         self.b_ai = ActionButton(
-            row1, "Следы ИИ (отчёт)", self._run_ai_scan,
+            row1, tr("clean.b.ai"), self._run_ai_scan,
             kind="safe", width=190,
-            tooltip="Только чтение: невидимые символы, слова с подменой "
-                    "алфавита (латиница/кириллица), в docx - скрытый и "
-                    "белый текст. Файлы не меняются.")
+            tooltip=tr("clean.tip.ai"))
         self.b_ai.pack(side="left", padx=(8, 0))
 
         # --- clean_text_files ---
-        s2 = Section(parent, "2. Чистка мусора и CJK-символов",
-                     subtitle="форматы: .txt, .md (только заметки)")
-        self.f_text = PathField(s2.inner, "Папка:", "clean_text_input", CFG,
+        s2 = Section(parent, tr("clean.section.garbage"),
+                     subtitle=tr("clean.fmt.md"))
+        self.f_text = PathField(s2.inner, tr("clean.path.folder"),
+                                "clean_text_input", CFG,
                                 file_mode="both",
-                                tooltip="Папка с txt/md файлами. Обход рекурсивный.")
-        self.c_fix = CheckField(s2.inner, "Применить изменения (--fix)", "clean_text_fix",
+                                tooltip=tr("clean.tip.path_folder"))
+        self.c_fix = CheckField(s2.inner, tr("clean.c.fix"), "clean_text_fix",
                                 CFG, default=False,
-                                tooltip="Без галочки — только отчёт. С галочкой — "
-                                        "реально чистит, создавая .bak бэкапы.")
+                                tooltip=tr("clean.tip.fix"))
         self.c_fix.pack(anchor="w")
         ctk.CTkLabel(s2.inner, justify="left", anchor="w", font=FONT_SMALL,
-                     text="Без галочки — только отчёт (что было бы удалено), файлы не меняются."
+                     text=tr("clean.hint.report_only")
                      ).pack(anchor="w")
         row2 = button_row(s2.inner)
         b_text = ActionButton(
-            row2, "Запустить чистку мусора", self._run_clean_text,
+            row2, tr("clean.b.garbage"), self._run_clean_text,
             kind="safe", width=235,
-            tooltip="Удаляет служебный мусор и CJK-символы по белому списку разрешённых.")
+            tooltip=tr("clean.tip.garbage"))
         b_text.pack(side="left")
         b_text.link_danger(self.c_fix.var)
 
         # --- whitespace_clean (18.09) ---
-        s3 = Section(parent, "3. Чистка пробелов и пустых строк",
-                     subtitle="форматы: .txt, .md, .docx (Word)")
-        self.f_ws = PathField(s3.inner, "Папка или файл:", "ws_input", CFG,
+        s3 = Section(parent, tr("clean.section.ws"),
+                     subtitle=tr("clean.fmt.word"))
+        self.f_ws = PathField(s3.inner, tr("clean.path.both"), "ws_input", CFG,
                               file_mode="both",
-                              tooltip="Папка (обход рекурсивный) или один файл "
-                                      ".md/.txt/.docx.")
+                              tooltip=tr("clean.tip.file_or_folder"))
         r3 = ctk.CTkFrame(s3.inner, fg_color="transparent")
         r3.pack(fill="x", pady=4)
-        self.c_ws_fix = CheckField(r3, "Применить изменения", "ws_fix", CFG,
+        self.c_ws_fix = CheckField(r3, tr("clean.c.apply"), "ws_fix", CFG,
                                    default=False,
-                                   tooltip="Без галочки — dry-run (только отчёт). "
-                                           "С галочкой — реально правит, "
-                                           "создавая .bak рядом с файлом.")
+                                   tooltip=tr("clean.tip.apply_plain"))
         self.c_ws_fix.pack(side="left", padx=(0, 16))
-        self.c_ws_breaks = CheckField(r3, "Сохранять переносы (2 пробела)",
+        self.c_ws_breaks = CheckField(r3, tr("clean.c.keep_breaks"),
                                       "ws_keep_breaks", CFG, default=False,
-                                      tooltip="Markdown-перенос строки — два пробела "
-                                              "в конце строки. Без галочки они "
-                                              "удаляются как обычные пробелы.")
+                                      tooltip=tr("clean.tip.keep_breaks"))
         self.c_ws_breaks.pack(side="left", padx=16)
         ctk.CTkLabel(s3.inner, justify="left", anchor="w", font=FONT_SMALL,
-                     wraplength=500, text=(
-            "Убирает: пробелы/табы в конце строк, лишние пустые строки "
-            "(оставляет одну между абзацами), пустые строки в начале файла. "
-            "Блоки кода ``` не трогаются. В docx правится только текст — "
-            "форматирование (жирный, курсив, таблицы) сохраняется."
-        )).pack(anchor="w", pady=(0, 2))
+                     wraplength=500, text=tr("clean.hint.ws")
+        ).pack(anchor="w", pady=(0, 2))
         row3 = button_row(s3.inner)
         b_ws = ActionButton(
-            row3, "Запустить чистку пробелов", self._run_whitespace,
+            row3, tr("clean.b.ws"), self._run_whitespace,
             kind="safe", width=235,
-            tooltip="Хвосты пробелов, табы, лишние пустые строки. "
-                    "Код-блоки не трогаются.")
+            tooltip=tr("clean.tip.ws_run"))
         b_ws.pack(side="left")
         b_ws.link_danger(self.c_ws_fix.var)
 
         # --- 4. кодировки (01.10) ---
-        s4 = Section(parent, "4. Кодировки: приведение к UTF-8",
-                     subtitle="форматы: .txt, .md (только заметки)")
-        self.f_utf8 = PathField(s4.inner, "Папка или файл:", "utf8_input", CFG,
+        s4 = Section(parent, tr("clean.section.utf8"),
+                     subtitle=tr("clean.fmt.md"))
+        self.f_utf8 = PathField(s4.inner, tr("clean.path.both"), "utf8_input", CFG,
                                 file_mode="both",
-                                tooltip="Старые файлы (koi8-r, cp1251…) "
-                                        "перекодируются в UTF-8. .docx — "
-                                        "это zip, к нему не применяется.")
-        self.c_utf8_fix = CheckField(s4.inner, "Применить изменения",
+                                tooltip=tr("clean.tip.path_utf8"))
+        self.c_utf8_fix = CheckField(s4.inner, tr("clean.c.apply"),
                                      "utf8_fix", CFG, default=False,
-                                     tooltip="Без галочки — отчёт «в какой "
-                                             "кодировке что». С галочкой — "
-                                             "перекодирует (с .bak).")
+                                     tooltip=tr("clean.tip.utf8_fix"))
         self.c_utf8_fix.pack(anchor="w")
         row4 = button_row(s4.inner)
         b_utf8 = ActionButton(
-            row4, "Проверить кодировки", self._run_utf8,
+            row4, tr("clean.b.utf8"), self._run_utf8,
             kind="safe", width=235,
-            tooltip="Покажет, какие файлы не в UTF-8; с галочкой «Применить» — "
-                    "перекодирует (koi8-r, cp1251 и т.п.).")
+            tooltip=tr("clean.tip.utf8"))
         b_utf8.pack(side="left")
         b_utf8.link_danger(self.c_utf8_fix.var)
 
         # --- 5. эмодзи → SVG-иконки в html (04.11; 07.11: секция 5 после
         # переезда типографики в «Писателям») ---
-        s5 = Section(parent, "5. Эмодзи → SVG-иконки в интерфейсе",
-                     subtitle="форматы: .html (иконки интерфейса)")
-        self.f_icons = PathField(s5.inner, "Папка или файл:", "icons_input", CFG,
+        s5 = Section(parent, tr("clean.section.icons"),
+                     subtitle=tr("clean.fmt.html"))
+        self.f_icons = PathField(s5.inner, tr("clean.path.both"), "icons_input", CFG,
                                  file_mode="both",
-                                 tooltip="HTML-файл или папка с html-файлами "
-                                         "(обход рекурсивный).")
+                                 tooltip=tr("clean.tip.path_icons"))
         r5 = ctk.CTkFrame(s5.inner, fg_color="transparent")
         r5.pack(fill="x", pady=4)
-        self.c_icons_fix = CheckField(r5, "Применить изменения", "icons_fix", CFG,
+        self.c_icons_fix = CheckField(r5, tr("clean.c.apply"), "icons_fix", CFG,
                                       default=False,
-                                      tooltip="Без галочки — отчёт: какие файлы "
-                                              "и сколько иконок будут заменены. "
-                                              "С галочкой — замена, копия .bak "
-                                              "рядом с файлом.")
+                                      tooltip=tr("clean.tip.icons_fix"))
         self.c_icons_fix.pack(side="left", padx=(0, 16))
-        self.c_icons_nobak = CheckField(r5, "Без бэкапа .bak", "icons_no_bak", CFG,
+        self.c_icons_nobak = CheckField(r5, tr("clean.c.no_bak"), "icons_no_bak", CFG,
                                         default=False,
-                                        tooltip="Для папок под git: копии .bak "
-                                                "не создаются. Внимание: без "
-                                                "бэкапа откатить замену нечем.")
+                                        tooltip=tr("clean.tip.no_bak"))
         self.c_icons_nobak.pack(side="left", padx=16)
         ctk.CTkLabel(s5.inner, justify="left", anchor="w", font=FONT_SMALL,
-                     wraplength=500, text=(
-            "Эмодзи-иконки интерфейса (💰 ❤️ ⏩ 🔊 …) заменяются на векторные "
-            "SVG: вид одинаковый на любой системе и не зависит от шрифтов "
-            "эмодзи. Повторный запуск безопасен — уже обработанные файлы "
-            "пропускаются. Свой набор замен — ключ --map в командной строке."
-        )).pack(anchor="w", pady=(0, 2))
+                     wraplength=500, text=tr("clean.hint.icons")
+        ).pack(anchor="w", pady=(0, 2))
         row5 = button_row(s5.inner)
         b_icons = ActionButton(
-            row5, "Заменить иконки", self._run_icons,
+            row5, tr("clean.b.icons"), self._run_icons,
             kind="safe", width=235,
-            tooltip="Эмодзи-иконки → SVG в html. Dry-run по умолчанию, "
-                    "с галочкой «Применить» — замена с .bak.")
+            tooltip=tr("clean.tip.icons"))
         b_icons.pack(side="left")
         b_icons.link_danger(self.c_icons_fix.var)
 
         # --- 6. мусорные разделители (04.11) ---
-        s6 = Section(parent, "6. Чистка мусорных разделителей",
-                     subtitle="форматы: .txt, .md, .docx (Word)")
-        self.f_sep = PathField(s6.inner, "Папка или файл:", "sep_input", CFG,
+        s6 = Section(parent, tr("clean.section.sep"),
+                     subtitle=tr("clean.fmt.word"))
+        self.f_sep = PathField(s6.inner, tr("clean.path.both"), "sep_input", CFG,
                                file_mode="both",
-                               tooltip="Папка (обход рекурсивный) или один файл "
-                                       ".md/.txt/.docx.")
-        self.c_sep_fix = CheckField(s6.inner, "Применить изменения", "sep_fix",
+                               tooltip=tr("clean.tip.file_or_folder"))
+        self.c_sep_fix = CheckField(s6.inner, tr("clean.c.apply"), "sep_fix",
                                     CFG, default=False,
-                                    tooltip="Без галочки — dry-run (только отчёт). "
-                                            "С галочкой — реально чистит, "
-                                            "создавая .bak рядом с файлом.")
+                                    tooltip=tr("clean.tip.sep_fix"))
         self.c_sep_fix.pack(anchor="w")
-        self.e_sep_min = EntryField(s6.inner, "Минимальная серия:",
+        self.e_sep_min = EntryField(s6.inner, tr("clean.e.min"),
                                     "sep_min_run", CFG,
                                     width_label=160, placeholder="3",
-                                    tooltip="Сколько одинаковых символов подряд "
-                                            "считать разделителем. "
-                                            "Пусто — 3 (по умолчанию).")
-        self.e_sep_syms = EntryField(s6.inner, "Символы разделителей:",
+                                    tooltip=tr("clean.tip.min"))
+        self.e_sep_syms = EntryField(s6.inner, tr("clean.e.syms"),
                                      "sep_symbols", CFG,
                                      width_label=160,
                                      placeholder="*/=~-_+%&@•·—–§",
-                                     tooltip="Из каких символов может состоять "
-                                             "строка-разделитель. Пусто — набор "
-                                             "по умолчанию.")
+                                     tooltip=tr("clean.tip.syms"))
         ctk.CTkLabel(s6.inner, justify="left", anchor="w", font=FONT_SMALL,
-                     wraplength=500, text=(
-            "Убирает строки-отбойники из повторяющихся символов: /////, *****, "
-            "======, ———, * * *. Frontmatter, код-блоки, заголовки из решёток "
-            "и таблицы не трогаются. На месте разделителя остаётся пустая "
-            "строка — текст не склеивается."
-        )).pack(anchor="w", pady=(0, 2))
+                     wraplength=500, text=tr("clean.hint.sep")
+        ).pack(anchor="w", pady=(0, 2))
         row6 = button_row(s6.inner)
         b_sep = ActionButton(
-            row6, "Запустить чистку разделителей", self._run_sep,
+            row6, tr("clean.b.sep"), self._run_sep,
             kind="safe", width=235,
-            tooltip="Строки из повторяющихся символов (///// ***** ======). "
-                    "Dry-run по умолчанию, с галочкой «Применить» — "
-                    "правка с .bak.")
+            tooltip=tr("clean.tip.sep"))
         b_sep.pack(side="left")
         b_sep.link_danger(self.c_sep_fix.var)
 
@@ -282,7 +224,7 @@ class CleanTab(ctk.CTkFrame):
         from gui_ctk import run_internal
         p = self.f_ws.get()
         if not p:
-            self._log("Укажите папку или файл.\n")
+            self._log(tr("clean.log.no_input"))
             return
         args = ["--input", p]
         if self.c_ws_fix.get():
@@ -295,7 +237,7 @@ class CleanTab(ctk.CTkFrame):
         from gui_ctk import run_internal
         p = self.f_utf8.get()
         if not p:
-            self._log("Укажите папку или файл.\n")
+            self._log(tr("clean.log.no_input"))
             return
         args = ["--input", p]
         if self.c_utf8_fix.get():
@@ -306,7 +248,7 @@ class CleanTab(ctk.CTkFrame):
         from gui_ctk import run_internal
         p = self.f_icons.get()
         if not p:
-            self._log("Укажите папку или файл.\n")
+            self._log(tr("clean.log.no_input"))
             return
         args = ["--input", p]
         if self.c_icons_fix.get():
@@ -319,14 +261,14 @@ class CleanTab(ctk.CTkFrame):
         from gui_ctk import run_internal
         p = self.f_sep.get()
         if not p:
-            self._log("Укажите папку или файл.\n")
+            self._log(tr("clean.log.no_input"))
             return
         args = ["--input", p]
         if self.c_sep_fix.get():
             args.append("--fix")
         min_run = self.e_sep_min.get()
         if min_run and not min_run.isdigit():
-            self._log("Минимальная серия — целое число, например 3.\n")
+            self._log(tr("clean.log.min_int"))
             return
         if min_run:
             args += ["--min-run", min_run]
@@ -338,7 +280,7 @@ class CleanTab(ctk.CTkFrame):
     def _run_emoji(self):
         p = self.f_emoji.get()
         if not p:
-            self._log("Укажите папку или файл.\n")
+            self._log(tr("clean.log.no_input"))
             return
         from gui_ctk import run_cmd
         run_cmd(cmd_emoji_clean([p],
@@ -353,7 +295,7 @@ class CleanTab(ctk.CTkFrame):
         # (метка ai_scan в списке допуска, см. gui_ctk)
         p = self.f_emoji.get()
         if not p:
-            self._log("Укажите папку или файл.\n")
+            self._log(tr("clean.log.no_input"))
             return
         from gui_ctk import run_cmd
         run_cmd(cmd_emoji_clean([p], ai_scan=True), label="ai_scan")
@@ -361,7 +303,7 @@ class CleanTab(ctk.CTkFrame):
     def _run_clean_text(self):
         p = self.f_text.get()
         if not p:
-            self._log("Укажите папку.\n")
+            self._log(tr("clean.log.no_folder"))
             return
         from gui_ctk import run_cmd
         run_cmd(cmd_clean_text(p, apply=self.c_fix.get()))

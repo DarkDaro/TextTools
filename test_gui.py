@@ -714,6 +714,56 @@ def main():
             except Exception:
                 pass
         gui_ctk.App._toast_stack.clear()
+
+        # 03.12: подмена строк (ui_lang=en) — вкладка «Чистка» целиком
+        # по-английски. Окно строится заново: tr() читает язык на каждый
+        # вызов, но виджеты собираются один раз — проверяется пересборка.
+        app.destroy()
+        print("[en] подмена строк: вкладка «Чистка» (ui_lang=en)")
+        gui_config.CFG.set("ui_lang", "en")
+        app2 = gui_ctk.App()
+        try:
+            for _ in range(6):
+                app2.update()
+            texts = []
+
+            def _walk_texts(w):
+                try:
+                    texts.append(str(w.cget("text")))
+                except Exception:
+                    pass
+                for c in w.winfo_children():
+                    _walk_texts(c)
+
+            for w in app2.winfo_children():
+                _walk_texts(w)
+            cl = app2._tabs["Чистка"]
+            check("«Запустить чистку эмодзи» переведена",
+                  cl.b_emoji.cget("text") == "Run emoji clean",
+                  cl.b_emoji.cget("text"))
+            check("«Следы ИИ» переведена",
+                  cl.b_ai.cget("text") == "AI traces (report)",
+                  cl.b_ai.cget("text"))
+            for want in ("Run garbage clean", "Run whitespace clean",
+                         "Check encodings", "Replace icons",
+                         "Run separator clean",
+                         "1. Emoji and smiley clean",
+                         "2. Garbage and CJK clean",
+                         "3. Whitespace and blank lines clean",
+                         "4. Encodings: convert to UTF-8",
+                         "5. Emoji → SVG icons in the interface",
+                         "6. Junk separator clean",
+                         "Report only (dry-run)", "Apply changes",
+                         "Folder or file:", "Minimum run:",
+                         "Restore .bak", "Keep line breaks (2 spaces)"):
+                check(f"«{want}» на экране",
+                      want in texts,
+                      str([t for t in texts if want.split()[0] in t][:4]))
+        finally:
+            app2.destroy()
+            gui_config.CFG.set("ui_lang", "ru")
+        check("ui_lang вернулся на русский",
+              gui_config.CFG.get("ui_lang") == "ru")
     except Exception:
         failures.append("исключение")
         traceback.print_exc()
