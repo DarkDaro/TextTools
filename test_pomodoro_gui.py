@@ -324,7 +324,76 @@ def main():
         stt.f_pomo_work.set("1")       # вернуть 1 мин для порядка
         pump(app, 0.5)
 
+        # --- подмена строк (03.12): ui_lang=en — вкладка «Помодоро»
+        # показывается по-английски. Окно строится заново: tr() читает
+        # язык на каждый вызов, но виджеты собираются один раз —
+        # проверяется именно пересборка (как в test_settings [10]).
         app.destroy()
+        print("[en] подмена строк (ui_lang=en)")
+        gui_config.CFG.set("ui_lang", "en")
+        app2 = gui_ctk.App()
+        try:
+            for _ in range(6):
+                app2.update()
+            p2 = app2._tabs["Помодоро"]
+            check("«Старт» переведена", p2.b_start.cget("text") == "Start",
+                  p2.b_start.cget("text"))
+            check("«Сброс» переведена", p2.b_reset.cget("text") == "Reset",
+                  p2.b_reset.cget("text"))
+            check("«Пропустить фазу» переведена",
+                  p2.b_skip.cget("text") == "Skip phase",
+                  p2.b_skip.cget("text"))
+            check("«Отвлечение» переведена",
+                  p2.b_interrupt.cget("text") == "Distraction",
+                  p2.b_interrupt.cget("text"))
+            check("«Итог сессии» переведена",
+                  p2.b_report.cget("text") == "Session summary",
+                  p2.b_report.cget("text"))
+            check("«Обнулить счётчик» переведена",
+                  p2.b_zero.cget("text") == "Zero the counters",
+                  p2.b_zero.cget("text"))
+            check("фаза «готова к старту» переведена",
+                  "ready to start" in p2.lbl_phase.cget("text"),
+                  p2.lbl_phase.cget("text"))
+            check("серия переведена",
+                  p2.lbl_series.cget("text").startswith("Series:"),
+                  p2.lbl_series.cget("text"))
+            check("счётчик дня переведён",
+                  p2.lbl_done.cget("text").startswith("Pomodoros today"),
+                  p2.lbl_done.cget("text"))
+            check("чистое время переведено",
+                  p2.lbl_total.cget("text").startswith("Pure writing time"),
+                  p2.lbl_total.cget("text"))
+            check("плейсхолдер задачи переведён",
+                  p2.e_task.cget("placeholder_text")
+                  == "what are you working on?",
+                  p2.e_task.cget("placeholder_text"))
+            texts = []
+
+            def _walk_texts(w):
+                try:
+                    texts.append(str(w.cget("text")))
+                except Exception:
+                    pass
+                for c in w.winfo_children():
+                    _walk_texts(c)
+
+            for w in app2.winfo_children():
+                _walk_texts(w)
+            check("секция «1. Timer» переведена", "1. Timer" in texts,
+                  str([t for t in texts if "Timer" in t or "Таймер" in t]))
+            check("секция «2. Today» переведена", "2. Today" in texts,
+                  str([t for t in texts if "Today" in t or "Сегодня" in t]))
+            check("подпись «Task:» переведена", "Task:" in texts,
+                  str([t for t in texts if "Task" in t or "Задача" in t]))
+            check("заголовок фазы по-английски",
+                  p2.lbl_phase.cget("text").startswith("Work"),
+                  p2.lbl_phase.cget("text"))
+        finally:
+            app2.destroy()
+            gui_config.CFG.set("ui_lang", "ru")
+        check("ui_lang вернулся на русский",
+              gui_config.CFG.get("ui_lang") == "ru")
     except Exception as e:
         import traceback
         traceback.print_exc()

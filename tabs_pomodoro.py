@@ -25,6 +25,7 @@ import time
 import customtkinter as ctk
 
 from gui_config import CFG
+from core.i18n import tr
 from widgets_ctk import (HelpBox, Section, ActionButton, button_row,
                          FONT, FONT_SECTION, MONO_FAMILY)
 from core.pomodoro import (PHASE_TITLES, WORK, DEFAULTS, PomodoroEngine,
@@ -51,40 +52,25 @@ def _cfg_bool(key, default):
 
 def _fmt_total(seconds):
     """Чистое время работы по-человечески: до часа «N мин», дальше
-    «H ч M мин»."""
+    «H ч M мин». Подписи — по языку интерфейса (журнальные строки
+    вкладки доезжают своим заходом)."""
     m = max(0, int(seconds)) // 60
     if m < 60:
-        return f"{m} мин"
-    return f"{m // 60} ч {m % 60} мин"
+        return tr("pomo.fmt.min").format(m=m)
+    return tr("pomo.fmt.hmin").format(h=m // 60, m=m % 60)
+
+
+def _phase_title(phase):
+    """Заголовок фазы по языку интерфейса. Журнал движка и CLI-отчёт
+    держат русские PHASE_TITLES — граница «движок общий» (LOC_PLAN)."""
+    return tr("pomo.phase." + phase)
 
 
 class PomodoroTab(ctk.CTkFrame):
     LABEL = "Помодоро"
 
     def _build(self, parent):
-        HelpBox(parent, key="pomodoro", text=(
-            "Как это работает:\n"
-            "• Помодоро — техника тайм-менеджмента писателя: 25 минут "
-            "работы без отвлечений, затем 5 минут перерыва; после 4 "
-            "помидоров подряд — длинный перерыв 15 минут.\n"
-            "• Нажмите «Старт» — таймер сам посчитает фазы и подскажет, "
-            "когда отдохнуть: звук и всплывающая подсказка в конце фазы. "
-            "«Пропустить фазу» ведёт к следующей сразу, пропущенная "
-            "работа в счёт не идёт; с паузы пропуск следующую фазу "
-            "сам не запускает.\n"
-            "• Длительности, серия и автостарт задаются на вкладке "
-            "«Настройки» (раздел «Помодоро», есть пресет 50/10) и "
-            "применяются со следующей фазы; пока таймер стоит в начале "
-            "фазы — сразу. По классике перерыв начинается сам, а работу "
-            "начинает автор.\n"
-            "• Поле «Задача» называет работу цикла: название попадает "
-            "в журнал сессии и в итоговый отчёт. Кнопка «Отвлечение» "
-            "записывает причину, пауза дольше 5 минут в работе помечает "
-            "цикл прерванным.\n"
-            "• Счётчики дня (раздел 2) ведутся по датам: в полночь "
-            "начинаются с нуля. Статистика хранится офлайн — в "
-            "gui_config.json рядом с программой.\n"
-            "• Всё работает без сети: таймер живёт в окне программы."))
+        HelpBox(parent, key="pomodoro", text=tr("pomo.help"))
 
         # --- движок и дневные счётчики ---
         self.engine = PomodoroEngine(
@@ -102,15 +88,15 @@ class PomodoroTab(ctk.CTkFrame):
         self._last_ts = time.monotonic()
 
         # --- 1. таймер ---
-        s1 = Section(parent, "1. Таймер",
-                     subtitle="классика: 25 работы · 5 перерыв · "
-                              "15 после 4 помидоров · пресет 50/10 — "
-                              "в «Настройках»")
+        s1 = Section(parent, tr("pomo.section.timer"),
+                     subtitle=tr("pomo.timer.subtitle"))
         row_task = ctk.CTkFrame(s1.inner, fg_color="transparent")
         row_task.pack(fill="x", pady=(0, 2))
-        ctk.CTkLabel(row_task, text="Задача:", font=FONT).pack(side="left")
-        self.e_task = ctk.CTkEntry(row_task, width=280, font=FONT,
-                                   placeholder_text="над чем работаете?")
+        ctk.CTkLabel(row_task, text=tr("pomo.task.label"),
+                     font=FONT).pack(side="left")
+        self.e_task = ctk.CTkEntry(
+            row_task, width=280, font=FONT,
+            placeholder_text=tr("pomo.task.placeholder"))
         self.e_task.pack(side="left", padx=(8, 0), fill="x", expand=True)
         self.lbl_time = ctk.CTkLabel(
             s1.inner, text=fmt_mmss(self.engine.remaining),
@@ -123,39 +109,30 @@ class PomodoroTab(ctk.CTkFrame):
         self.lbl_series.pack(pady=(0, 2))
         row1 = button_row(s1.inner)
         self.b_start = ActionButton(
-            row1, "Старт", self._on_start_pause, kind="primary", width=130,
-            tooltip="Начать отсчёт (или поставить на паузу). В конце фазы "
-                    "таймер подскажет звуком и всплывающей подсказкой.")
+            row1, tr("pomo.start"), self._on_start_pause, kind="primary",
+            width=130, tooltip=tr("pomo.start.tip"))
         self.b_start.pack(side="left", pady=(8, 0))
         self.b_reset = ActionButton(
-            row1, "Сброс", self._on_reset, kind="neutral", width=110,
-            tooltip="Вернуть текущую фазу к полной длительности и "
-                    "остановить отсчёт.")
+            row1, tr("pomo.reset"), self._on_reset, kind="neutral",
+            width=110, tooltip=tr("pomo.reset.tip"))
         self.b_reset.pack(side="left", padx=8, pady=(8, 0))
         self.b_skip = ActionButton(
-            row1, "Пропустить фазу", self._on_skip, kind="neutral",
-            width=180,
-            tooltip="Сразу перейти к следующей фазе. Пропущенная работа "
-                    "в счёт помидоров не идёт. С паузы следующая фаза "
-                    "ждёт «Старт».")
+            row1, tr("pomo.skip"), self._on_skip, kind="neutral",
+            width=180, tooltip=tr("pomo.skip.tip"))
         self.b_skip.pack(side="left", pady=(8, 0))
         row1b = button_row(s1.inner)
         self.b_interrupt = ActionButton(
-            row1b, "Отвлечение", self._on_interrupt, kind="neutral",
-            width=150,
-            tooltip="Записать, что отвлекло от работы: причина попадёт "
-                    "в журнал сессии и в итоговый отчёт.")
+            row1b, tr("pomo.interrupt"), self._on_interrupt,
+            kind="neutral", width=150, tooltip=tr("pomo.interrupt.tip"))
         self.b_interrupt.pack(side="left", pady=(2, 0))
         self.b_report = ActionButton(
-            row1b, "Итог сессии", self._on_report, kind="neutral",
-            width=160,
-            tooltip="Завершить сессию и показать итог: помидоры, "
-                    "задача, отвлечения, журнал. Таймер останавливается.")
+            row1b, tr("pomo.report"), self._on_report, kind="neutral",
+            width=160, tooltip=tr("pomo.report.tip"))
         self.b_report.pack(side="left", padx=8, pady=(2, 0))
 
         # --- 2. сегодня ---
-        s_today = Section(parent, "2. Сегодня",
-                          subtitle="в полночь счётчики начинаются с нуля")
+        s_today = Section(parent, tr("pomo.section.today"),
+                          subtitle=tr("pomo.today.subtitle"))
         self.lbl_done = ctk.CTkLabel(s_today.inner, text="", font=FONT,
                                      anchor="w")
         self.lbl_done.pack(anchor="w")
@@ -164,10 +141,8 @@ class PomodoroTab(ctk.CTkFrame):
         self.lbl_total.pack(anchor="w")
         row3 = button_row(s_today.inner)
         self.b_zero = ActionButton(
-            row3, "Обнулить счётчик", self._on_zero, kind="neutral",
-            width=180,
-            tooltip="Сбросить дневные помидоры и чистое время работы. "
-                    "Сам таймер не трогается.")
+            row3, tr("pomo.zero"), self._on_zero, kind="neutral",
+            width=180, tooltip=tr("pomo.zero.tip"))
         self.b_zero.pack(side="left")
 
         self._refresh()
@@ -260,7 +235,8 @@ class PomodoroTab(ctk.CTkFrame):
         kind, value = ev
         if kind == "phase_end":
             self._log(f"Помодоро: «{PHASE_TITLES[value]}» завершена.")
-            self._notify(f"{PHASE_TITLES[value]} — время вышло", "ok")
+            self._notify(tr("pomo.notify.end").format(
+                title=_phase_title(value)), "ok")
         elif kind == "work_done":
             done = self.engine.done_work_seconds - self._seen_done
             self._seen_done = self.engine.done_work_seconds
@@ -272,9 +248,9 @@ class PomodoroTab(ctk.CTkFrame):
                       f"сегодня {self._stats['work_done']}, "
                       f"чистое время {_fmt_total(self._stats['work_seconds'])}.")
         elif kind == "phase_start":
-            title = PHASE_TITLES[value]
+            title = _phase_title(value)
             secs = fmt_mmss(self.engine.state()["durations"][value])
-            self._log(f"Помодоро: {title.lower()} {secs}.")
+            self._log(f"Помодоро: {PHASE_TITLES[value].lower()} {secs}.")
             self._notify(f"{title} — {secs}", "info", beep=False)
 
     # --- кнопки ---
@@ -322,8 +298,8 @@ class PomodoroTab(ctk.CTkFrame):
         записываем; отсчёт не трогается."""
         try:
             dlg = ctk.CTkInputDialog(
-                text="Что отвлекло? (Enter — записать, Esc — отмена)",
-                title="Помодоро — отвлечение")
+                text=tr("pomo.interrupt.prompt"),
+                title=tr("pomo.interrupt.title"))
             raw = dlg.get_input()
         except Exception:
             return
@@ -343,8 +319,8 @@ class PomodoroTab(ctk.CTkFrame):
         self._log("Помодоро: сессия завершена — "
                   f"помидоров {rep['done_pomodoros']}, "
                   f"отвлечений {len(rep['interruptions'])}.")
-        self._notify("Сессия завершена — итог на экране", "ok")
-        self._show_report_window("Помодоро — итог сессии", lines)
+        self._notify(tr("pomo.report.done"), "ok")
+        self._show_report_window(tr("pomo.report.title"), lines)
         self._refresh()
 
     def _show_report_window(self, title, lines):
@@ -357,7 +333,7 @@ class PomodoroTab(ctk.CTkFrame):
             box.pack(fill="both", expand=True, padx=10, pady=(10, 6))
             box.insert("1.0", "\n".join(lines))
             box.configure(state="disabled")
-            ctk.CTkButton(dlg, text="Закрыть", width=120,
+            ctk.CTkButton(dlg, text=tr("pomo.close"), width=120,
                           command=dlg.destroy).pack(pady=(0, 10))
             dlg.after(200, dlg.lift)
         except Exception:
@@ -366,12 +342,12 @@ class PomodoroTab(ctk.CTkFrame):
     # --- отображение ---
 
     def _phase_text(self, st):
-        title = PHASE_TITLES[st["phase"]]
+        title = _phase_title(st["phase"])
         if st["running"]:
-            return f"{title} — идёт"
+            return f"{title} — {tr('pomo.state.running')}"
         if st["remaining"] == st["durations"][st["phase"]]:
-            return f"{title} — готова к старту"
-        return f"{title} — пауза"
+            return f"{title} — {tr('pomo.state.ready')}"
+        return f"{title} — {tr('pomo.state.paused')}"
 
     def _refresh(self):
         st = self.engine.state()
@@ -381,15 +357,16 @@ class PomodoroTab(ctk.CTkFrame):
                                     text_color=color)
             self.lbl_phase.configure(text=self._phase_text(st))
             self.lbl_series.configure(
-                text=f"Серия: {st['round_in_series']} из {st['rounds']} "
-                     f"помидоров")
+                text=tr("pomo.series").format(x=st["round_in_series"],
+                                              y=st["rounds"]))
             self.b_start.configure(
-                text="Пауза" if st["running"] else "Старт")
+                text=tr("pomo.pause") if st["running"]
+                else tr("pomo.start"))
             self.lbl_done.configure(
-                text=f"Помидоров сегодня: "
-                     f"{int(self._stats.get('work_done', 0))}")
+                text=tr("pomo.today.done").format(
+                    n=int(self._stats.get("work_done", 0))))
             self.lbl_total.configure(
-                text=f"Чистое время работы: "
-                     f"{_fmt_total(self._stats.get('work_seconds', 0))}")
+                text=tr("pomo.today.total").format(
+                    t=_fmt_total(self._stats.get("work_seconds", 0))))
         except Exception:
             pass

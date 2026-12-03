@@ -1037,7 +1037,170 @@ _SETTINGS_3 = {
     },
 }
 
+# Вкладка «Помодоро» — полный заход (03.12, docs/LOC_PLAN.md): помощь,
+# секции, кнопки с подсказками, фазы и состояния, счётчики дня, диалог
+# отвлечения, окно итога. Строки журнала (self._log) остаются русскими
+# до захода «Журнал» — шапка/тосты/диалоги последний чанк плана.
+_POMODORO = {
+    "pomo.help": {
+        "ru": "Как это работает:\n"
+              "• Помодоро — техника тайм-менеджмента писателя: 25 минут "
+              "работы без отвлечений, затем 5 минут перерыва; после 4 "
+              "помидоров подряд — длинный перерыв 15 минут.\n"
+              "• Нажмите «Старт» — таймер сам посчитает фазы и подскажет, "
+              "когда отдохнуть: звук и всплывающая подсказка в конце фазы. "
+              "«Пропустить фазу» ведёт к следующей сразу, пропущенная "
+              "работа в счёт не идёт; с паузы пропуск следующую фазу "
+              "сам не запускает.\n"
+              "• Длительности, серия и автостарт задаются на вкладке "
+              "«Настройки» (раздел «Помодоро», есть пресет 50/10) и "
+              "применяются со следующей фазы; пока таймер стоит в начале "
+              "фазы — сразу. По классике перерыв начинается сам, а работу "
+              "начинает автор.\n"
+              "• Поле «Задача» называет работу цикла: название попадает "
+              "в журнал сессии и в итоговый отчёт. Кнопка «Отвлечение» "
+              "записывает причину, пауза дольше 5 минут в работе помечает "
+              "цикл прерванным.\n"
+              "• Счётчики дня (раздел 2) ведутся по датам: в полночь "
+              "начинаются с нуля. Статистика хранится офлайн — в "
+              "gui_config.json рядом с программой.\n"
+              "• Всё работает без сети: таймер живёт в окне программы.",
+        "en": "How it works:\n"
+              "• Pomodoro is a writer's time-management technique: 25 "
+              "minutes of undistracted work, then a 5-minute break; after "
+              "4 pomodoros in a row — a long 15-minute break.\n"
+              "• Press Start — the timer counts the phases for you and "
+              "tells you when to rest: a sound and a toast at the end of "
+              "each phase. Skip phase jumps to the next one right away; "
+              "skipped work does not count. When paused, skipping does "
+              "not start the next phase by itself.\n"
+              "• Durations, series length and auto-start are set on the "
+              "Settings tab (Pomodoro section, a 50/10 preset is there) "
+              "and apply from the next phase; while the timer stands at "
+              "the start of a phase — immediately. The classic flow: a "
+              "break starts by itself, work is started by the author.\n"
+              "• The Task field names the work of the cycle: the title "
+              "goes into the session journal and the final summary. The "
+              "Distraction button records the reason; a pause longer "
+              "than 5 minutes during work marks the cycle interrupted.\n"
+              "• Day counters (section 2) are kept per date: at midnight "
+              "they start from zero. Statistics are stored offline — in "
+              "gui_config.json next to the program.\n"
+              "• Everything works without the network: the timer lives "
+              "inside the program window.",
+    },
+    "pomo.section.timer": {
+        "ru": "1. Таймер", "en": "1. Timer",
+    },
+    "pomo.timer.subtitle": {
+        "ru": "классика: 25 работы · 5 перерыв · "
+              "15 после 4 помидоров · пресет 50/10 — "
+              "в «Настройках»",
+        "en": "classic: 25 work · 5 break · "
+              "15 after 4 pomodoros · the 50/10 preset — "
+              "in Settings",
+    },
+    "pomo.task.label": {
+        "ru": "Задача:", "en": "Task:",
+    },
+    "pomo.task.placeholder": {
+        "ru": "над чем работаете?", "en": "what are you working on?",
+    },
+    "pomo.start": {"ru": "Старт", "en": "Start"},
+    "pomo.pause": {"ru": "Пауза", "en": "Pause"},
+    "pomo.start.tip": {
+        "ru": "Начать отсчёт (или поставить на паузу). В конце фазы "
+              "таймер подскажет звуком и всплывающей подсказкой.",
+        "en": "Start the countdown (or pause it). At the end of a "
+              "phase the timer will signal with a sound and a toast.",
+    },
+    "pomo.reset": {"ru": "Сброс", "en": "Reset"},
+    "pomo.reset.tip": {
+        "ru": "Вернуть текущую фазу к полной длительности и "
+              "остановить отсчёт.",
+        "en": "Return the current phase to its full length and stop "
+              "the countdown.",
+    },
+    "pomo.skip": {"ru": "Пропустить фазу", "en": "Skip phase"},
+    "pomo.skip.tip": {
+        "ru": "Сразу перейти к следующей фазе. Пропущенная работа "
+              "в счёт помидоров не идёт. С паузы следующая фаза "
+              "ждёт «Старт».",
+        "en": "Jump to the next phase at once. Skipped work does not "
+              "count toward pomodoros. When paused, the next phase "
+              "waits for Start.",
+    },
+    "pomo.interrupt": {"ru": "Отвлечение", "en": "Distraction"},
+    "pomo.interrupt.tip": {
+        "ru": "Записать, что отвлекло от работы: причина попадёт "
+              "в журнал сессии и в итоговый отчёт.",
+        "en": "Note what pulled you away from writing: the reason goes "
+              "into the session journal and the final summary.",
+    },
+    "pomo.report": {"ru": "Итог сессии", "en": "Session summary"},
+    "pomo.report.tip": {
+        "ru": "Завершить сессию и показать итог: помидоры, "
+              "задача, отвлечения, журнал. Таймер останавливается.",
+        "en": "Finish the session and show the summary: pomodoros, "
+              "task, distractions, journal. The timer stops.",
+    },
+    "pomo.section.today": {
+        "ru": "2. Сегодня", "en": "2. Today",
+    },
+    "pomo.today.subtitle": {
+        "ru": "в полночь счётчики начинаются с нуля",
+        "en": "counters start from zero at midnight",
+    },
+    "pomo.zero": {"ru": "Обнулить счётчик", "en": "Zero the counters"},
+    "pomo.zero.tip": {
+        "ru": "Сбросить дневные помидоры и чистое время работы. "
+              "Сам таймер не трогается.",
+        "en": "Reset today's pomodoros and pure writing time. The "
+              "timer itself is not touched.",
+    },
+    "pomo.phase.work": {"ru": "Работа", "en": "Work"},
+    "pomo.phase.short": {"ru": "Короткий перерыв", "en": "Short break"},
+    "pomo.phase.long": {"ru": "Длинный перерыв", "en": "Long break"},
+    "pomo.state.running": {"ru": "идёт", "en": "running"},
+    "pomo.state.ready": {"ru": "готова к старту", "en": "ready to start"},
+    "pomo.state.paused": {"ru": "пауза", "en": "paused"},
+    "pomo.series": {
+        "ru": "Серия: {x} из {y} помидоров",
+        "en": "Series: {x} of {y} pomodoros",
+    },
+    "pomo.today.done": {
+        "ru": "Помидоров сегодня: {n}",
+        "en": "Pomodoros today: {n}",
+    },
+    "pomo.today.total": {
+        "ru": "Чистое время работы: {t}",
+        "en": "Pure writing time: {t}",
+    },
+    "pomo.fmt.min": {"ru": "{m} мин", "en": "{m} min"},
+    "pomo.fmt.hmin": {"ru": "{h} ч {m} мин", "en": "{h} h {m} min"},
+    "pomo.interrupt.title": {
+        "ru": "Помодоро — отвлечение", "en": "Pomodoro — distraction",
+    },
+    "pomo.interrupt.prompt": {
+        "ru": "Что отвлекло? (Enter — записать, Esc — отмена)",
+        "en": "What distracted you? (Enter — save, Esc — cancel)",
+    },
+    "pomo.notify.end": {
+        "ru": "{title} — время вышло", "en": "{title} — time is up",
+    },
+    "pomo.report.done": {
+        "ru": "Сессия завершена — итог на экране",
+        "en": "Session finished — the summary is on screen",
+    },
+    "pomo.report.title": {
+        "ru": "Помодоро — итог сессии",
+        "en": "Pomodoro — session summary",
+    },
+    "pomo.close": {"ru": "Закрыть", "en": "Close"},
+}
+
 STRINGS.update(_SETTINGS_3)
+STRINGS.update(_POMODORO)
 
 
 
