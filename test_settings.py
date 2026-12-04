@@ -214,9 +214,12 @@ def main():
         example = json.loads(example_path.read_text(encoding="utf-8"))
         ex_keys = {k for k in example if not k.startswith("_")}
         # ключи без поля интерфейса: переключатели тем/языков/пресета,
-        # состояние таймера, шрифт журнала
+        # состояние таймера, шрифт журнала, а также состояние, которое
+        # приложение пишет само (геометрия окна, последняя вкладка,
+        # история путей полей — узаконены audit_keys 04.12)
         RUNTIME_KEYS = {"theme", "text_lang", "ui_lang", "script_preset",
-                        "pomo.stats", "ui.log_font"}
+                        "pomo.stats", "ui.log_font",
+                        "ui.geometry", "ui.last_tab", "gui.path_history"}
         field_keys = {w.key for w in walk(app)
                       if isinstance(w, (widgets_ctk.PathField,
                                         widgets_ctk.EntryField,

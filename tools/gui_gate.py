@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""Гейт GUI: вся проверка интерфейса одним прогоном (04.12).
+
+Когда запускать: перед выпуском GUI-чанков, перед пушем и при разборе
+«а что вообще сломалось» — вместо ручного обхода слоёв по одному.
+
+Слои по порядку:
+  1. статика: audit_map (CLI↔GUI↔движки), audit_buttons (канал
+     отклика у каждой command=), audit_keys (справочник конфига);
+  2. базелин: pytest test (398+1);
+  3. живые сценарии: 9 корневых test_*.py (настройки, помодоро,
+     меню, fit, smoke, stale-guard, пресеты…);
+  4. клик-приёмка: tools/acceptance_click.py — все кнопки с
+     классификацией OK/WARN/SKIP/FAIL.
+
+Гигиена: gui_config.json снапшотится байтово до живого слоя (шаги 3-4)
+и восстанавливается после него — прогон гейта не мутирует настройки
+пользователя. Нужен дисплей: Xvfb :77 или живой рабочий стол.
+
+Запуск:
+  python tools/gui_gate.py            # полный гейт
+  python tools/gui_gate.py --fast     # без клик-приёмки (быстрый контур)
+
+Коды возврата: 0 — все шаги зелёные; 1 — есть провал (имена шагов в
+журнале); 2 — нет дисплея для живого слоя.
+"""
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(HERE))
+
+PY = sys.executable
+STATIC = [
+    ("audit_map (карта CLI↔GUI↔движки)", [PY, "tools/audit_map.py"]),
+    ("audit_buttons (канал отклика command=)", [PY, "tools/audit_buttons.py"]),
+    ("audit_keys (конфиг ↔ Cfg.get)", [PY, "tools/audit_keys.py"]),
+]
+BASELINE = [
+    ("pytest test (базелин)", [PY, "-m", "pytest", "test", "-q"]),
+]
+SCENARIOS = [
+    (name, [PY, name])
+    for name in (
+        "test_gui.py", "test_gui_smoke.py", "test_gui_fit.py",
+        "test_gui_buttons.py", "test_edit_menu.py",
+        "test_pomodoro_gui.py", "test_settings.py",
+        "test_stale_guard.py", "test_script_presets.py",
+    )
+]
+ACCEPTANCE = [
+    ("acceptance_click (клик-приёмка)", [PY, "tools/acceptance_click.py"]),
+]
+
+
+def run_step(name, cmd, timeout):
+    """Один шаг: печать дайджеста, True при rc=0."""
+    print(f"--- {name}")
+    try:
+        p = subprocess.run(cmd, cwd=HERE, timeout=timeout,
+                           capture_output=True, text=True)
+    except subprocess.TimeoutExpired:
+        print(f"    ПРОВАЛ: таймаут {timeout}s")
+        return False
+    lines = [l for l in (p.stdout or "").splitlines() if l.strip()]
+    tail = lines[-1] if lines else ""
+    print(f"    rc={p.returncode}  {tail[:120]}")
+    if p.returncode != 0:
+        print("    --- последние строки stdout:")
+        for l in lines[-12:]:
+            print(f"    | {l[:160]}")
+        err = [l for l in (p.stderr or "").splitlines() if l.strip()]
+        print("    --- последние строки stderr:")
+        for l in err[-6:]:
+            print(f"    | {l[:160]}")
+        return False
+    return True
+
+
+def main():
+    fast = "--fast" in sys.argv
+    need_display = not fast  # сценарии и приёмка требуют дисплей
+    if need_display and sys.platform != "win32" and not os.environ.get("DISPLAY"):
+        print("Нет DISPLAY: живой слой (сценарии, приёмка) не пойдёт.")
+        print("Подними Xvfb: Xvfb :77 -screen 0 1280x900x24 &  и export DISPLAY=:77")
+        return 2
+
+    steps = STATIC + BASELINE
+    if not fast:
+        steps += SCENARIOS + ACCEPTANCE
+
+    config = HERE / "gui_config.json"
+    snapshot = config.read_bytes() if config.exists() else None
+    failed = []
+    try:
+        for name, cmd in steps:
+            timeout = 900 if "acceptance_click" in cmd[-1] else 300
+            if not run_step(name, cmd, timeout):
+                failed.append(name)
+    finally:
+        if snapshot is not None:
+            config.write_bytes(snapshot)
+            import gui_config
+            gui_config.reset()
+
+    total = len(steps)
+    print(f"\n=== ИТОГ гейта GUI: {total - len(failed)}/{total} зелёные ===")
+    if failed:
+        print("Провалены:")
+        for name in failed:
+            print(f"  - {name}")
+        return 1
+    print("SYNC-качество: гейт GUI пройден.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
