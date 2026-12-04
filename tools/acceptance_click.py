@@ -7,13 +7,23 @@ runner.run, messagebox, filedialog, витрина ё-аудита, диалог
 «Отвлечения» помодоро — реальных запусков и сети нет.
 
 Классификация каждой кнопки:
-  OK    — собрана команда / вызван диалог / строка в журнале;
-  WARN  — без записи: осознанная смена состояния (тема, язык,
-          пресеты помодоро) — читается человеком, не провал;
+  OK    — собрана команда / вызван диалог / строка в журнале /
+          изменился конфиг (тема, язык, пресеты помодоро — снапшот
+          gui_config до/после клика);
+  WARN  — ни одного отклика не зафиксировано, включая stderr:
+          кандидат на разбор человеком, не провал;
   SKIP  — клик невозможен или неинформативен: «▾»-история путей
-          (tk_popup), кнопки в disabled («Стоп» ждёт занятости);
+          (tk_popup), кнопки в disabled («Стоп» ждёт занятости),
+          сегмент CTkSegmentedButton уже выбран (клик по выбранному
+          сегменту — no-op по дизайну библиотеки);
   FAIL  — исключение в колбэке или кнопка молчит там, где обязана
           отвечать. Единственный настоящий провал.
+
+04.12: прогон не оставляет следов — gui_config.json восстанавливается
+из снапшота после прогона (раньше после приёмки оставались en-язык
+и script_preset=off). stderr колбэков больше не тонет: tkinter
+сообщает об ошибках колбэков в stderr без исключения — теперь это
+WARN, а не тишина.
 
 Запуск (нужен дисплей):  python tools/acceptance_click.py
                          xvfb-run -a python tools/acceptance_click.py
@@ -105,6 +115,8 @@ def walk(w):
     for c in w.winfo_children():
         yield from walk(c)
 
+import gui_config as gcfg
+
 import tkinter as tk
 
 # скип: «▾»-история путей — tk_popup без мыши не выбрать
@@ -114,6 +126,24 @@ for w in walk(app):
         b = getattr(w, "_recent_btn", None)
         if b is not None:
             skip_ids.add(str(b))
+
+# снапшот конфига: приёмка меняет настройки (тема, языки, пресеты,
+# история путей) — после прогона восстанавливаем как было (04.12)
+CONFIG_FILE = gcfg.CONFIG_FILE
+CONFIG_BYTES = CONFIG_FILE.read_bytes()
+
+CTkButton = gui.ctk.CTkButton
+CTkSegmentedButton = gui.ctk.CTkSegmentedButton
+
+
+def seg_parent(w):
+    """CTkSegmentedButton, которому принадлежит внутренняя кнопка."""
+    p = w.master
+    while p is not None:
+        if isinstance(p, CTkSegmentedButton):
+            return p
+        p = getattr(p, "master", None)
+    return None
 
 def killer():
     """Страховка: закрываем выскочившие Toplevel — модальные окна
@@ -130,7 +160,6 @@ app.after(1200, killer)
 
 print = functools.partial(print, flush=True)
 results, done_ids = [], set()
-CTkButton = gui.ctk.CTkButton
 
 
 def click_one(tab_label, w):
@@ -154,7 +183,21 @@ def click_one(tab_label, w):
             return
     except Exception:
         pass
+    text = str(w.cget("text")).strip()
+    # 04.12: клик по уже выбранному сегменту — no-op по дизайну
+    # CTkSegmentedButton (команда не пере-вызывается): проверять
+    # нечего, но это не сбой
+    seg = seg_parent(w)
+    if seg is not None:
+        try:
+            if str(seg.get()) == text:
+                results.append((tab_label, text, "SKIP",
+                                "сегмент уже выбран (no-op по дизайну)"))
+                return
+        except Exception:
+            pass
     before_cmd, before_dlg = state["cmd"], state["dialog"]
+    before_cfg = dict(gcfg._load())
     journal_grew[0] = False
     err = None
     buf_err = io.StringIO()
@@ -169,15 +212,24 @@ def click_one(tab_label, w):
     responded = (state["cmd"] > before_cmd
                  or state["dialog"] > before_dlg
                  or journal_grew[0])
-    text = str(w.cget("text")).strip()
+    after_cfg = dict(gcfg._load())
+    cfg_keys = sorted(k for k in set(before_cfg) | set(after_cfg)
+                      if before_cfg.get(k) != after_cfg.get(k))
+    noise = buf_err.getvalue().strip()
     if err:
         results.append((tab_label, text, "FAIL", err))
         fails.append((tab_label, text))
-    elif responded:
-        results.append((tab_label, text, "OK", ""))
+    elif noise:
+        # 04.12: tkinter сообщает об ошибке колбэка в stderr, не
+        # поднимая исключение, — раньше это выглядело как «молчание»
+        results.append((tab_label, text, "WARN", f"stderr: {noise[:200]}"))
+        warns.append((tab_label, text))
+    elif responded or cfg_keys:
+        results.append((tab_label, text, "OK",
+                        "состояние: " + ", ".join(cfg_keys)))
         ok += 1
     else:
-        results.append((tab_label, text, "WARN", "смена состояния"))
+        results.append((tab_label, text, "WARN", "без отклика"))
         warns.append((tab_label, text))
 
 
@@ -214,5 +266,11 @@ for tab, text, st, msg in results:
         print(f"  {st} [{tab}] «{text}» :: {msg}")
 print(f"Собрано команд: {state['cmd']}, диалогов: {state['dialog']}")
 app.destroy()
+# 04.12: восстанавливаем конфиг, чтобы приёмка не оставляла после
+# себя сменённые язык/тему/пресет (иначе на живой машине прогон
+# отключает внешние скрипты: script_preset=off)
+CONFIG_FILE.write_bytes(CONFIG_BYTES)
+gcfg.reset()
+print("Конфиг восстановлен из снапшота: gui_config.json")
 print("ИТОГ:", "все кнопки отвечают" if not fails else f"ПРОВАЛЫ: {fails}")
 sys.exit(1 if fails else 0)
