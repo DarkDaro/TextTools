@@ -1,0 +1,55 @@
+# Реестр инструментов проверки (TOOLBOX)
+
+Зачем: прежде чем писать новый скрипт — загляни сюда. Половина
+«новых» задач закрывается тем, что уже написано. Реестр заведён
+04.12 по решению автора: **сохранять и переиспользовать временные
+скрипты и парсеры вместо создания новых инструментов каждый раз.**
+
+## Правила реиспользования
+
+1. Новый скрипт пишется только после взгляда в этот реестр.
+2. Временный скрипт, проживший больше одного прогона, переезжает
+   в `tools/` с докстрингом (что делает, когда запускать, код
+   возврата) и строкой в этом реестре.
+3. Парсеры виджетов, CLI-парсера и карты живут внутри готовых
+   инструментов (audit_map, audit_buttons, acceptance_click,
+   probe_click) — новые разборы дерева виджетов или парсера CLI
+   не пишутся с нуля, старые дорабатываются.
+4. Одноразовые кодемоды (`patch_*`) в репо не идут: паттерн
+   остаётся в песочнице `scripts/`, суть правки уезжает в CHANGELOG.
+
+## Статические — без дисплея, мгновенно
+
+| Инструмент | Что проверяет | Запуск |
+|---|---|---|
+| `tools/audit_map.py` | карта CLI ↔ GUI ↔ движки ↔ docs исполняется, а не обещается | `python tools/audit_map.py` |
+| `tools/audit_buttons.py` | у каждой привязки `command=` есть канал видимого отклика в теле обработчика | `python tools/audit_buttons.py` |
+| `tools/audit_keys.py` | ключи `gui_config.example.json` ↔ чтения `Cfg.get` в коде | `python tools/audit_keys.py` |
+| `tools/meta_check.py` | версии и счётчики README, ссылки на локальные файлы | `python textools.py meta-check` |
+| `tools/cli_smoke.py` | смоук всех CLI-команд на тестовых данных | `python textools.py smoke` |
+| `tools/app_check.py` | doctor: файлы, словари, зависимости, версии | `python textools.py doctor` |
+
+## Живые — нужен дисплей (Xvfb :77)
+
+| Инструмент | Что проверяет | Запуск |
+|---|---|---|
+| `tools/acceptance_click.py` | полный клик-обход всех кнопок при выпуске; классификация OK/WARN/SKIP/FAIL; конфиг восстанавливается после прогона | `xvfb-run -a python tools/acceptance_click.py` |
+| `tools/probe_click.py` | точечный зонд одной кнопки при разборе: команды/диалоги/журнал/дельта конфига/stderr | `python tools/probe_click.py --tab Настройки --button Русский` |
+| `test_gui_buttons.py` | геометрия окна: перекрытия, обрезанные подписи, мёртвые `command` | `python test_gui_buttons.py` (дисплей) |
+| корневые `test_*.py` | 9 сценарных прогонов (настройки, помодоро, меню, stale-guard…) | напрямую, не pytest |
+
+## Практика и шаблоны — остаются в песочнице `scripts/`
+
+| Скрипт | Что это |
+|---|---|
+| `probe_passive.py` | шаблон «живая приёмка одной карточки с реальным прогоном»; переедет в `tools/` как `probe_card.py`, когда карточек станет больше |
+| `patch_fuse_tools.py`, `patch_out_dirs.py`, `patch_update_bat.py`, `restructure_gui_guide.py`, `update_pomo_docs.py`, `make_bitmap_fonts.py` | одноразовые кодемоды прошлых правок — паттерн для повторения подобных работ |
+| `gui_fit_check.py`, `probe_truncate.py`, `probe_buttons.py`, `probe_order.py`, `check_docs.py`, `gui_settings_audit.py`, `polygon_run.py`, `audit_map.py`, `acceptance_click_all.py` | перекрыты репо-инструментами (test_gui_buttons, meta_check, test_settings, cli_smoke, audit_map, acceptance_click) — не запускать, держать как историю подходов |
+| `push_gt.sh`, `msg_map.py` | служебные пайплайна сессии: push-гейт до «SYNC OK», нормализация сообщений коммитов |
+
+## Как заводится новый инструмент
+
+Шапка-докстринг (что делает / когда запускать / код возврата) →
+строка в этом реестре → если закрывает уровень пирамиды проверки —
+ссылка в docs/AUDIT_METHOD.md. Метод уровней и переносимость —
+[docs/AUDIT_METHOD.md](AUDIT_METHOD.md).

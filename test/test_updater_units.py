@@ -38,7 +38,10 @@ def test_local_version_and_commit():
     import textools
     assert updater.local_version() == textools.__version__
     c = updater.local_commit()
-    assert c == "" or (len(c) == 10 and c.islower())
+    # короткий хеш — строчный hex; islower() не годится: хеш из одних
+    # цифр (как 1889052962 у коммита 04.12) — False без букв
+    assert c == "" or (len(c) == 10 and c == c.lower()
+                       and all(ch in "0123456789abcdef" for ch in c))
 
 
 def test_local_commit_not_git(tmp_path):
