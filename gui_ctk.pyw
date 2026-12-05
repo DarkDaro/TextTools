@@ -38,6 +38,17 @@ if getattr(sys, "frozen", False):
 else:
     BUNDLE_DIR = HERE
     APP_DIR = HERE
+
+# 05.12: критичный алиас запуска. Обработчики вкладок берут приложение
+# и проводку кликом из модуля: from gui_ctk import _app / run_internal
+# / run_cmd / _cfg_flag. При прямом запуске файла (pythonw gui_ctk.pyw,
+# двойной клик, exe) модуль живёт как __main__, и «import gui_ctk»
+# поднимает ВТОРОЙ экземпляр, где _app остаётся None — каждая такая
+# кнопка падает «NoneType object has no attribute log_line /
+# _reports_dir» (живая машина 05.12). Регистрируем себя под именем
+# gui_ctk: второй экземпляр не создаётся, обработчики видят живой app.
+if __name__ == "__main__":
+    sys.modules.setdefault("gui_ctk", sys.modules[__name__])
 os.chdir(APP_DIR)
 
 # 05.11: версия приложения — единый источник textools.__version__.
@@ -1598,7 +1609,8 @@ def _selftest():
     это диагностический прогон, а не рабочий сеанс."""
     info = {"ok": False, "version": APP_VERSION,
             "py": sys.version.split()[0], "ctk": "",
-            "tabs": [], "tab_count": 0, "error": ""}
+            "tabs": [], "tab_count": 0, "error": "",
+            "wiring": False}
     try:
         import json as _json
         app = App()
@@ -1607,6 +1619,17 @@ def _selftest():
         info["tabs"] = sorted(str(x) for x in app.nb._tab_dict)
         info["tab_count"] = len(info["tabs"])
         info["ctk"] = str(getattr(ctk, "__version__", ""))
+        # 05.12: проводка обработчиков — вкладки берут приложение кликом
+        # из модуля gui_ctk (from gui_ctk import _app). При прямом
+        # запуске без алиаса sys.modules они видят второй экземпляр с
+        # _app=None (живая машина: «NoneType has no attribute
+        # log_line/_reports_dir» на каждой кнопке). Здесь проверяем,
+        # что модуль gui_ctk и это окно — один экземпляр.
+        import gui_ctk
+        info["wiring"] = (gui_ctk._app is app)
+        if not info["wiring"]:
+            raise RuntimeError("wiring: gui_ctk._app — не это приложение "
+                               "(второй экземпляр модуля gui_ctk?)")
         app.destroy()
         info["ok"] = True
     except SystemExit as e:

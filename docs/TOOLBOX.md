@@ -35,9 +35,9 @@
 |---|---|---|
 | `tools/acceptance_click.py` | полный клик-обход всех кнопок при выпуске; классификация OK/WARN/SKIP/FAIL; конфиг восстанавливается после прогона | `xvfb-run -a python tools/acceptance_click.py` |
 | `tools/probe_click.py` | точечный зонд одной кнопки при разборе: команды/диалоги/журнал/дельта конфига/stderr | `python tools/probe_click.py --tab Настройки --button Русский` |
-| `tools/gui_gate.py` | весь гейт GUI одним прогоном: статика (audit_map/buttons/keys) → pytest → 9 корневых сценариев → клик-приёмка; конфиг снапшотится и восстанавливается; коды 0/1/2 | `python tools/gui_gate.py` (дисплей; `--fast` — без приёмки) |
+| `tools/gui_gate.py` | весь гейт GUI одним прогоном: статика (audit_map/buttons/keys) → pytest → 10 корневых сценариев → клик-приёмка; конфиг снапшотится и восстанавливается; коды 0/1/2 | `python tools/gui_gate.py` (дисплей; `--fast` — без приёмки) |
 | `test_gui_buttons.py` | геометрия окна: перекрытия, обрезанные подписи, мёртвые `command` | `python test_gui_buttons.py` (дисплей) |
-| корневые `test_*.py` | 9 сценарных прогонов (настройки, помодоро, меню, stale-guard…) | напрямую, не pytest |
+| корневые `test_*.py` | 10 сценарных прогонов (настройки, помодоро, меню, stale-guard, прямой запуск…) | напрямую, не pytest |
 
 ## Практика и шаблоны — остаются в песочнице `scripts/`
 

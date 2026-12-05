@@ -7,9 +7,9 @@
 Слои по порядку:
   1. статика: audit_map (CLI↔GUI↔движки), audit_buttons (канал
      отклика у каждой command=), audit_keys (справочник конфига);
-  2. базелин: pytest test (398+1);
-  3. живые сценарии: 9 корневых test_*.py (настройки, помодоро,
-     меню, fit, smoke, stale-guard, пресеты…);
+  2. базелин: pytest test (с дисплем 399, без — 398+1 skipped);
+  3. живые сценарии: 10 корневых test_*.py (настройки, помодоро,
+     меню, fit, smoke, stale-guard, пресеты, прямой запуск…);
   4. клик-приёмка: tools/acceptance_click.py — все кнопки с
      классификацией OK/WARN/SKIP/FAIL.
 
@@ -48,6 +48,7 @@ SCENARIOS = [
         "test_gui_buttons.py", "test_edit_menu.py",
         "test_pomodoro_gui.py", "test_settings.py",
         "test_stale_guard.py", "test_script_presets.py",
+        "test_launch_alias.py",
     )
 ]
 ACCEPTANCE = [
