@@ -1129,6 +1129,9 @@ class LogPanel(ctk.CTkFrame):
             self.text.tag_config("err", foreground=p["err"])
             self.text.tag_config("cmd", foreground=p["accent"])
             self.text.tag_config("dim", foreground=p["dim"])
+            # 05.12: нейтральный уровень «info» из _toast настроек —
+            # раньше рисовался без цвета (нашёл tools/log_audit.py)
+            self.text.tag_config("info", foreground=p["accent"])
         except Exception:
             pass
 

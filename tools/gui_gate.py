@@ -6,12 +6,14 @@
 
 Слои по порядку:
   1. статика: audit_map (CLI↔GUI↔движки), audit_buttons (канал
-     отклика у каждой command=), audit_keys (справочник конфига);
+     отклика у каждой command=), audit_keys (справочник конфига),
+     log_audit (записи журнала: ключи i18n, \n, теги);
   2. базелин: pytest test (с дисплем 399, без — 398+1 skipped);
   3. живые сценарии: 10 корневых test_*.py (настройки, помодоро,
      меню, fit, smoke, stale-guard, пресеты, прямой запуск…);
   4. клик-приёмка: tools/acceptance_click.py — все кнопки с
-     классификацией OK/WARN/SKIP/FAIL.
+     классификацией OK/WARN/SKIP/FAIL; перед ней — log_audit --live:
+     каждый ключ журнала рендерится в реальном окне, теги красятся.
 
 Гигиена: gui_config.json снапшотится байтово до живого слоя (шаги 3-4)
 и восстанавливается после него — прогон гейта не мутирует настройки
@@ -37,6 +39,7 @@ STATIC = [
     ("audit_map (карта CLI↔GUI↔движки)", [PY, "tools/audit_map.py"]),
     ("audit_buttons (канал отклика command=)", [PY, "tools/audit_buttons.py"]),
     ("audit_keys (конфиг ↔ Cfg.get)", [PY, "tools/audit_keys.py"]),
+    ("log_audit (записи журнала)", [PY, "tools/log_audit.py"]),
 ]
 BASELINE = [
     ("pytest test (базелин)", [PY, "-m", "pytest", "test", "-q"]),
@@ -52,6 +55,7 @@ SCENARIOS = [
     )
 ]
 ACCEPTANCE = [
+    ("log_audit --live (рендер журнала)", [PY, "tools/log_audit.py", "--live"]),
     ("acceptance_click (клик-приёмка)", [PY, "tools/acceptance_click.py"]),
 ]
 

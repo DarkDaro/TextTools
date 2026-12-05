@@ -206,7 +206,7 @@ class PomodoroTab(ctk.CTkFrame):
         if self._stats.get("day") != today:
             self._stats = {"day": today, "work_done": 0, "work_seconds": 0}
             self._save_stats()
-            self._log("Помодоро: новый день — счётчики обнулены.")
+            self._log(tr("pomo.log.new_day"))
 
     # --- цикл таймера ---
 
@@ -288,7 +288,7 @@ class PomodoroTab(ctk.CTkFrame):
     def _on_zero(self):
         self._stats = {"day": _today(), "work_done": 0, "work_seconds": 0}
         self._save_stats()
-        self._log("Помодоро: дневные счётчики обнулены, таймер не тронут.")
+        self._log(tr("pomo.log.zeroed"))
         self._refresh()
 
     def _on_interrupt(self):
