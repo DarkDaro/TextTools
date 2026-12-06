@@ -151,6 +151,19 @@ Xvfb (живые тесты GUI помечены и пропускаются). �
    прямого запуска в гейте. Урок: хотя бы один сценарий гейта
    обязан идти по реальному пути запуска, а не через загрузку
    модулем.
+8. **text=True без encoding — cp1251-ловушка Windows** — дети пишут
+   UTF-8 (GUI задаёт им PYTHONIOENCODING), но родительский захват
+   `capture_output=True, text=True` без encoding читает вывод в
+   кодировке локали: на Windows это cp1251, читатель-поток умирает
+   на первом непредставимом байте (в журнале — страшный
+   «UnicodeDecodeError … byte 0x98» из _readerthread),
+   stdout/stderr становятся None, и следующие проверки падают
+   «argument of type 'NoneType' is not iterable» (живая машина
+   06.12: doctor, смоук). Лечится явными encoding="utf-8" +
+   errors="replace" у каждого текстового захвата; спавн
+   питон-детей — с env PYTHONIOENCODING=utf-8, чтобы сторона
+   письма совпала со стороной чтения. Страховка — AST-аудит
+   test/test_proc_encoding.py: text-захват без encoding = провал.
 
 ## Перенос на другое приложение
 

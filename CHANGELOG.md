@@ -116,6 +116,27 @@
   переводились (ключи pomo.log.new_day / pomo.log.zeroed, ru+en);
   остальное — чисто. В гейте теперь 17 шагов: статика +4-я проверка
   журнала, перед клик-приёмкой — живой рендер журнала.
+- **Кодировка захвата вывода детей (06.12)**: по логу живой машины —
+  в журнале doctor и смоука вылезал «Exception in thread
+  Thread-1 (_readerthread) … UnicodeDecodeError: 'charmap' codec
+  can't decode byte 0x98», смоук падал «argument of type 'NoneType'
+  is not iterable» в cli_smoke._report. Причина: text=True без
+  encoding читает вывод детей в кодировке локали (Windows — cp1251),
+  дети же пишут UTF-8 (PYTHONIOENCODING от GUI); читатель-поток
+  умирает, stdout/stderr становятся None. Исправлены все 12
+  текстовых захватов production-кода: cli_smoke (_one), app_check
+  (selftest окна, --help, git fetch/checkout в --fix), updater
+  (rev-parse, ls-remote, fetch, merge), meta_check (--help, pytest),
+  gui_gate (run_step); питон-детям задаётся env
+  PYTHONIOENCODING=utf-8:replace — сторона письма совпадает со
+  стороной чтения; то же у витрины рецензии на «Писателям» (без env
+  ребёнок писал cp1251 в utf-8-читатель — кракозябры в диалоге).
+  Страховка: p.stdout or "" в cli_smoke — потоки None больше не
+  роняют сводку. Регресс: test/test_proc_encoding.py — AST-аудит
+  «text-захват без encoding = провал» по 18 production-файлам
+  (+3 теста, ядро 402) и зонды на сырой байт 0x98 и чужую
+  кодировку ребёнка. Смоук на Windows снова прогоняется целиком,
+  в журнале doctor больше нет трейсбеков читателя.
 
 ## 03.12.2026: интерфейс переведён на английский целиком — версия 1.11.0
 

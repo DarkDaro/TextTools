@@ -474,6 +474,7 @@ class WritersTab(ctk.CTkFrame):
         # after() (звать after из чужого потока нельзя: main thread is not
         # in main loop). 24.10: задача идёт через общий «занято», «Стоп»
         # умеет завершить процесс.
+        import os
         import queue as _queue
         import subprocess
         import threading
@@ -496,6 +497,10 @@ class WritersTab(ctk.CTkFrame):
                     tool_cmd("phrase_check", "--input", path, "--review"),
                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                     text=True, encoding="utf-8", errors="replace",
+                    # 06.12: ребёнок должен ПИСАТЬ utf-8 (читаем мы его
+                    # utf-8'ом) — на Windows без PYTHONIOENCODING он
+                    # пишет cp1251, диалог показывает кракозябры
+                    env={**os.environ, "PYTHONIOENCODING": "utf-8"},
                     creationflags=CREATE_FLAGS)
                 app._bg_proc = proc
                 # 04.11: «Стоп» мог сработать между запуском и присвоением —

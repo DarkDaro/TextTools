@@ -90,9 +90,13 @@ def local_commit(root=ROOT):
     if not (root / ".git").is_dir():
         return ""
     try:
+        # 06.12: явная кодировка у всех git-захватов — git выдаёт UTF-8
+        # (имена файлов, сообщения), и без неё на Windows cp1251-читатель
+        # умирает, трейсбек уходит в журнал
         out = subprocess.run(
             ["git", "rev-parse", "HEAD"],
-            cwd=root, capture_output=True, text=True, timeout=30)
+            cwd=root, capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=30)
         return out.stdout.strip()[:10] if out.returncode == 0 else ""
     except Exception:
         return ""
@@ -125,7 +129,8 @@ def remote_commit(root=ROOT):
     try:
         r = subprocess.run(
             ["git", "ls-remote", f"https://github.com/{REPO}.git", "main"],
-            cwd=root, capture_output=True, text=True, timeout=60)
+            cwd=root, capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=60)
         if r.returncode == 0:
             lines = r.stdout.strip().splitlines()
             return lines[0].split()[0][:10] if lines else ""
@@ -189,13 +194,15 @@ def apply_git(root=ROOT, log=print):
     try:
         r = subprocess.run(
             ["git", "fetch", "origin", "main"],
-            cwd=root, capture_output=True, text=True, timeout=180)
+            cwd=root, capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=180)
         if r.returncode != 0:
             log("git fetch не прошёл: " + (r.stderr or "").strip()[:300])
             return False
         r = subprocess.run(
             ["git", "merge", "--ff-only", "origin/main"],
-            cwd=root, capture_output=True, text=True, timeout=180)
+            cwd=root, capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=180)
         if r.returncode != 0:
             log("git merge не прошёл (обычно — локальные правки): "
                 + (r.stderr or "").strip()[:300])

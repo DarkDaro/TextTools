@@ -8,7 +8,7 @@
   1. статика: audit_map (CLI↔GUI↔движки), audit_buttons (канал
      отклика у каждой command=), audit_keys (справочник конфига),
      log_audit (записи журнала: ключи i18n, \n, теги);
-  2. базелин: pytest test (с дисплем 399, без — 398+1 skipped);
+  2. базелин: pytest test (с дисплем 402, без — 401+1 skipped);
   3. живые сценарии: 10 корневых test_*.py (настройки, помодоро,
      меню, fit, smoke, stale-guard, пресеты, прямой запуск…);
   4. клик-приёмка: tools/acceptance_click.py — все кнопки с
@@ -64,8 +64,13 @@ def run_step(name, cmd, timeout):
     """Один шаг: печать дайджеста, True при rc=0."""
     print(f"--- {name}")
     try:
+        # 06.12: UTF-8 с обеих сторон — шаги гейта пишут русский текст,
+        # без encoding на Windows cp1251-читатель умирает, вывод None
         p = subprocess.run(cmd, cwd=HERE, timeout=timeout,
-                           capture_output=True, text=True)
+                           capture_output=True, text=True,
+                           encoding="utf-8", errors="replace",
+                           env={**os.environ,
+                                "PYTHONIOENCODING": "utf-8:replace"})
     except subprocess.TimeoutExpired:
         print(f"    ПРОВАЛ: таймаут {timeout}s")
         return False

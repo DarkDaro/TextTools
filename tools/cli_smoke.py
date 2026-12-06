@@ -15,6 +15,7 @@ cli_smoke — смоук-прогон всех CLI-подкоманд разом
 Код выхода smoke: 0 — провалов нет, 1 — есть.
 """
 import argparse
+import os
 import shutil
 import subprocess
 import sys
@@ -88,9 +89,19 @@ KEEP = ("ОШИБКА", "ERROR", "Error", "Traceback", "готово", "найд
 def _one(cmd, timeout=300):
     t0 = time.time()
     try:
+        # 06.12: UTF-8 с обеих сторон. Раньше text=True без encoding читал
+        # вывод в кодировке локали (на Windows — cp1251), а дети пишут
+        # UTF-8 (PYTHONIOENCODING от GUI): читатель-поток умирал на
+        # первом непредставимом байте, stdout/stderr становились None,
+        # смоук падал TypeError в проверке "Traceback" in out.
         p = subprocess.run(cmd, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace",
+                           env={**os.environ,
+                                "PYTHONIOENCODING": "utf-8:replace"},
                            timeout=timeout, cwd=ROOT)
-        return p.returncode, p.stdout, p.stderr, time.time() - t0
+        # «or ""» — страховка: потоки None при любой иной причине смерти
+        # читателя не должны ронять сводку
+        return p.returncode, p.stdout or "", p.stderr or "", time.time() - t0
     except Exception as e:
         return -1, "", f"запуск не удался: {e}", time.time() - t0
 

@@ -29,6 +29,7 @@ from pathlib import Path
 import argparse
 import importlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -87,10 +88,14 @@ def _gui_selftest(timeout=120):
     то же окно, что у пользователя, строится, отрисовывается и закрывается
     само. Возврат — (статус, деталь) для run_checks."""
     try:
+        # 06.12: UTF-8 с обеих сторон (окно пишет UTF-8 по PYTHONIOENCODING
+        # от GUI) — иначе на Windows cp1251-читатель падает на выводе окна,
+        # а трейсбек уходит в журнал и пугает пользователя
         r = subprocess.run(
             [sys.executable, str(PROJECT_ROOT / "gui_ctk.pyw"), "--selftest"],
-            capture_output=True, text=True, timeout=timeout,
-            cwd=str(PROJECT_ROOT))
+            capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=timeout, cwd=str(PROJECT_ROOT),
+            env={**os.environ, "PYTHONIOENCODING": "utf-8:replace"})
     except subprocess.TimeoutExpired:
         return "fail", (f"окно не отстроилось и не закрылось за {timeout} с "
                         "(питон есть, окно — нет)")
@@ -202,9 +207,14 @@ def run_checks(live_gui=False):
 
     # CLI поднимается
     try:
+        # 06.12: та же обкатка UTF-8 — --help пишет русский текст, и это
+        # был тот самый «Exception in thread Thread-1 (_readerthread)»
+        # из журнала doctor на Windows
         r = subprocess.run(
             [sys.executable, str(PROJECT_ROOT / "textools.py"), "--help"],
-            capture_output=True, text=True, timeout=60)
+            capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=60,
+            env={**os.environ, "PYTHONIOENCODING": "utf-8:replace"})
         if r.returncode == 0:
             add("ok", "CLI", "textools.py --help отрабатывает")
         else:
@@ -235,12 +245,16 @@ def fix_missing(log=print):
     if (PROJECT_ROOT / ".git").is_dir() and shutil.which("git"):
         err = ""
         try:
+            # 06.12: git может выдать UTF-8 (имена файлов, сообщения) —
+            # читаем с явной кодировкой, чтобы cp1251-читатель не умирал
             subprocess.run(["git", "fetch", "origin", "main"],
-                           capture_output=True, text=True, timeout=120,
+                           capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", timeout=120,
                            cwd=str(PROJECT_ROOT))
             r = subprocess.run(
                 ["git", "checkout", "origin/main", "--", *missing],
-                capture_output=True, text=True, timeout=60,
+                capture_output=True, text=True, encoding="utf-8",
+                errors="replace", timeout=60,
                 cwd=str(PROJECT_ROOT))
             err = (r.stderr or "").strip()[:200]
         except Exception as e:

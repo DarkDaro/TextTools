@@ -20,6 +20,7 @@ meta_check — проверка метафайлов проекта (коман�
 Код выхода: 0 — всё сходится, 1 — есть провалы.
 """
 import json
+import os
 import re
 import subprocess
 import sys
@@ -49,9 +50,14 @@ def _cli_names():
     argparse сам печатает список choices, это единственная правда.
     None — CLI не поднялся, сверку пропускаем."""
     try:
+        # 06.12: UTF-8 с обеих сторон — иначе на Windows cp1251-читатель
+        # падает на UTF-8-выводе ребёнка (GUI задаёт детям
+        # PYTHONIOENCODING=utf-8), потоки становятся None
         r = subprocess.run(
             [sys.executable, str(ROOT / "textools.py"), "--help"],
-            cwd=ROOT, capture_output=True, text=True, timeout=60)
+            cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=60,
+            env={**os.environ, "PYTHONIOENCODING": "utf-8:replace"})
         m = re.search(r"\{([a-z0-9-]+(?:,[a-z0-9-]+)+)\}", r.stdout)
         if not m:
             return None
@@ -68,7 +74,9 @@ def _collect_test_count():
     try:
         r = subprocess.run(
             [sys.executable, "-m", "pytest", "test/", "--collect-only", "-q"],
-            cwd=ROOT, capture_output=True, text=True, timeout=120)
+            cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=120,
+            env={**os.environ, "PYTHONIOENCODING": "utf-8:replace"})
         m = re.search(r"(\d+) tests? collected", r.stdout)
         return int(m.group(1)) if m else None
     except Exception:
