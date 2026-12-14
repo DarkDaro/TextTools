@@ -28,6 +28,7 @@
 """
 import os
 import subprocess
+import time
 import sys
 from pathlib import Path
 
@@ -61,8 +62,9 @@ ACCEPTANCE = [
 
 
 def run_step(name, cmd, timeout):
-    """Один шаг: печать дайджеста, True при rc=0."""
+    """Один шаг: печать дайджеста с временем, True при rc=0."""
     print(f"--- {name}")
+    t0 = time.time()
     try:
         # 06.12: UTF-8 с обеих сторон — шаги гейта пишут русский текст,
         # без encoding на Windows cp1251-читатель умирает, вывод None
@@ -74,9 +76,10 @@ def run_step(name, cmd, timeout):
     except subprocess.TimeoutExpired:
         print(f"    ПРОВАЛ: таймаут {timeout}s")
         return False
+    dt = time.time() - t0
     lines = [l for l in (p.stdout or "").splitlines() if l.strip()]
     tail = lines[-1] if lines else ""
-    print(f"    rc={p.returncode}  {tail[:120]}")
+    print(f"    rc={p.returncode}  [{dt:5.1f}s]  {tail[:120]}")
     if p.returncode != 0:
         print("    --- последние строки stdout:")
         for l in lines[-12:]:
@@ -104,11 +107,15 @@ def main():
     config = HERE / "gui_config.json"
     snapshot = config.read_bytes() if config.exists() else None
     failed = []
+    timings = []
+    gate_t0 = time.time()
     try:
         for name, cmd in steps:
             timeout = 900 if "acceptance_click" in cmd[-1] else 300
+            s0 = time.time()
             if not run_step(name, cmd, timeout):
                 failed.append(name)
+            timings.append((time.time() - s0, name))
     finally:
         if snapshot is not None:
             config.write_bytes(snapshot)
@@ -116,7 +123,11 @@ def main():
             gui_config.reset()
 
     total = len(steps)
-    print(f"\n=== ИТОГ гейта GUI: {total - len(failed)}/{total} зелёные ===")
+    print(f"\n=== ИТОГ гейта GUI: {total - len(failed)}/{total} зелёные, "
+          f"всего {time.time() - gate_t0:5.1f}s ===")
+    # профиль времени: самые долгие шаги первыми — видно, что жрёт прогон
+    for dt, name in sorted(timings, reverse=True)[:5]:
+        print(f"    {dt:6.1f}s  {name}")
     if failed:
         print("Провалены:")
         for name in failed:

@@ -15,6 +15,7 @@
 """
 import importlib.util
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -205,31 +206,32 @@ def main():
                   and st._lang_label("ru") == "Русский"
                   and st._lang_label("de") == "Русский")
 
-        # 9. справочник ключей: gui_config.example.json покрывает все
-        # ключи полей живого приложения (30.11). Дрейф уже случался:
-        # 95 из 135 ключей не были описаны — пользователь не знал,
-        # что конфиг можно настраивать заранее, руками.
-        print("[9] справочник ключей (gui_config.example.json)")
-        example_path = HERE / "gui_config.example.json"
-        example = json.loads(example_path.read_text(encoding="utf-8"))
-        ex_keys = {k for k in example if not k.startswith("_")}
-        # ключи без поля интерфейса: переключатели тем/языков/пресета,
-        # состояние таймера, шрифт журнала, а также состояние, которое
-        # приложение пишет само (геометрия окна, последняя вкладка,
-        # история путей полей — узаконены audit_keys 04.12)
-        RUNTIME_KEYS = {"theme", "text_lang", "ui_lang", "script_preset",
-                        "pomo.stats", "ui.log_font",
-                        "ui.geometry", "ui.last_tab", "gui.path_history"}
-        field_keys = {w.key for w in walk(app)
-                      if isinstance(w, (widgets_ctk.PathField,
-                                        widgets_ctk.EntryField,
-                                        widgets_ctk.CheckField))}
-        undocumented = sorted(field_keys - ex_keys)
-        check("example.json описывает все ключи полей",
-              not undocumented, str(undocumented[:8]))
-        stale = sorted(ex_keys - field_keys - RUNTIME_KEYS)
-        check("в example.json нет устаревших ключей",
-              not stale, str(stale[:8]))
+        # 9. (14.12: ОТКЛЮЧЕНО — не удалено. Полный дубль статического
+        # шага audit_keys гейта GUI (tools/audit_keys.py): та же сверка
+        # gui_config.example.json ↔ ключи полей, но раньше, быстрее и
+        # без живого окна. Код сохранён под флагом на случай возврата.)
+        print("[9] справочник ключей — отключено (перекрыто audit_keys)")
+        if os.environ.get("TT_SETTINGS_KEYS_LIVE"):  # принудительный возврат
+            example_path = HERE / "gui_config.example.json"
+            example = json.loads(example_path.read_text(encoding="utf-8"))
+            ex_keys = {k for k in example if not k.startswith("_")}
+            # ключи без поля интерфейса: переключатели тем/языков/пресета,
+            # состояние таймера, шрифт журнала, а также состояние, которое
+            # приложение пишет само (геометрия окна, последняя вкладка,
+            # история путей полей — узаконены audit_keys 04.12)
+            RUNTIME_KEYS = {"theme", "text_lang", "ui_lang", "script_preset",
+                            "pomo.stats", "ui.log_font",
+                            "ui.geometry", "ui.last_tab", "gui.path_history"}
+            field_keys = {w.key for w in walk(app)
+                          if isinstance(w, (widgets_ctk.PathField,
+                                            widgets_ctk.EntryField,
+                                            widgets_ctk.CheckField))}
+            undocumented = sorted(field_keys - ex_keys)
+            check("example.json описывает все ключи полей",
+                  not undocumented, str(undocumented[:8]))
+            stale = sorted(ex_keys - field_keys - RUNTIME_KEYS)
+            check("в example.json нет устаревших ключей",
+                  not stale, str(stale[:8]))
 
         # 10. подмена строк (01.12): ui_lang=en — статичные строки
         # вкладки «Настройки» показываются по-английски. Окно строится

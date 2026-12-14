@@ -53,6 +53,8 @@ READ_ONLY = [
     ["antiresolve", "--input", "{vault}"],
     ["pathos", "--input", "{vault}"],
     ["name-check", "--name", "Мира"],
+    ["cast", "--input", "{vault}", "--out", "-"],
+    ["copy-doctor"],
     ["check-all", "--input", "{vault}"],
     ["meta-check"],
     ["doctor"],
