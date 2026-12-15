@@ -83,7 +83,7 @@ pymorphy3 работают на локальном диске, файлы ник
 | Пассив душит действие: «Яблоко было съедено мальчиком» вместо «Мальчик съел яблоко» | `passive` подсвечивает кандидатов, не ошибки: ru — «быть» + краткое причастие и «-ся» с деятелем (pymorphy3), en — be + причастие; решение по контексту за автором. Без pymorphy3 — честная деградация по окончаниям |
 | Пропала ё: все/всё, небо/нёбо | `yo_audit`: словарные пары, омографы и имена из реестра; замена только по выбранным местам, в docx — пословно по всему документу с сохранением регистра |
 | Бета-ридеры живут в Word | `export-docx` превращает главу .md в .docx: заголовки → стили Heading, списки, цитаты, [[вики-ссылки]] → алиасы |
-| Бэкапы расползлись по папке | `restore` показывает, что можно вернуть; `archive-backups` переносит старое в `archive/backups`. Ничего не удаляется |
+| Бэкапы расползлись по папке | `restore` показывает, что можно вернуть; `archive-backups` переносит старое в `archive/backups` (--dest задаёт другое хранилище — для прогонов на копиях). Ничего не удаляется |
 
 ## Установка и первый запуск
 
@@ -178,7 +178,7 @@ python textools.py integrity        --input <папка>
 python textools.py obsidian-check   --input <папка> [--fix] [--no-bak] [--exit-zero] [--out report.md]
 python textools.py cjk              --input <папка> [--ext .md,.txt] [--json report.json]
 python textools.py restore          --input <папка> [--restore] [--file <имя>]
-python textools.py archive-backups  --input <папка> [--days 30] [--move]
+python textools.py archive-backups  --input <папка> [--days 30] [--move] [--dest <хранилище>]
 python textools.py moc              --input <vault> --registry <yaml> --out-dir <папка> [--apply] [--update]
 python textools.py stats            --input <папка> [--out report.md] [--csv] [--history]
 python textools.py yo               --input <папка> [--registry <yaml>] [--review] [--out отчёт.md]
@@ -344,10 +344,19 @@ antiresolve, cast) читают и `.html`/`.htm` — текст страниц�
 Основной набор — pytest:
 
 ```
-python -m pytest test/ -q             # 406 тестов: движки, CLI, docx, помодоро, пассив, кодировка запусков, GUI-утилиты, язык, обновление, предохранители, следы ИИ
+python -m pytest test/ -q             # 406 тестов: движки, CLI, docx, помодоро, пассив, кодировка запусков, GUI-утилиты, язык, обновление, предохранители, следы ИИ, изоляция хранилищ
 ```
 
-GUI проверяется отдельными скриптами в корне (открывают окно):
+Проверочные контуры — по нарастающей:
+
+```
+python textools.py meta-check         # согласованность README/MANUAL/карты CLI↔GUI с кодом
+python textools.py doctor             # целостность репо, словарей, конфига, GUI-wiring
+python textools.py smoke              # смоук всех CLI-подкоманд на полигоне (29 read-only + 10 write)
+python tools/gui_gate.py              # весь гейт GUI одним прогоном: статика + pytest + живые сценарии + клик-приёмка (17 шагов, с таймингами)
+```
+
+Живые GUI-сценарии открывают окно и гоняются гейтом или вручную:
 
 ```
 python test_gui.py                    # все вкладки и кнопки GUI
@@ -356,6 +365,10 @@ python test_gui_fit.py                # умещение рядов кнопок
 python test_gui_buttons.py            # геометрия кнопок + схема docs/BUTTONS.md
 python test_gui_smoke.py              # дымовой прогон окна
 python test_script_presets.py         # автопоиск скриптов и пресеты
+python test_pomodoro_gui.py           # живой цикл таймера «Помодоро»
+python test_edit_menu.py              # контекстное меню правки
+python test_stale_guard.py            # предохранитель от старой копии
+python test_launch_alias.py           # прямой запуск gui_ctk.pyw (--selftest)
 ```
 
 Старый синтетический набор лежит в `archive/` и гоняется вручную

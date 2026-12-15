@@ -529,7 +529,7 @@ python textools.py obsidian-check    --input <папка> [--fix] [--no-bak] [--
 python textools.py cjk              --input <папка> [--ext .md,.txt] [--json report.json]
 python textools.py utf8             --input <папка> [--fix]
 python textools.py restore          --input <папка> [--restore] [--file <имя>]
-python textools.py archive-backups  --input <папка> [--days 30] [--move]
+python textools.py archive-backups  --input <папка> [--days 30] [--move] [--dest <хранилище>]
 python textools.py moc              --input <vault> --registry <yaml> --out-dir <папка> [--apply] [--update]
 python textools.py stats            --input <папка> [--out report.md] [--csv] [--history]
 python textools.py yo               --input <папка> [--registry <yaml>] [--review] [--out отчёт.md]

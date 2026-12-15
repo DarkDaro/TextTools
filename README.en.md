@@ -176,7 +176,7 @@ functional deficit; that is its boundary.
 | Passive voice smothers the action: "The apple was eaten by the boy" instead of "The boy ate the apple" | `passive` highlights candidates, not errors: ru — «быть» + short participle and «-ся» with an agent (pymorphy3), en — be + participle; the context call stays with the author. Without pymorphy3 it degrades honestly to endings |
 | The ё has gone missing: все/всё, небо/нёбо | `yo_audit`: dictionary pairs, homographs and names from the registry; replacement only at the places you pick; in docx — word by word across the whole document, preserving case |
 | Beta readers live in Word | `export-docx` turns a .md chapter into .docx: headings → Heading styles, lists, quotes, [[wiki-links]] → aliases |
-| Backups scattered across the folder | `restore` shows what can be brought back; `archive-backups` moves old copies into `archive/backups`. Nothing is ever deleted |
+| Backups scattered across the folder | `restore` shows what can be brought back; `archive-backups` moves old copies into `archive/backups` (--dest sets a different storage — for runs on copies). Nothing is ever deleted |
 
 ## Why it is built this way
 
@@ -361,7 +361,7 @@ python textools.py integrity        --input <folder>
 python textools.py obsidian-check   --input <folder> [--fix] [--no-bak] [--exit-zero] [--out report.md]
 python textools.py cjk              --input <folder> [--ext .md,.txt] [--json report.json]
 python textools.py restore          --input <folder> [--restore] [--file <name>]
-python textools.py archive-backups  --input <folder> [--days 30] [--move]
+python textools.py archive-backups  --input <folder> [--days 30] [--move] [--dest <storage>]
 python textools.py moc              --input <vault> --registry <yaml> --out-dir <folder> [--apply] [--update]
 python textools.py stats            --input <folder> [--out report.md] [--csv] [--history]
 python textools.py yo               --input <folder> [--registry <yaml>] [--review] [--out report.md]
@@ -528,11 +528,19 @@ Restoration lives on the Settings tab.
 The main suite is pytest:
 
 ```
-python -m pytest test/ -q             # 406 tests: engines, CLI, docx, pomodoro, passive, spawn encodings, GUI utilities, language, updater, fuses, AI traces
+python -m pytest test/ -q             # 406 tests: engines, CLI, docx, pomodoro, passive, spawn encodings, GUI utilities, language, updater, fuses, AI traces, storage isolation
 ```
 
-The GUI is checked by separate scripts in the root (they open a
-window):
+Verification loops, in increasing order of depth:
+
+```
+python textools.py meta-check         # README/MANUAL/CLI↔GUI map consistency against the code
+python textools.py doctor             # repo, dictionaries, config, GUI wiring integrity
+python textools.py smoke              # smoke run of every CLI subcommand on the playground (29 read-only + 10 write)
+python tools/gui_gate.py              # the whole GUI gate in one run: static checks + pytest + live scenarios + click acceptance (17 steps, with timings)
+```
+
+Live GUI scenarios open a window and are run by the gate or manually:
 
 ```
 python test_gui.py                    # all GUI tabs and buttons
@@ -541,6 +549,10 @@ python test_gui_fit.py                # button-row fit (scales 1.0 and 1.25)
 python test_gui_buttons.py            # button geometry + the docs/BUTTONS.md schema
 python test_gui_smoke.py              # smoke run of the window
 python test_script_presets.py         # script auto-discovery and presets
+python test_pomodoro_gui.py           # live Pomodoro timer cycle
+python test_edit_menu.py              # the edit context menu
+python test_stale_guard.py            # stale-copy fuse
+python test_launch_alias.py           # direct gui_ctk.pyw launch (--selftest)
 ```
 
 The old synthetic suite lives in `archive/` and is run manually
