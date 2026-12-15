@@ -71,7 +71,8 @@ WRITE = [
     ["parasites", "--input", "{copy}", "--clean", "--yes"],
     ["emoji-icons", "--input", "{copy}"],
     ["restore", "--input", "{copy}"],
-    ["archive-backups", "--input", "{copy}", "--move"],
+    ["archive-backups", "--input", "{copy}", "--move",
+     "--dest", "{tmp_arch}"],
     ["merge-registry", "--candidates", "{cand}", "--registry",
      "{copy_reg}", "--add"],
 ]
@@ -141,6 +142,7 @@ def run_smoke(log=print):
         copy_reg = copy / "registry.yaml"
         copy_md = copy / "Сцены" / "01 начало.md"
         tmp_docx = tmp / "smoke_export.docx"
+        tmp_arch = tmp / "archive"
 
         log(f"Смоук CLI: полигон {VAULT.name}, "
             "read-only по оригиналу, пишущие — по копии.")
@@ -156,11 +158,28 @@ def run_smoke(log=print):
             return [a.replace("{copy}", str(copy))
                     .replace("{copy_reg}", str(copy_reg))
                     .replace("{cand}", str(CANDIDATES))
+                    .replace("{tmp_arch}", str(tmp_arch))
                     for a in spec]
+
+        # TD-14 (14.12): прогоны на временной копии не имеют права
+        # писать в репо. До WRITE фиксируем содержимое archive/backups,
+        # после — сверяем: появились новые файлы = провал смоука.
+        arch_root = ROOT / "archive" / "backups"
+        before = {str(p.relative_to(ROOT))
+                  for p in arch_root.rglob("*")} if arch_root.is_dir() else set()
 
         fails += _report("READ-ONLY (по оригиналу полигона)",
                          READ_ONLY, log, ro_fill)
         fails += _report("WRITE (по временной копии)", WRITE, log, wr_fill)
+
+        after = {str(p.relative_to(ROOT))
+                 for p in arch_root.rglob("*")} if arch_root.is_dir() else set()
+        junk = sorted(after - before)
+        if junk:
+            fails += 1
+            log("ПРОВАЛ: смоук оставил новое в archive/backups:")
+            for j in junk[:8]:
+                log("      ! " + j[:150])
 
         log("=" * 72)
         log("Пропущены намеренно: "

@@ -88,7 +88,7 @@ GUI: галочки «Невидимые символы» и «Пробелы и
 | Карточка GUI | Движок | CLI | Ключи GUI | Ключи только CLI |
 |---|---|---|---|---|
 | Показать / восстановить бэкапы | backup_restore | restore | --input, --file, --restore | — |
-| Показать старые бэкапы / Архивировать | backup_archive | archive-backups | --input, --days, --move | — |
+| Показать старые бэкапы / Архивировать | backup_archive | archive-backups | --input, --days, --move | --dest (хранилище вместо archive/backups — для прогонов на временных копиях) |
 | Найти старые копии и ярлыки | copy_doctor | copy-doctor | без ключей (dry-run) | --fix, --roots |
 | Создать свежий ярлык | copy_doctor | copy-doctor --new-shortcut | то же | — |
 | Полная проверка (doctor) | app_check | doctor | без ключей (18.11) | --json |

@@ -146,6 +146,7 @@ def main():
     p9.add_argument("--input", required=True)
     p9.add_argument("--days", type=int, default=30)
     p9.add_argument("--move", action="store_true")
+    p9.add_argument("--dest", help="хранилище вместо archive/backups")
 
     p10 = sub.add_parser("moc", help="MOC-заметки персонажей для Obsidian")
     p10.add_argument("--input", required=True)
@@ -546,7 +547,8 @@ def main():
         from tools import backup_archive
         sys.exit(backup_archive.main(
             ["--input", args.input, "--days", str(args.days),
-             *(["--move"] if args.move else [])]))
+             *( ["--move"] if args.move else []),
+             *( ["--dest", args.dest] if args.dest else [])]))
     elif args.cmd == "moc":
         sys.path.insert(0, str(here))
         from tools import moc_builder

@@ -8,6 +8,10 @@ textools/archive/backups/<имя-источника>/ с сохранением 
 структуры. Ничего не перезаписывается: при конфликте имён добавляется
 суффикс времени.
 
+--dest переопределяет хранилище (по умолчанию archive/backups репо):
+нужно прогонам на временных копиях (смоук), чтобы не тащить бэкапы
+копии в настоящий архив (14.12, TD-14).
+
 Использование:
   python backup_archive.py --input <папка>                  — обзор
   python backup_archive.py --input <папка> --days 30 --move — перенести
@@ -63,13 +67,15 @@ def _unique(dest):
     return candidate
 
 
-def run(input_path, days=30, move=False):
+def run(input_path, days=30, move=False, dest=None):
     if tp.stop_requested():
         return 0
+    archive_root = Path(dest) if dest else ARCHIVE_ROOT
     old = collect_old(input_path, days)
     root = Path(input_path)
     print(f"РЕЖИМ: {'ПЕРЕНОС В АРХИВ' if move else 'ТОЛЬКО ОБЗОР'}")
-    print(f"Бэкапов старше {days} дн.: {len(old)} (хранилище: {ARCHIVE_ROOT})")
+    print(f"Бэкапов старше {days} дн.: {len(old)} "
+          f"(хранилище: {archive_root})")
     src_name = root.name or "vault"
     for f, age in old[:40]:
         print(f"  [{age:>6} дн.] {f}")
@@ -92,7 +98,7 @@ def run(input_path, days=30, move=False):
         # .bak лежит рядом с оригиналом; снимки — внутри md_replace_backups
         if root.is_file():
             rel = Path(f.name)
-        dest = _unique(ARCHIVE_ROOT / src_name / rel)
+        dest = _unique(archive_root / src_name / rel)
         dest.parent.mkdir(parents=True, exist_ok=True)
         try:
             shutil.move(str(f), str(dest))  # перенос, не удаление
@@ -115,8 +121,12 @@ def main(argv=None):
                     help="возраст в днях (по умолчанию 30)")
     ap.add_argument("--move", action="store_true",
                     help="перенести в архив (иначе только обзор)")
+    ap.add_argument("--dest",
+                    help="хранилище вместо archive/backups (для временных "
+                         "копий — смоук и прогоны на песочнице)")
     args = ap.parse_args(argv)
-    return run(args.input, days=args.days, move=args.move)
+    return run(args.input, days=args.days, move=args.move,
+               dest=args.dest)
 
 
 if __name__ == "__main__":

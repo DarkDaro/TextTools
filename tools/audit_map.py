@@ -8,6 +8,10 @@
    игнорируются — это ключи, не команды);
 3. каждый движок, вызываемый из GUI (run_internal/tool_cmd в
    tabs_*.py), существует как файл, умеет main() и упомянут в карте.
+4. (14.12, TD-13) флаги аргументов GUI-вызовов: каждый литеральный
+   "--x" в вызове run_internal/tool_cmd должен быть объявлен
+   argparse в файле движка. Вызовы с переменными (не литералы)
+   пропускаются; движок без argparse не проверяется.
 
 Плюс грубые ловушки «молчаливых поломок»: command=None у кнопок,
 except/pass вокруг колбэков (инвентарь — выводится списком, решение
@@ -16,6 +20,7 @@ except/pass вокруг колбэков (инвентарь — выводит
 Запуск:  python tools/audit_map.py
 Код 0 — проблем нет, 1 — есть. Подробности метода: docs/AUDIT_METHOD.md
 """
+import ast
 import re
 import sys
 from pathlib import Path
@@ -118,6 +123,78 @@ if m:
                           m.group(1)):
         if not (REPO / mm.group(2) / mm.group(3)).exists():
             problems.append(f"tool_cmd: '{mm.group(1)}' → файл не существует")
+
+# --- 4f. TD-13 (14.12): флаги GUI-вызовов ↔ argparse движков ---
+# Каждый литеральный "--x" внутри вызова run_internal/tool_cmd обязан
+# быть объявлен add_argument в файле движка. Переменные-списки
+# (run_internal("mod", args)) и движки без argparse не проверяются.
+
+def _declared_flags(path):
+    """Флаги, объявленные add_argument в файле; None — argparse нет."""
+    try:
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+    except SyntaxError:
+        return None
+    flags = set()
+    for node in ast.walk(tree):
+        if (isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Attribute)
+                and node.func.attr == "add_argument"):
+            for a in node.args:
+                if (isinstance(a, ast.Constant)
+                        and isinstance(a.value, str)
+                        and a.value.startswith("--")):
+                    flags.add(a.value)
+    return flags or None
+
+checked_sites = 0
+for tab in GUI_FILES:
+    p = REPO / tab
+    if not p.exists():
+        continue
+    try:
+        tree = ast.parse(p.read_text(encoding="utf-8"))
+    except SyntaxError:
+        continue
+    for node in ast.walk(tree):
+        if not (isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Name)
+                and node.func.id in ("run_internal", "tool_cmd")):
+            continue
+        if not (node.args and isinstance(node.args[0], ast.Constant)
+                and isinstance(node.args[0].value, str)):
+            continue
+        mod = node.args[0].value
+        lit_flags = [a.value for a in ast.walk(node)
+                     if isinstance(a, ast.Constant)
+                     and isinstance(a.value, str)
+                     and a.value.startswith("--")]
+        if not lit_flags:
+            continue
+        eng = None
+        for cand in (REPO / "tools" / f"{mod}.py",
+                     REPO / "core" / f"{mod}.py"):
+            if cand.exists():
+                eng = cand
+                break
+        if eng is None:
+            m = re.search(rf'"{mod}": HERE / "([^"]+)" / "([^"]+)"', gw)
+            if m:
+                cand = REPO / m.group(1) / m.group(2)
+                if cand.exists():
+                    eng = cand
+        if eng is None:
+            continue  # существование файла уже проверено в 4c/4d
+        declared = _declared_flags(eng)
+        if declared is None:
+            continue  # движок без argparse — сверять не с чем
+        checked_sites += 1
+        for f in lit_flags:
+            if f not in declared:
+                problems.append(
+                    f"{tab}: {node.func.id}('{mod}') передаёт {f}, "
+                    f"но в {eng.name} такой флаг не объявлен")
+print(f"Флаги GUI-вызовов сверены с argparse: {checked_sites} сайтов")
 
 # --- 4e. грубые ловушки молчаливых поломок ---
 silent = []
