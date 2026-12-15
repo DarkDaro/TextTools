@@ -8,7 +8,7 @@
   1. статика: audit_map (CLI↔GUI↔движки), audit_buttons (канал
      отклика у каждой command=), audit_keys (справочник конфига),
      log_audit (записи журнала: ключи i18n, \n, теги);
-  2. базелин: pytest test (с дисплем 402, без — 401+1 skipped);
+  2. базелин: pytest test (с дисплем 406, без — 405+1 skipped);
   3. живые сценарии: 10 корневых test_*.py (настройки, помодоро,
      меню, fit, smoke, stale-guard, пресеты, прямой запуск…);
   4. клик-приёмка: tools/acceptance_click.py — все кнопки с
