@@ -252,7 +252,7 @@ def main(argv=None):
                     help="реально править (с .bak)")
     ap.add_argument("--symbols", default="",
                     help="символы-разделители (по умолчанию «{}»)".format(
-                        DEFAULT_SYMBOLS))
+                        DEFAULT_SYMBOLS).replace("%", "%%"))
     ap.add_argument("--min-run", type=int, default=3,
                     help="минимальная серия символов (по умолчанию 3)")
     ap.add_argument("--max-blank", type=int, default=1,

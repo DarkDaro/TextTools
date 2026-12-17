@@ -1,5 +1,11 @@
 # Список изменений
 
+## 18.12.2026: аудит 18.12 — правки
+
+- **`separators` на Python 3.14**: экранирован `%` в help `--symbols`
+  (`tools/separator_clean.py`) — `argparse` 3.14 падал на
+  «badly formed help string»; `pytest` 406 passed.
+
 ## 04.12.2026: проверка пассивного залога ru/en — версия 1.12.0
 
 Заход №1 ROADMAP добрался до кода: подсветка кандидатов пассива —
@@ -768,4 +774,3 @@ README (рус/англ), STATUS.
 
 Старые записи (версии 1.0.x–1.7.3, октябрь–начало ноября) — в
 [docs/CHANGELOG_ARCHIVE.md](docs/CHANGELOG_ARCHIVE.md).
-
