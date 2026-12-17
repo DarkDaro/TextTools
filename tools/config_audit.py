@@ -29,7 +29,9 @@ sys.path.insert(0, str(HERE))
 # ключи без поля интерфейса: переключатели тем/языков/пресета,
 # состояние таймера «Помодоро», шрифт журнала
 RUNTIME_KEYS = {"theme", "text_lang", "ui_lang", "script_preset",
-                "pomo.stats", "ui.log_font"}
+                "pomo.stats", "ui.log_font",
+                # 18.12: состояние окна/история путей — тоже не поля
+                "gui.path_history", "ui.geometry", "ui.last_tab"}
 
 
 def collect_field_keys(app):
@@ -49,14 +51,21 @@ def collect_field_keys(app):
 
 
 def main():
+    if "--help" in sys.argv[1:] or "-h" in sys.argv[1:]:
+        print(__doc__)
+        return 0
     from importlib.machinery import SourceFileLoader
     import importlib.util
+    import gui_config
     loader = SourceFileLoader("gui_ctk", str(HERE / "gui_ctk.pyw"))
     spec = importlib.util.spec_from_loader("gui_ctk", loader)
     gui_ctk = importlib.util.module_from_spec(spec)
     sys.modules["gui_ctk"] = gui_ctk
     loader.exec_module(gui_ctk)
 
+    # 18.12: конфиг пользователя не должен меняться от аудита
+    cfg_file = gui_config.CONFIG_FILE
+    cfg_bytes = cfg_file.read_bytes() if cfg_file.exists() else None
     app = gui_ctk.App()
     try:
         app.update()
@@ -65,7 +74,15 @@ def main():
             app.update()
         fields = collect_field_keys(app)
     finally:
-        app.destroy()
+        try:
+            app.destroy()
+        finally:
+            if cfg_bytes is not None:
+                cfg_file.write_bytes(cfg_bytes)
+            else:
+                cfg_file.unlink(missing_ok=True)
+            # не reset(): он оставил бы пустой кэш и затёр файл
+            gui_config._config = None
 
     example_path = HERE / "gui_config.example.json"
     example = json.loads(example_path.read_text(encoding="utf-8"))
