@@ -10,6 +10,9 @@
 - **Hotkey-тесты**: `test_gui_smoke` и `test_pomodoro_gui` ставят
   `focus_force()` перед `event_generate` — на Windows без фокуса
   Ctrl+N не доходил (ложные провалы, клавиши исправны).
+- **Тесты Windows**: stale-guard сравнивает элементы argv, а не
+  `repr` списка с удвоенными слэшами; `doctor --gui` больше не
+  пропускается на Windows (условие как у `gui_gate`).
 
 ## 04.12.2026: проверка пассивного залога ru/en — версия 1.12.0
 

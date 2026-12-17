@@ -103,7 +103,7 @@ def test_selftest_spawn_fail(monkeypatch):
     assert "запуск не удался" in detail
 
 
-@pytest.mark.skipif(not os.environ.get("DISPLAY"),
+@pytest.mark.skipif(sys.platform != "win32" and not os.environ.get("DISPLAY"),
                     reason="живое окно: нужен дисплей (локально, не CI)")
 def test_doctor_gui_live():
     """Полный doctor --gui на живом окне: 0 провалов."""

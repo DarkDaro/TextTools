@@ -47,6 +47,16 @@ def _runs_guard():
     except SystemExit:
         return False
 
+
+def _launched(copy):
+    """Первый аргумент Popen — список; на Windows repr списка удваивает
+    обратные слэши, поэтому сравниваем элементы, а не str(list)."""
+    for call in calls["popen"]:
+        args = call if isinstance(call, (list, tuple)) else ()
+        if any(str(copy) in str(x) for x in args):
+            return True
+    return False
+
 ok = fail = 0
 def check(name, cond):
     global ok, fail
@@ -92,7 +102,7 @@ except SystemExit:
 check("каноническая новее — программа выходит", exited)
 check("каноническая новее — показан диалог", calls["info"] == 1)
 check("каноническая новее — запущена свежая копия",
-      bool(calls["popen"]) and str(c6) in str(calls["popen"][0]))
+      _launched(c6))
 
 # [7] версия канонической не парсится — молчит (не ломать запуск)
 calls["info"] = 0
@@ -113,7 +123,7 @@ try:
 except SystemExit:
     exited = True
 check("BOM + кавычки в маркере — эстафета работает",
-      exited and bool(calls["popen"]) and str(c8) in str(calls["popen"][0]))
+      exited and _launched(c8))
 
 if old_appdata is None:
     os.environ.pop("APPDATA", None)
