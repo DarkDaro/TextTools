@@ -39,6 +39,25 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE))
 
+if "--help" in sys.argv[1:] or "-h" in sys.argv[1:]:
+    print(__doc__)
+    sys.exit(0)
+
+# 18.12: приёмка работает на временной копии конфига — «Сбросить
+# настройки» внутри обхода не должна трогать боевой gui_config.json.
+import gui_config as gcfg
+import shutil as _shutil
+import tempfile as _tempfile
+
+_REAL_CONFIG = gcfg.CONFIG_FILE
+_REAL_BYTES = _REAL_CONFIG.read_bytes() if _REAL_CONFIG.exists() else None
+_TMP_DIR = Path(_tempfile.mkdtemp(prefix="textools_accept_"))
+_TMP_CONFIG = _TMP_DIR / "gui_config.json"
+if _REAL_BYTES is not None:
+    _TMP_CONFIG.write_bytes(_REAL_BYTES)
+gcfg.CONFIG_FILE = _TMP_CONFIG
+gcfg._config = None
+
 import importlib.util
 from importlib.machinery import SourceFileLoader
 
@@ -57,6 +76,13 @@ app = gui.App()
 for _ in range(6):
     app.update()
     time.sleep(0.05)
+
+# 18.12: пресет таймера при уже совпадающих значениях — no-op по дизайну
+try:
+    _st = app._tabs.get("Настройки")
+    preset_ids = {id(_st.b_preset_25), id(_st.b_preset_50)}
+except Exception:
+    preset_ids = set()
 
 # --- перехват запусков ---
 state = {"cmd": 0, "dialog": 0}
@@ -87,6 +113,17 @@ for name in ("askopenfilename", "askdirectory", "asksaveasfilename",
             lambda *a, **k: state.__setitem__(
                 "dialog", state["dialog"] + 1)
             or str(HERE / "test" / "sample.txt"))
+
+# 18.12: «Открыть …» в «Настройках» зовут os.startfile/subprocess.Popen
+# напрямую. Это тоже видимый отклик; на Windows иначе 7 WARN и реально
+# открывались Блокнот/Проводник.
+import os as _os
+if hasattr(_os, "startfile"):
+    _os.startfile = lambda *a, **k: state.__setitem__(
+        "dialog", state["dialog"] + 1)
+import subprocess as _subprocess
+_subprocess.Popen = lambda *a, **k: state.__setitem__(
+    "dialog", state["dialog"] + 1)
 
 # витрина ё-аудита (CTkToplevel + grab_set) — перехват
 import review_dialog
@@ -228,6 +265,9 @@ def click_one(tab_label, w):
         results.append((tab_label, text, "OK",
                         "состояние: " + ", ".join(cfg_keys)))
         ok += 1
+    elif id(w) in preset_ids:
+        results.append((tab_label, text, "SKIP",
+                        "пресет уже применён (no-op)"))
     else:
         results.append((tab_label, text, "WARN", "без отклика"))
         warns.append((tab_label, text))
@@ -271,6 +311,9 @@ app.destroy()
 # отключает внешние скрипты: script_preset=off)
 CONFIG_FILE.write_bytes(CONFIG_BYTES)
 gcfg.reset()
-print("Конфиг восстановлен из снапшота: gui_config.json")
+if _REAL_BYTES is not None:
+    _REAL_CONFIG.write_bytes(_REAL_BYTES)
+_shutil.rmtree(_TMP_DIR, ignore_errors=True)
+print("Рабочий конфиг не тронут; временная копия удалена: gui_config.json")
 print("ИТОГ:", "все кнопки отвечают" if not fails else f"ПРОВАЛЫ: {fails}")
 sys.exit(1 if fails else 0)

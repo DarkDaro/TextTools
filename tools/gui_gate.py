@@ -93,6 +93,9 @@ def run_step(name, cmd, timeout):
 
 
 def main():
+    if "--help" in sys.argv[1:] or "-h" in sys.argv[1:]:
+        print(__doc__)
+        return 0
     fast = "--fast" in sys.argv
     need_display = not fast  # сценарии и приёмка требуют дисплей
     if need_display and sys.platform != "win32" and not os.environ.get("DISPLAY"):

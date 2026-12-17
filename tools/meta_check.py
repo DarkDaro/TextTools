@@ -219,6 +219,9 @@ def run_checks():
 
 
 def main(opts=None):
+    if "--help" in sys.argv[1:] or "-h" in sys.argv[1:]:
+        print(__doc__)
+        return 0
     failures, lines = run_checks()
     for line in lines:
         print(line)

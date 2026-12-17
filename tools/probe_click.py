@@ -31,6 +31,9 @@ HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE))
 
 args = sys.argv[1:]
+if "--help" in args or "-h" in args:
+    print(__doc__)
+    sys.exit(0)
 
 
 def arg_value(name):
