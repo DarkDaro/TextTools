@@ -163,9 +163,10 @@ CLI-имени, каждый GUI-вызов упомянут, пути tool_cmd 
 Результат: 38 имён CLI, 31 движок GUI, 38 строк-карточек —
 расхождений нет; пассив добавлен в обе секции (Писателям) одним
 проходом. Живой клик по каждой кнопке — `python
-tools/acceptance_click.py`: 201 кнопка, FAIL 0, WARN 7 (осознанные
-смены состояния), SKIP 45 («▾»-истории путей, tk_popup). Отчёт —
-docs/AUDIT_2026-12-04.md, метод — docs/AUDIT_METHOD.md.
+tools/acceptance_click.py`: 201 кнопка, FAIL 0, WARN 0 (18.12, Windows,
+дефолтный конфиг: OK 152, SKIP 49; Linux/Xvfb 04.12 — OK 155, SKIP 46).
+Отчёт — docs/AUDIT_2026-12-04.md и docs/AUDIT_2026-12-18_HANDOFF.md,
+метод — docs/AUDIT_METHOD.md.
 
 ## Словари проекта (YAML, 30.11)
 
@@ -187,4 +188,3 @@ docs/AUDIT_2026-12-04.md, метод — docs/AUDIT_METHOD.md.
 | Антирешимость | data/resolve_db.yaml | antiresolve | правится сам файл (правила) |
 | Антипафос | data/pathos_db.yaml | antiresolve | правится сам файл (правила) |
 | Алерты имён | data/name_alerts.yaml | name_check | правится сам файл |
-

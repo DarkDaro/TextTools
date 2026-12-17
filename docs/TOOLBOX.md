@@ -37,6 +37,7 @@
 | `tools/acceptance_click.py` | полный клик-обход всех кнопок при выпуске; классификация OK/WARN/SKIP/FAIL; конфиг восстанавливается после прогона | `xvfb-run -a python tools/acceptance_click.py` |
 | `tools/probe_click.py` | точечный зонд одной кнопки при разборе: команды/диалоги/журнал/дельта конфига/stderr | `python tools/probe_click.py --tab Настройки --button Русский` |
 | `tools/log_audit.py --live` | живой рендер: каждый ключ журнала выводится в реальное окно (строка появилась, без сырого ключа и скобок), покраска тегов, авто-тег «> …» | `python tools/log_audit.py --live` |
+| `tools/config_audit.py` | справочник ключей `gui_config.example.json` ↔ живые поля окна; конфиг восстанавливается байт-в-байт | `python tools/config_audit.py` |
 | `tools/gui_gate.py` | весь гейт GUI одним прогоном: статика (audit_map/buttons/keys/log_audit) → pytest → 10 корневых сценариев → рендер журнала → клик-приёмка; конфиг снапшотится и восстанавливается; коды 0/1/2 | `python tools/gui_gate.py` (дисплей; `--fast` — без живого слоя) |
 | `test_gui_buttons.py` | геометрия окна: перекрытия, обрезанные подписи, мёртвые `command` | `python test_gui_buttons.py` (дисплей) |
 | корневые `test_*.py` | 10 сценарных прогонов (настройки, помодоро, меню, stale-guard, прямой запуск…) | напрямую, не pytest |

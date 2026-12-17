@@ -24,6 +24,9 @@
   значениях — SKIP (no-op); Windows-прогон: WARN 0.
 - **Служебные скрипты**: `gui_gate`, `acceptance_click`, `probe_click`,
   `meta_check`, `config_audit` понимают `--help` и не запускают работу.
+- **Метафайлы**: `AGENTS_HANDOFF.md` помечен архивом; STATUS, карта
+  CLI↔GUI и TOOLBOX актуализированы; список идей —
+  docs/PROPOSALS_2026-12-18.md.
 
 ## 04.12.2026: проверка пассивного залога ru/en — версия 1.12.0
 
