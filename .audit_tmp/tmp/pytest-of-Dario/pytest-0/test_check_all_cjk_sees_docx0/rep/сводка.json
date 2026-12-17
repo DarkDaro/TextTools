@@ -1,0 +1,68 @@
+{
+  "tool": "check-all",
+  "input": "C:\\AgentLetta\\python-projects\\textools\\.audit_tmp\\tmp\\pytest-of-Dario\\pytest-0\\test_check_all_cjk_sees_docx0",
+  "serious": true,
+  "checks": {
+    "obsidian-check": {
+      "tool": "obsidian-check",
+      "input": "C:\\AgentLetta\\python-projects\\textools\\.audit_tmp\\tmp\\pytest-of-Dario\\pytest-0\\test_check_all_cjk_sees_docx0",
+      "files": 1,
+      "stopped": false,
+      "fixed_files": 0,
+      "counts": {},
+      "findings": []
+    },
+    "cjk": {
+      "root": "C:\\AgentLetta\\python-projects\\textools\\.audit_tmp\\tmp\\pytest-of-Dario\\pytest-0\\test_check_all_cjk_sees_docx0",
+      "scanned": 2,
+      "total": 1,
+      "files": 1,
+      "stopped": false,
+      "results": {
+        "глава.docx": [
+          {
+            "line": 1,
+            "column": 18,
+            "char": "测",
+            "codepoints": "U+6D4B",
+            "range": "Китайские иероглифы (CJK Unified)",
+            "context": "Мусор от модели: 测试"
+          }
+        ]
+      }
+    },
+    "integrity": {
+      "tool": "integrity",
+      "input": "C:\\AgentLetta\\python-projects\\textools\\.audit_tmp\\tmp\\pytest-of-Dario\\pytest-0\\test_check_all_cjk_sees_docx0",
+      "files": 1,
+      "problems": []
+    },
+    "merge-finder": {
+      "tool": "merge-finder",
+      "input": "C:\\AgentLetta\\python-projects\\textools\\.audit_tmp\\tmp\\pytest-of-Dario\\pytest-0\\test_check_all_cjk_sees_docx0",
+      "notes": 2,
+      "dup_content": [],
+      "dup_names": [],
+      "near": []
+    },
+    "phrase-check": {
+      "tool": "phrase-check",
+      "input": "C:\\AgentLetta\\python-projects\\textools\\.audit_tmp\\tmp\\pytest-of-Dario\\pytest-0\\test_check_all_cjk_sees_docx0",
+      "files": 2,
+      "phrases": 60,
+      "total": 0,
+      "hits": {}
+    },
+    "antiresolve": {
+      "файлов": 2,
+      "не_читается": 0,
+      "всего": 0,
+      "hard": 0,
+      "soft": 0,
+      "по_категориям": {},
+      "зачистка": null,
+      "осталось": null,
+      "лог": "C:\\AgentLetta\\python-projects\\textools\\.audit_tmp\\tmp\\tmpfmfjz5jc\\antiresolve.log"
+    }
+  }
+}

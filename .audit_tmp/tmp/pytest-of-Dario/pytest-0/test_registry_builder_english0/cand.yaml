@@ -1,0 +1,10 @@
+- имя: john
+  формы: [john]
+  встречается: 2
+- имя: blackthorn
+  формы: [blackthorn]
+  встречается: 2
+- имя: john blackthorn
+  формы: [john blackthorn]
+  пар: 2
+  составное: true

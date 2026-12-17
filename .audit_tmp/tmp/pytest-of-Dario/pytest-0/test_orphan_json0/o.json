@@ -1,0 +1,8 @@
+{
+  "tool": "orphan-finder",
+  "input": "C:\\AgentLetta\\python-projects\\textools\\.audit_tmp\\tmp\\pytest-of-Dario\\pytest-0\\test_orphan_json0",
+  "notes": 1,
+  "orphans": [
+    "одиночка.md"
+  ]
+}

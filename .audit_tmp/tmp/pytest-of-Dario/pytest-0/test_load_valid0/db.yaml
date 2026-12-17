@@ -1,0 +1,8 @@
+rules:
+  - cat: решимость
+    level: hard
+    re: '\bрешимост\w*'
+    hint: "действие вместо оценки"
+  - cat: надежда
+    level: soft
+    word: надежда

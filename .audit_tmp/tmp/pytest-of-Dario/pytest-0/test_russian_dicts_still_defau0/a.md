@@ -1,0 +1,1 @@
+With grim determination she left.

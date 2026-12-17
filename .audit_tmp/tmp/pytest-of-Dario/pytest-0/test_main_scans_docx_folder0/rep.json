@@ -1,0 +1,19 @@
+{
+  "root": "C:\\AgentLetta\\python-projects\\textools\\.audit_tmp\\tmp\\pytest-of-Dario\\pytest-0\\test_main_scans_docx_folder0",
+  "scanned": 2,
+  "total": 1,
+  "files": 1,
+  "stopped": false,
+  "results": {
+    "а.docx": [
+      {
+        "line": 1,
+        "column": 7,
+        "char": "测",
+        "codepoints": "U+6D4B",
+        "range": "Китайские иероглифы (CJK Unified)",
+        "context": "текст 测试"
+      }
+    ]
+  }
+}

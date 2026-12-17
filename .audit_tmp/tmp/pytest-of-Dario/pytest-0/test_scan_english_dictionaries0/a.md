@@ -1,0 +1,1 @@
+With grim determination she faced the enemy. Fire danced in her eyes. She overcame her fear and stepped forward.

@@ -1,0 +1,4 @@
+rules:
+  - cat: a
+    level: strict
+    re: 'x'

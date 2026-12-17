@@ -1,0 +1,3 @@
+rules:
+  - cat: a
+    re: '(unclosed'

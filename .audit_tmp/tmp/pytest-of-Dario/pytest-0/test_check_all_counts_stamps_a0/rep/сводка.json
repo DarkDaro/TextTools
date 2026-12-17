@@ -1,0 +1,65 @@
+{
+  "tool": "check-all",
+  "input": "C:\\AgentLetta\\python-projects\\textools\\.audit_tmp\\tmp\\pytest-of-Dario\\pytest-0\\test_check_all_counts_stamps_a0",
+  "serious": false,
+  "checks": {
+    "obsidian-check": {
+      "tool": "obsidian-check",
+      "input": "C:\\AgentLetta\\python-projects\\textools\\.audit_tmp\\tmp\\pytest-of-Dario\\pytest-0\\test_check_all_counts_stamps_a0",
+      "files": 1,
+      "stopped": false,
+      "fixed_files": 0,
+      "counts": {},
+      "findings": []
+    },
+    "cjk": {
+      "root": "C:\\AgentLetta\\python-projects\\textools\\.audit_tmp\\tmp\\pytest-of-Dario\\pytest-0\\test_check_all_counts_stamps_a0",
+      "scanned": 1,
+      "stopped": false,
+      "results": {}
+    },
+    "integrity": {
+      "tool": "integrity",
+      "input": "C:\\AgentLetta\\python-projects\\textools\\.audit_tmp\\tmp\\pytest-of-Dario\\pytest-0\\test_check_all_counts_stamps_a0",
+      "files": 1,
+      "problems": []
+    },
+    "merge-finder": {
+      "tool": "merge-finder",
+      "input": "C:\\AgentLetta\\python-projects\\textools\\.audit_tmp\\tmp\\pytest-of-Dario\\pytest-0\\test_check_all_counts_stamps_a0",
+      "notes": 1,
+      "dup_content": [],
+      "dup_names": [],
+      "near": []
+    },
+    "phrase-check": {
+      "tool": "phrase-check",
+      "input": "C:\\AgentLetta\\python-projects\\textools\\.audit_tmp\\tmp\\pytest-of-Dario\\pytest-0\\test_check_all_counts_stamps_a0",
+      "files": 1,
+      "phrases": 60,
+      "total": 1,
+      "hits": {
+        "стоит отметить, что": [
+          {
+            "file": "C:\\AgentLetta\\python-projects\\textools\\.audit_tmp\\tmp\\pytest-of-Dario\\pytest-0\\test_check_all_counts_stamps_a0\\ок.md",
+            "count": 1
+          }
+        ]
+      }
+    },
+    "antiresolve": {
+      "файлов": 1,
+      "не_читается": 0,
+      "всего": 2,
+      "hard": 2,
+      "soft": 0,
+      "по_категориям": {
+        "превозмогание/hard": 1,
+        "решимость/hard": 1
+      },
+      "зачистка": null,
+      "осталось": null,
+      "лог": "C:\\AgentLetta\\python-projects\\textools\\.audit_tmp\\tmp\\tmp2pqwk2s7\\antiresolve.log"
+    }
+  }
+}
