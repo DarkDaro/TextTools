@@ -1,5 +1,9 @@
 # Python
 __pycache__/
+# pytest
+.pytest_cache/
+_pytest/
+pytest-cache-files-*/
 *.py[cod]
 .venv/
 .audit_tmp/
