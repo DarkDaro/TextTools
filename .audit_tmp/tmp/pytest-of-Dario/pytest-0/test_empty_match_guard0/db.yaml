@@ -1,3 +1,0 @@
-rules:
-  - cat: a
-    re: 'x?'

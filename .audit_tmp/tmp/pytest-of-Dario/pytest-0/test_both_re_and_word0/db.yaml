@@ -1,4 +1,0 @@
-rules:
-  - cat: a
-    re: 'x'
-    word: y

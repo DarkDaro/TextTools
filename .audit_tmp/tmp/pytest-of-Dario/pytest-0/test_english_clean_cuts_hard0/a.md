@@ -1,1 +1,0 @@
-She stood. She left.

@@ -1,1 +1,0 @@
-The captain called John Blackthorn over. The door closed behind John Blackthorn.

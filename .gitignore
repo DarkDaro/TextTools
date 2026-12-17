@@ -2,6 +2,7 @@
 __pycache__/
 *.py[cod]
 .venv/
+.audit_tmp/
 
 # Локальные тестовые материалы и архив
 #archive/
