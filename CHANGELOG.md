@@ -5,6 +5,8 @@
 - **`separators` на Python 3.14**: экранирован `%` в help `--symbols`
   (`tools/separator_clean.py`) — `argparse` 3.14 падал на
   «badly formed help string»; `pytest` 406 passed.
+- **`test_broken_links_md`**: заметка `_A.md` сортируется первой и на
+  Windows, и на POSIX — `--limit=1` снова проверяет disk fallback.
 
 ## 04.12.2026: проверка пассивного залога ru/en — версия 1.12.0
 

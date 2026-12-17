@@ -26,7 +26,9 @@ def _make_vault(tmp_path):
     (tmp_path / "под").mkdir()
     (tmp_path / "под" / "Отн.md").write_text(
         "[вверх](../Сцены/Внутренняя.md)\n", encoding="utf-8")
-    a = tmp_path / "A.md"
+    # 18.12: имя обязано сортироваться первым и на Windows (без учёта
+    # регистра), и на POSIX: иначе --limit=1 берёт другую заметку.
+    a = tmp_path / "_A.md"
     a.write_text(
         "[есть](Б.md)\n"
         "[нет](Отсутствует.md)\n"
