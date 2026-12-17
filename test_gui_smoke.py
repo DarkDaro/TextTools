@@ -93,12 +93,27 @@ def main():
               for c in calls))
 
     # горячие клавиши: журнал — восьмая вкладка (23.11: + «Помодоро»)
-    app.event_generate("<Control-Key-8>")
+    # 18.12: на Windows событие доходит только после фокуса окна
+    app._goto_tab("Писателям")
     app.update()
+    app.focus_force()
+    app.update()
+    for _ in range(3):
+        app.event_generate("<Control-Key-8>")
+        app.update()
+        time.sleep(0.05)
+        if app._current_tab == gui_ctk.LOG_TAB:
+            break
     check("Ctrl+8 → журнал",
           app._current_tab == gui_ctk.LOG_TAB, app._current_tab)
-    app.event_generate("<Control-Key-1>")
+    app.focus_force()
     app.update()
+    for _ in range(3):
+        app.event_generate("<Control-Key-1>")
+        app.update()
+        time.sleep(0.05)
+        if app._current_tab == "Писателям":
+            break
     check("Ctrl+1 → «Писателям»",
           app._current_tab == "Писателям", app._current_tab)
 

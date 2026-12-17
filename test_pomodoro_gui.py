@@ -216,8 +216,14 @@ def main():
         # горячая клавиша: «Помодоро» — шестая вкладка
         app._goto_tab("Писателям")
         app.update()
-        app.event_generate("<Control-Key-6>")
+        app.focus_force()
         app.update()
+        for _ in range(3):
+            app.event_generate("<Control-Key-6>")
+            app.update()
+            time.sleep(0.05)
+            if app._current_tab == "Помодоро":
+                break
         check("Ctrl+6 → «Помодоро»",
               app._current_tab == "Помодоро", app._current_tab)
 

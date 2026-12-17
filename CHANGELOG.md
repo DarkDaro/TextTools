@@ -7,6 +7,9 @@
   «badly formed help string»; `pytest` 406 passed.
 - **`test_broken_links_md`**: заметка `_A.md` сортируется первой и на
   Windows, и на POSIX — `--limit=1` снова проверяет disk fallback.
+- **Hotkey-тесты**: `test_gui_smoke` и `test_pomodoro_gui` ставят
+  `focus_force()` перед `event_generate` — на Windows без фокуса
+  Ctrl+N не доходил (ложные провалы, клавиши исправны).
 
 ## 04.12.2026: проверка пассивного залога ru/en — версия 1.12.0
 
