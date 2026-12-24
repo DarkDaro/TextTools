@@ -22,10 +22,20 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+# 24.12: тест пишет в собственный временный конфиг (TEXTOOLS_CONFIG),
+# а не в боевой gui_config.json — сбой посреди прогона не оставит
+# пользователя с чужими настройками
+import shutil  # noqa: E402
+import tempfile  # noqa: E402
+
+_TMP_CFG_DIR = Path(tempfile.mkdtemp(prefix="tt_settings_"))
+if not os.environ.get("TEXTOOLS_CONFIG"):
+    os.environ["TEXTOOLS_CONFIG"] = str(_TMP_CFG_DIR / "gui_config.json")
+
 import gui_config  # noqa: E402
 import widgets_ctk  # noqa: E402
 
-CONFIG_FILE = HERE / "gui_config.json"
+CONFIG_FILE = gui_config.CONFIG_FILE
 
 
 def _load_gui_ctk():
@@ -50,9 +60,6 @@ def walk(w):
 def main():
     gui_ctk = _load_gui_ctk()
 
-    # сохранить настройки пользователя и вернуть их после проверки
-    backup = (CONFIG_FILE.read_text(encoding="utf-8")
-              if CONFIG_FILE.exists() else None)
     failures = []
     passed = 0
 
@@ -274,12 +281,10 @@ def main():
         check("ui_lang вернулся на русский",
               gui_config.CFG.get("ui_lang") == "ru")
     finally:
-        # вернуть настройки пользователя
-        if backup is not None:
-            CONFIG_FILE.write_text(backup, encoding="utf-8")
-        else:
-            CONFIG_FILE.unlink(missing_ok=True)
         gui_config.reset()
+        if os.environ.get("TEXTOOLS_CONFIG") == str(
+                _TMP_CFG_DIR / "gui_config.json"):
+            shutil.rmtree(_TMP_CFG_DIR, ignore_errors=True)
 
     print(f"\nИтого: ок {passed}, провал {len(failures)}")
     for f in failures:

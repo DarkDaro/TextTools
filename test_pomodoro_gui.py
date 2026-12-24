@@ -22,7 +22,10 @@
 """
 import importlib.util
 import json
+import os
+import shutil
 import sys
+import tempfile
 import time
 from importlib.machinery import SourceFileLoader
 from pathlib import Path
@@ -30,8 +33,13 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-import gui_config
-from gui_config import CONFIG_FILE
+# 24.12: собственный временный конфиг вместо боевого gui_config.json
+_TMP_CFG_DIR = Path(tempfile.mkdtemp(prefix="tt_pomo_"))
+if not os.environ.get("TEXTOOLS_CONFIG"):
+    os.environ["TEXTOOLS_CONFIG"] = str(_TMP_CFG_DIR / "gui_config.json")
+
+import gui_config  # noqa: E402
+from gui_config import CONFIG_FILE  # noqa: E402
 
 failures = []
 
@@ -60,7 +68,6 @@ def pump(app, seconds):
 
 
 def main():
-    backup = CONFIG_FILE.read_bytes() if CONFIG_FILE.exists() else None
     app = None
     try:
         gui_ctk = load_gui()
@@ -405,15 +412,15 @@ def main():
         traceback.print_exc()
         check("тест не упал с исключением", False, repr(e))
     finally:
-        if backup is not None:
-            CONFIG_FILE.write_bytes(backup)
-        elif CONFIG_FILE.exists():
-            CONFIG_FILE.unlink()
         if app is not None:
             try:
                 app.destroy()
             except Exception:
                 pass
+        gui_config.reset()
+        if os.environ.get("TEXTOOLS_CONFIG") == str(
+                _TMP_CFG_DIR / "gui_config.json"):
+            shutil.rmtree(_TMP_CFG_DIR, ignore_errors=True)
 
     print()
     print("ИТОГ:", "все проверки зелёные" if not failures

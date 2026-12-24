@@ -30,6 +30,18 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE))
 
+# 24.12: зонд работает на временной копии конфига — боевой файл не трогаем
+import os as _os  # noqa: E402
+import shutil as _shutil  # noqa: E402
+import tempfile as _tempfile  # noqa: E402
+
+_OWN_CFG = not _os.environ.get("TEXTOOLS_CONFIG")
+_TMP_CFG_DIR = Path(_tempfile.mkdtemp(prefix="tt_probe_"))
+if _OWN_CFG:
+    _os.environ["TEXTOOLS_CONFIG"] = str(_TMP_CFG_DIR / "gui_config.json")
+    import atexit
+    atexit.register(_shutil.rmtree, _TMP_CFG_DIR, True)
+
 args = sys.argv[1:]
 if "--help" in args or "-h" in args:
     print(__doc__)
@@ -113,7 +125,7 @@ import gui_config as gcfg
 import tkinter as tk
 
 CONFIG_FILE = gcfg.CONFIG_FILE
-CONFIG_BYTES = CONFIG_FILE.read_bytes()
+CONFIG_BYTES = CONFIG_FILE.read_bytes() if CONFIG_FILE.exists() else None
 
 
 def walk(w):
@@ -123,7 +135,10 @@ def walk(w):
 
 
 def restore_config():
-    CONFIG_FILE.write_bytes(CONFIG_BYTES)
+    if CONFIG_BYTES is not None:
+        CONFIG_FILE.write_bytes(CONFIG_BYTES)
+    elif CONFIG_FILE.exists():
+        CONFIG_FILE.unlink()
     gcfg.reload()
 
 

@@ -21,9 +21,14 @@ from pathlib import Path
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
 
-import customtkinter as ctk
+# 24.12: собственный временный конфиг вместо боевого gui_config.json
+_TMP_CFG_DIR = Path(tempfile.mkdtemp(prefix="tt_gui_"))
+if not os.environ.get("TEXTOOLS_CONFIG"):
+    os.environ["TEXTOOLS_CONFIG"] = str(_TMP_CFG_DIR / "gui_config.json")
 
-import gui_config
+import customtkinter as ctk  # noqa: E402
+
+import gui_config  # noqa: E402
 
 
 def _load_gui_ctk():
@@ -43,7 +48,7 @@ def _load_gui_ctk():
 # даже коллекция pytest. Грузим тем же способом, что и test_settings.
 gui_ctk = _load_gui_ctk()
 
-CONFIG = HERE / "gui_config.json"
+CONFIG = gui_config.CONFIG_FILE
 
 # 24.10: кнопки, которые запускают инструменты. Кликаем их, подменив
 # run_internal/run_cmd — реальные процессы и запись файлов не нужны.
@@ -110,8 +115,6 @@ def collect_buttons(w):
 
 
 def main():
-    global _config_bytes
-    _config_bytes = CONFIG.read_bytes() if CONFIG.exists() else None
     app = None
     scripts_root = None
     try:
@@ -922,9 +925,10 @@ def main():
                 app.destroy()
             except Exception:
                 pass
-        if _config_bytes is not None:
-            CONFIG.write_bytes(_config_bytes)
         gui_config.reset()
+        if os.environ.get("TEXTOOLS_CONFIG") == str(
+                _TMP_CFG_DIR / "gui_config.json"):
+            shutil.rmtree(_TMP_CFG_DIR, ignore_errors=True)
 
     print()
     if failures:
