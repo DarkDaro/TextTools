@@ -24,8 +24,9 @@
 Нужен дисплей (на Linux — Xvfb) и Pillow (только для снимка):
     pip install pillow
 
-Конфиг gui_config.json на время съёмки подменяется и восстанавливается;
-окно по очереди переключает вкладки, ничего не запускает и не пишет.
+Съёмка идёт на временной копии конфига (TEXTOOLS_CONFIG), боевой
+gui_config.json не трогается; окно по очереди переключает вкладки,
+ничего не запускает и не пишет.
 """
 from __future__ import annotations
 
@@ -41,8 +42,10 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-CONFIG_FILE = PROJECT_ROOT / "gui_config.json"
-BACKUP = Path("/tmp/gui_config.json.qa_shots.bak")
+# 24.12: съёмка идёт на временной копии конфига через TEXTOOLS_CONFIG —
+# боевой gui_config.json не трогаем (раньше подменяли его и клали бэкап
+# в /tmp: жёсткий путь и риск оставить чужие настройки при обрыве)
+_REAL_CONFIG = PROJECT_ROOT / "gui_config.json"
 
 # имя вкладки -> латинский слаг для имени файла
 SLUGS = {
@@ -86,11 +89,16 @@ def _pump(app, seconds=0.5):
 
 
 def _patch_config(fonts=None):
-    """Бэкап конфига + запись шрифтовых переопределений (для Xvfb)."""
-    shutil.copy2(CONFIG_FILE, BACKUP)
+    """Временный конфиг (TEXTOOLS_CONFIG) + шрифтовые переопределения.
+
+    Возвращает каталог временного конфига для уборки в finally."""
+    import tempfile
+    tmp_dir = Path(tempfile.mkdtemp(prefix="tt_qa_shots_"))
+    cfg_file = tmp_dir / "gui_config.json"
+    os.environ["TEXTOOLS_CONFIG"] = str(cfg_file)
     try:
-        cfg = (json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
-               if CONFIG_FILE.is_file() else {})
+        cfg = (json.loads(_REAL_CONFIG.read_text(encoding="utf-8"))
+               if _REAL_CONFIG.is_file() else {})
     except Exception:
         cfg = {}
     if fonts:
@@ -98,14 +106,9 @@ def _patch_config(fonts=None):
         cfg["ui.font_family"] = fam.strip()
         cfg["ui.mono_family"] = (mono or fam).strip() or fam.strip()
     cfg["remember_geometry"] = False
-    CONFIG_FILE.parent.mkdir(parents=True, exist_ok=True)
-    CONFIG_FILE.write_text(json.dumps(cfg, ensure_ascii=False, indent=2),
-                           encoding="utf-8")
-
-
-def _restore_config():
-    if BACKUP.is_file():
-        shutil.copy2(BACKUP, CONFIG_FILE)
+    cfg_file.write_text(json.dumps(cfg, ensure_ascii=False, indent=2),
+                        encoding="utf-8")
+    return tmp_dir
 
 
 def run_session(themes, scales, size, tabs, fonts, out_dir, xdisplay):
@@ -115,13 +118,14 @@ def run_session(themes, scales, size, tabs, fonts, out_dir, xdisplay):
     from collections import Counter
 
     import customtkinter as ctk
+    # конфиг подменяется ДО загрузки gui_ctk/gui_config
+    tmp_cfg_dir = _patch_config(fonts)
     gui = _load_gui()
 
     w, h = size
     out_dir.mkdir(parents=True, exist_ok=True)
     shots = []
 
-    _patch_config(fonts)
     try:
         app = None
         for scale in scales:
@@ -168,7 +172,7 @@ def run_session(themes, scales, size, tabs, fonts, out_dir, xdisplay):
         if app is not None:
             app.destroy()
     finally:
-        _restore_config()
+        shutil.rmtree(tmp_cfg_dir, ignore_errors=True)
     print(f"ГОТОВО: {len(shots)} снимков в {out_dir}")
     return 0
 

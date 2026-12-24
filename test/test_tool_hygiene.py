@@ -26,7 +26,8 @@ def _run_tool(args, tmp_path):
 def test_help_is_safe_and_does_not_touch_config(tmp_path):
     for script in ("tools/gui_gate.py", "tools/acceptance_click.py",
                    "tools/probe_click.py", "tools/config_audit.py",
-                   "tools/meta_check.py", "tools/log_audit.py"):
+                   "tools/meta_check.py", "tools/log_audit.py",
+                   "tools/qa_shots.py"):
         r, unchanged = _run_tool([script, "--help"], tmp_path)
         assert r.returncode == 0, (script, r.returncode, r.stderr)
         assert r.stdout.strip(), script
