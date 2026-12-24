@@ -46,6 +46,7 @@ STATIC = [
     ("audit_buttons (канал отклика command=)", [PY, "tools/audit_buttons.py"]),
     ("audit_keys (конфиг ↔ Cfg.get)", [PY, "tools/audit_keys.py"]),
     ("log_audit (записи журнала)", [PY, "tools/log_audit.py"]),
+    ("audit_loops (вечные циклы)", [PY, "tools/audit_loops.py"]),
 ]
 BASELINE = [
     ("pytest test (базелин)", [PY, "-m", "pytest", "test", "-q"]),
@@ -57,7 +58,7 @@ SCENARIOS = [
         "test_gui_buttons.py", "test_edit_menu.py",
         "test_pomodoro_gui.py", "test_settings.py",
         "test_stale_guard.py", "test_script_presets.py",
-        "test_launch_alias.py",
+        "test_launch_alias.py", "test_review_dialog.py",
     )
 ]
 ACCEPTANCE = [

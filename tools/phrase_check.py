@@ -344,6 +344,8 @@ def review(input_path, clean_map_path=None, limit=None):
             for ph, repl in items:
                 # 20.10: ё=е и в витрине — вхождения с «ё» не теряются
                 ph_low = norm_yo(ph.lower())
+                if not ph_low:
+                    continue  # 24.12: пустая фраза — find() не двигается
                 for i, ln in enumerate(lines, 1):
                     low = norm_yo(ln.lower())
                     start = 0

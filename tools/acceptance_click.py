@@ -75,6 +75,25 @@ def load_gui():
 
 gui = load_gui()
 app = gui.App()
+# 24.12: ошибки отложенных callback (after/trace) Tk отдаёт сюда, а не в
+# invoke() — ловим их и считаем провалом, иначе None-атрибуты в after
+# проходили мимо приёмки
+callback_errors = []
+
+
+def _record_callback_error(exc, val, tb):
+    import traceback
+    frames = traceback.extract_tb(tb)
+    where = ""
+    if frames:
+        last = frames[-1]
+        where = f" @ {Path(last.filename).name}:{last.lineno} {last.name}"
+    msg = f"{getattr(exc, '__name__', exc)}: {val}{where}"
+    if msg not in callback_errors:
+        callback_errors.append(msg)
+
+
+app.report_callback_exception = _record_callback_error
 for _ in range(6):
     app.update()
     time.sleep(0.05)
@@ -172,6 +191,7 @@ CONFIG_FILE = gcfg.CONFIG_FILE
 CONFIG_BYTES = CONFIG_FILE.read_bytes()
 
 CTkButton = gui.ctk.CTkButton
+CTkCheckBox = gui.ctk.CTkCheckBox
 CTkSegmentedButton = gui.ctk.CTkSegmentedButton
 
 
@@ -242,7 +262,11 @@ def click_one(tab_label, w):
     buf_err = io.StringIO()
     try:
         with contextlib.redirect_stderr(buf_err):
-            w.invoke()
+            # 24.12: галочки (CheckField) вызываются toggle(), не invoke()
+            if isinstance(w, CTkCheckBox):
+                w.toggle()
+            else:
+                w.invoke()
         for _ in range(4):
             app.update()
             time.sleep(0.02)
@@ -286,6 +310,10 @@ for tab_label in list(app._tabs.keys()):
     for w in list(walk(app._tabs[tab_label])):
         if isinstance(w, CTkButton):
             click_one(tab_label, w)
+    # 24.12: второй проход — галочки (раньше приёмка их не видела вовсе)
+    for w in list(walk(app._tabs[tab_label])):
+        if isinstance(w, CTkCheckBox):
+            click_one(tab_label, w)
 
 # --- кнопки вне вкладок (статусбар и пр.) ---
 print("[шапка и сайдбар]")
@@ -300,8 +328,13 @@ for w in list(walk(app)):
         continue
     click_one("шапка", w)
 
+# ошибки отложенных callback — тоже провал приёмки
+for err in callback_errors:
+    results.append(("callback", "", "FAIL", err))
+    fails.append(("callback", err))
+
 n_skip = sum(1 for r in results if r[2] == "SKIP")
-print(f"\nКнопок проверено: {len(results)} "
+print(f"\nЭлементов проверено: {len(results)} "
       f"(OK {ok}, FAIL {len(fails)}, WARN {len(warns)}, SKIP {n_skip})")
 for tab, text, st, msg in results:
     if st != "OK":

@@ -33,6 +33,23 @@ def test_help_is_safe_and_does_not_touch_config(tmp_path):
         assert unchanged, f"{script} изменил TEXTOOLS_CONFIG на --help"
 
 
+def test_audit_loops_catches_unbounded_loops_and_passes_repo():
+    sys.path.insert(0, str(ROOT / "tools"))
+    import audit_loops
+    bad = "while True:\n    x = 1\n"
+    assert audit_loops.scan_source(bad, "bad.py")
+    assert audit_loops.scan_source("while True:\n    break\n", "ok.py") == []
+    assert audit_loops.scan_source(
+        "while True:\n    if x:\n        return 1\n", "ok2.py") == []
+    assert audit_loops.scan_source(
+        "while True:\n    while x:\n        break\n", "nested.py")
+    assert audit_loops.scan_source("while x:\n    pass\n", "empty.py")
+    r = subprocess.run([PY, "tools/audit_loops.py"], cwd=ROOT,
+                       capture_output=True, text=True, encoding="utf-8",
+                       errors="replace", timeout=60)
+    assert r.returncode == 0, r.stdout + r.stderr
+
+
 def test_gui_gate_list_and_only_selection():
     r = subprocess.run([PY, "tools/gui_gate.py", "--list"], cwd=ROOT,
                        capture_output=True, text=True, encoding="utf-8",

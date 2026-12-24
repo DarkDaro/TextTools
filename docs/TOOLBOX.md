@@ -29,6 +29,7 @@
 | `tools/audit_buttons.py` | у каждой привязки `command=` есть канал видимого отклика в теле обработчика | `python tools/audit_buttons.py` |
 | `tools/audit_keys.py` | ключи `gui_config.example.json` ↔ чтения `Cfg.get` в коде | `python tools/audit_keys.py` |
 | `tools/log_audit.py` | записи журнала: инвентарь точек log_line/_log/_toast/warn_script, ключи i18n ru+en, плейсхолдеры под .format, дисциплина \n, теги панели | `python tools/log_audit.py` |
+| `tools/audit_loops.py` | AST-аудит циклов: `while True` без break/return/raise, холостые тела | `python tools/audit_loops.py` |
 | `tools/meta_check.py` | версии и счётчики README, ссылки на локальные файлы | `python textools.py meta-check` |
 | `tools/cli_smoke.py` | смоук всех CLI-команд на тестовых данных | `python textools.py smoke` |
 | `tools/app_check.py` | doctor: файлы, словари, зависимости, версии | `python textools.py doctor` |
@@ -37,13 +38,13 @@
 
 | Инструмент | Что проверяет | Запуск |
 |---|---|---|
-| `tools/acceptance_click.py` | полный клик-обход всех кнопок при выпуске; классификация OK/WARN/SKIP/FAIL; конфиг восстанавливается после прогона | `xvfb-run -a python tools/acceptance_click.py` |
+| `tools/acceptance_click.py` | полный клик-обход всех кнопок и галочек (253 элемента); классификация OK/WARN/SKIP/FAIL; ошибки отложенных callback через `report_callback_exception`; `--json`; временный конфиг, боевой не трогается | `xvfb-run -a python tools/acceptance_click.py` |
 | `tools/probe_click.py` | точечный зонд одной кнопки при разборе: команды/диалоги/журнал/дельта конфига/stderr | `python tools/probe_click.py --tab Настройки --button Русский` |
 | `tools/log_audit.py --live` | живой рендер: каждый ключ журнала выводится в реальное окно (строка появилась, без сырого ключа и скобок), покраска тегов, авто-тег «> …» | `python tools/log_audit.py --live` |
 | `tools/config_audit.py` | справочник ключей `gui_config.example.json` ↔ живые поля окна; конфиг восстанавливается байт-в-байт | `python tools/config_audit.py` |
-| `tools/gui_gate.py` | весь гейт GUI одним прогоном: статика (audit_map/buttons/keys/log_audit) → pytest → 10 корневых сценариев → рендер журнала → клик-приёмка; конфиг снапшотится и восстанавливается (`config_snapshot`); коды 0/1/2 | `python tools/gui_gate.py` (дисплей; `--fast` — без живого слоя, `--list` — шаги, `--only <подстрока>` — выборочно) |
-| `test_gui_buttons.py` | геометрия окна: перекрытия, обрезанные подписи, мёртвые `command` | `python test_gui_buttons.py` (дисплей) |
-| корневые `test_*.py` | 10 сценарных прогонов (настройки, помодоро, меню, stale-guard, прямой запуск…) | напрямую, не pytest |
+| `tools/gui_gate.py` | весь гейт GUI одним прогоном: статика (audit_map/buttons/keys/log_audit/audit_loops) → pytest → 11 корневых сценариев → рендер журнала → клик-приёмка (19 шагов); конфиг снапшотится и восстанавливается (`config_snapshot`); коды 0/1/2 | `python tools/gui_gate.py` (дисплей; `--fast` — без живого слоя, `--list` — шаги, `--only <подстрока>` — выборочно) |
+| `test_gui_buttons.py` | геометрия окна: перекрытия, обрезанные подписи, мёртвые `command`, размещение и размер кнопок, галочек и полей | `python test_gui_buttons.py` (дисплей) |
+| корневые `test_*.py` | 11 сценарных прогонов (настройки, помодоро, меню, stale-guard, прямой запуск, витрина выбора…) | напрямую, не pytest |
 
 ## Практика и шаблоны — остаются в песочнице `scripts/`
 

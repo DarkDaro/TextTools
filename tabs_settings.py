@@ -386,18 +386,22 @@ class SettingsTab(ctk.CTkFrame):
             kind="primary", width=110,
             tooltip=tr("settings.pomo.preset50.tt"))
         self.b_preset_50.pack(side="left", pady=3)
+        # 24.12: галочки были созданы, но не упакованы — на экране их не было
         self.c_pomo_auto_break = CheckField(
             s_pomo.inner, tr("settings.pomo.auto_break"),
             "pomo.auto_break", CFG, default=True,
             tooltip=tr("settings.pomo.auto_break.tt"))
+        self.c_pomo_auto_break.pack(anchor="w")
         self.c_pomo_auto_work = CheckField(
             s_pomo.inner, tr("settings.pomo.auto_work"),
             "pomo.auto_work", CFG, default=False,
             tooltip=tr("settings.pomo.auto_work.tt"))
+        self.c_pomo_auto_work.pack(anchor="w")
         self.c_pomo_sound = CheckField(
             s_pomo.inner, tr("settings.pomo.sound"), "pomo.sound", CFG,
             default=True,
             tooltip=tr("settings.pomo.sound.tt"))
+        self.c_pomo_sound.pack(anchor="w")
         ctk.CTkLabel(
             s_pomo.inner, justify="left", anchor="w", font=FONT_SMALL,
             text_color=("gray45", "gray60"),

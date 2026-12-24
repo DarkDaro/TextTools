@@ -533,7 +533,7 @@ Restoration lives on the Settings tab.
 The main suite is pytest:
 
 ```
-python -m pytest test/ -q             # 413 tests: engines, CLI, docx, pomodoro, passive, spawn encodings, GUI utilities, language, updater, fuses, AI traces, storage isolation, config and service scripts
+python -m pytest test/ -q             # 419 tests: engines, CLI, docx, pomodoro, passive, spawn encodings, GUI utilities, language, updater, fuses, AI traces, storage isolation, config, service scripts and new polygon material
 ```
 
 Dev dependencies: `py -3.14 -m pip install -r requirements-dev.txt`.
@@ -543,7 +543,7 @@ Verification loops, in increasing order of depth:
 python textools.py meta-check         # README/MANUAL/CLI↔GUI map consistency against the code
 python textools.py doctor             # repo, dictionaries, config, GUI wiring integrity
 python textools.py smoke              # smoke run of every CLI subcommand on the playground (29 read-only + 10 write)
-python tools/gui_gate.py              # the whole GUI gate in one run: static checks + pytest + live scenarios + click acceptance (17 steps, with timings)
+python tools/gui_gate.py              # the whole GUI gate in one run: static checks + pytest + live scenarios + click acceptance (19 steps, with timings)
 python tools/gui_gate.py --list       # print gate steps without running
 python tools/gui_gate.py --only pytest  # run only steps whose name matches a substring
 ```

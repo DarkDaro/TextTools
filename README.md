@@ -348,7 +348,7 @@ antiresolve, cast) читают и `.html`/`.htm` — текст страниц�
 Основной набор — pytest:
 
 ```
-python -m pytest test/ -q             # 413 тестов: движки, CLI, docx, помодоро, пассив, кодировка запусков, GUI-утилиты, язык, обновление, предохранители, следы ИИ, изоляция хранилищ, конфиг и служебные скрипты
+python -m pytest test/ -q             # 419 тестов: движки, CLI, docx, помодоро, пассив, кодировка запусков, GUI-утилиты, язык, обновление, предохранители, следы ИИ, изоляция хранилищ, конфиг, служебные скрипты и новый материал полигона
 ```
 
 Зависимости для проверок — `py -3.14 -m pip install -r requirements-dev.txt`.
@@ -358,7 +358,7 @@ python -m pytest test/ -q             # 413 тестов: движки, CLI, doc
 python textools.py meta-check         # согласованность README/MANUAL/карты CLI↔GUI с кодом
 python textools.py doctor             # целостность репо, словарей, конфига, GUI-wiring
 python textools.py smoke              # смоук всех CLI-подкоманд на полигоне (29 read-only + 10 write)
-python tools/gui_gate.py              # весь гейт GUI одним прогоном: статика + pytest + живые сценарии + клик-приёмка (17 шагов, с таймингами)
+python tools/gui_gate.py              # весь гейт GUI одним прогоном: статика + pytest + живые сценарии + клик-приёмка (19 шагов, с таймингами)
 python tools/gui_gate.py --list       # показать шаги гейта без запуска
 python tools/gui_gate.py --only pytest  # выборочный прогон по подстроке имени шага
 ```

@@ -335,7 +335,15 @@ class PomodoroTab(ctk.CTkFrame):
             box.configure(state="disabled")
             ctk.CTkButton(dlg, text=tr("pomo.close"), width=120,
                           command=dlg.destroy).pack(pady=(0, 10))
-            dlg.after(200, dlg.lift)
+            # 24.12: окно могли закрыть раньше таймера — lifting по
+            # уничтоженному окну давал TclError через report_callback_exception
+            def _lift():
+                try:
+                    if dlg.winfo_exists():
+                        dlg.lift()
+                except Exception:
+                    pass
+            dlg.after(200, _lift)
         except Exception:
             pass  # окно закрывается — отчёт остаётся в журнале приложения
 

@@ -34,6 +34,7 @@ HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
 
 import customtkinter as ctk
+import widgets_ctk as wc
 
 DOCS = HERE / "docs" / "BUTTONS.md"
 BEGIN = "<!-- BEGIN BUTTON MAP (генерирует test_gui_buttons.py) -->"
@@ -207,6 +208,18 @@ def audit_app(app, print_header=True):
                  f"похоже, обход сломался")
         total += len(buttons)
         audit_buttons(f"вкладка «{label}»", buttons, skip_clip=skip_clip)
+        # 24.12: не только кнопки — галочки и поля тоже обязаны быть на
+        # экране (три галочки помодоро жили созданными, но без pack)
+        for w in walk(app._tabs[label]):
+            if not isinstance(w, (wc.CheckField, wc.EntryField, wc.PathField)):
+                continue
+            tag = getattr(w, "key", type(w).__name__)
+            if not w.winfo_manager():
+                fail(f"вкладка «{label}»: элемент «{tag}» создан, но не "
+                     f"размещён (manager пуст) — его нет на экране")
+            elif w.winfo_width() < 6 or w.winfo_height() < 6:
+                fail(f"вкладка «{label}»: элемент «{tag}» не отрисовался "
+                     f"({w.winfo_width()}x{w.winfo_height()})")
         # подменю полей пути: правый клик (вставка) и история «▾»
         for w in walk(app._tabs[label]):
             if type(w).__name__ != "PathField":

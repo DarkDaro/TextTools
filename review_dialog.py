@@ -134,7 +134,8 @@ def show(owner, hits, on_apply):
                                 ph, g["master"].get()),
                             font=FONT_TINY)
         m.pack(anchor="w", padx=10, pady=(0, 4))
-        all_vars.append(g["master"])
+        # 24.12: мастер-галочка не входит в счётчик «выбрано» — она
+        # дублировала строки, и счётчик показывал «N+групп из N»
         try:
             g["master"].trace_add("write", _update_counter)
         except Exception:
