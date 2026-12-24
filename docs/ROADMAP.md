@@ -9,7 +9,7 @@
 ## Точка сейчас (24.12.2026)
 
 * 37 подкоманд CLI (38 с alias `pathos`), 8 вкладок GUI, офлайн
-  целиком (кроме явного `update`); pytest 419 (1 живой под дисплей,
+  целиком (кроме явного `update`); pytest 420 (1 живой под дисплей,
   в CI пропускается); meta-check, смоук, doctor — зелёные.
 * Хвосты аудита 18.12 закрыты (24.12): `TEXTOOLS_CONFIG` +
   `gui_config.reload()`/`config_snapshot()`, `gui_gate --list/--only`,

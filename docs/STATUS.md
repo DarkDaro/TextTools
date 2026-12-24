@@ -19,7 +19,7 @@
   `gui_gate --list/--only`; CI ставит `requirements-dev.txt` (pytest,
   ruff) и гоняет ядро на Windows (Python 3.14); `acceptance_click
   --json`; проверена консистентность 5 внешних скриптов (найдены,
-  подписи совпадают, флаги обёрток поддержаны). pytest 419 passed.
+  подписи совпадают, флаги обёрток поддержаны). pytest 420 passed.
 * 18.12 — аудит и правки: `separators` снова работает на Python 3.14
   (экранирован `%` в help); 406 pytest были зелёными, smoke rc=0;
   исправлены Windows-тесты (broken-links, hotkey, stale-guard, doctor);

@@ -533,7 +533,7 @@ Restoration lives on the Settings tab.
 The main suite is pytest:
 
 ```
-python -m pytest test/ -q             # 419 tests: engines, CLI, docx, pomodoro, passive, spawn encodings, GUI utilities, language, updater, fuses, AI traces, storage isolation, config, service scripts and new polygon material
+python -m pytest test/ -q             # 420 tests: engines, CLI, docx, pomodoro, passive, spawn encodings, GUI utilities, language, updater, fuses, AI traces, storage isolation, config, service scripts and new polygon material
 ```
 
 Dev dependencies: `py -3.14 -m pip install -r requirements-dev.txt`.
