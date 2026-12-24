@@ -38,7 +38,7 @@
 
 | Инструмент | Что проверяет | Запуск |
 |---|---|---|
-| `tools/acceptance_click.py` | полный клик-обход всех кнопок и галочек (253 элемента); классификация OK/WARN/SKIP/FAIL; ошибки отложенных callback через `report_callback_exception`; `--json`; временный конфиг, боевой не трогается | `xvfb-run -a python tools/acceptance_click.py` |
+| `tools/acceptance_click.py` | полный клик-обход всех кнопок и галочек (253 элемента); классификация OK/WARN/SKIP/FAIL; ошибки отложенных callback через `report_callback_exception`; сторож 30 с на элемент (`TEXTOOLS_CLICK_TIMEOUT`); `--json`; временный конфиг, боевой не трогается | `xvfb-run -a python tools/acceptance_click.py` |
 | `tools/probe_click.py` | точечный зонд одной кнопки при разборе: команды/диалоги/журнал/дельта конфига/stderr | `python tools/probe_click.py --tab Настройки --button Русский` |
 | `tools/log_audit.py --live` | живой рендер: каждый ключ журнала выводится в реальное окно (строка появилась, без сырого ключа и скобок), покраска тегов, авто-тег «> …» | `python tools/log_audit.py --live` |
 | `tools/config_audit.py` | справочник ключей `gui_config.example.json` ↔ живые поля окна; конфиг восстанавливается байт-в-байт | `python tools/config_audit.py` |

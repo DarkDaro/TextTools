@@ -86,8 +86,10 @@ def _record_callback_error(exc, val, tb):
     frames = traceback.extract_tb(tb)
     where = ""
     if frames:
-        last = frames[-1]
-        where = f" @ {Path(last.filename).name}:{last.lineno} {last.name}"
+        # последние кадры цепочки: виден и caller в нашем коде, и Tk
+        where = " @ " + " <- ".join(
+            f"{Path(f.filename).name}:{f.lineno} {f.name}"
+            for f in frames[-4:])
     msg = f"{getattr(exc, '__name__', exc)}: {val}{where}"
     if msg not in callback_errors:
         callback_errors.append(msg)
@@ -185,10 +187,11 @@ for w in walk(app):
         if b is not None:
             skip_ids.add(str(b))
 
-# снапшот конфига: приёмка меняет настройки (тема, языки, пресеты,
-# история путей) — после прогона восстанавливаем как было (04.12)
+# снапшот временного конфига: приёмка меняет настройки (тема, языки,
+# пресеты, история путей); 24.12 — файла может ещё не быть (свежая
+# машина/CI), тогда CONFIG_BYTES=None и на выходе его удаляем
 CONFIG_FILE = gcfg.CONFIG_FILE
-CONFIG_BYTES = CONFIG_FILE.read_bytes()
+CONFIG_BYTES = (CONFIG_FILE.read_bytes() if CONFIG_FILE.exists() else None)
 
 CTkButton = gui.ctk.CTkButton
 CTkCheckBox = gui.ctk.CTkCheckBox
@@ -219,6 +222,30 @@ app.after(1200, killer)
 
 print = functools.partial(print, flush=True)
 results, done_ids = [], set()
+
+# 24.12: сторож на каждый клик. Зависший callback (вечный цикл в
+# обработчике) раньше держал приёмку до общего таймаута гейта (900 с)
+# и не говорил, на каком элементе застрял. Поток-сторож видит элемент
+# и время старта; при превышении лимита печатает имя и выходит с кодом 1
+# (конфиг временный, терять нечего; уборку сделает ОС/следующий прогон)
+import os as _os
+import threading as _threading
+
+_watch = {"label": "", "since": 0.0}
+_WATCH_LIMIT = float(_os.environ.get("TEXTOOLS_CLICK_TIMEOUT", "30") or 30)
+
+
+def _watchdog():
+    while True:
+        time.sleep(1.0)
+        label = _watch["label"]
+        if label and time.time() - _watch["since"] > _WATCH_LIMIT:
+            print(f"FAIL [watchdog] элемент «{label}» завис "
+                  f"> {_WATCH_LIMIT:.0f}s — прерываю приёмку")
+            _os._exit(1)
+
+
+_threading.Thread(target=_watchdog, daemon=True).start()
 
 
 def click_one(tab_label, w):
@@ -260,6 +287,8 @@ def click_one(tab_label, w):
     journal_grew[0] = False
     err = None
     buf_err = io.StringIO()
+    _watch["label"] = f"{tab_label} / {text}"
+    _watch["since"] = time.time()
     try:
         with contextlib.redirect_stderr(buf_err):
             # 24.12: галочки (CheckField) вызываются toggle(), не invoke()
@@ -272,6 +301,8 @@ def click_one(tab_label, w):
             time.sleep(0.02)
     except Exception as e:
         err = f"{type(e).__name__}: {e}"
+    finally:
+        _watch["label"] = ""
     responded = (state["cmd"] > before_cmd
                  or state["dialog"] > before_dlg
                  or journal_grew[0])
@@ -355,13 +386,13 @@ if "--json" in sys.argv[1:]:
         else:
             Path(sys.argv[i + 1]).write_text(text, encoding="utf-8")
 app.destroy()
-# 04.12: восстанавливаем конфиг, чтобы приёмка не оставляла после
-# себя сменённые язык/тему/пресет (иначе на живой машине прогон
-# отключает внешние скрипты: script_preset=off)
-CONFIG_FILE.write_bytes(CONFIG_BYTES)
+# 04.12: восстанавливаем временную копию (боевой файл не трогаем вовсе,
+# 24.12) и удаляем её вместе с каталогом
+if CONFIG_BYTES is not None:
+    CONFIG_FILE.write_bytes(CONFIG_BYTES)
+elif CONFIG_FILE.exists():
+    CONFIG_FILE.unlink()
 gcfg.reset()
-if _REAL_BYTES is not None:
-    _REAL_CONFIG.write_bytes(_REAL_BYTES)
 _shutil.rmtree(_TMP_DIR, ignore_errors=True)
 print("Рабочий конфиг не тронут; временная копия удалена: gui_config.json")
 print("ИТОГ:", "все кнопки отвечают" if not fails else f"ПРОВАЛЫ: {fails}")

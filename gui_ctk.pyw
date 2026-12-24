@@ -1212,12 +1212,24 @@ class App(ctk.CTk):
         except Exception:
             pass  # тост никогда не мешает работе инструментов
 
+    def _dead_window_noise(self, val, tb):
+        """24.12: отложенные after-задачи CTkToplevel (значок через 200мс,
+        масштаб через 1000мс) падают TclError «bad window path name»,
+        если окно закрыли раньше. Это шум закрытого окна, не сбой действия."""
+        import traceback
+        if not isinstance(val, tk.TclError) or "bad window path name" not in str(val):
+            return False
+        return any("customtkinter" in f.filename.replace("\\", "/")
+                   for f in traceback.extract_tb(tb))
+
     def report_callback_exception(self, exc, val, tb):
         """30.11: сетка безопасности tk. Раньше сбой в любом callback
         (например NameError в run_internal) уходил в stderr, которого у
         .pyw нет, — кнопка выглядела молчащей. Теперь: строка в журнал,
         тост с ошибкой и traceback в stderr, если он есть."""
         import traceback
+        if self._dead_window_noise(val, tb):
+            return
         msg = tr("app.err.internal").format(val=val)
         try:
             self.log_line(msg + "\n", "err")

@@ -249,6 +249,28 @@ def main():
         pump(app, 0.4)
         check("закрытие окна до отложенного lift — без ошибок callback",
               not callback_errors, str(callback_errors))
+
+        print("[6] отложенные after CTkToplevel после закрытия — не шумят")
+        tl = ctk.CTkToplevel(app)
+        pump(app, 0.1)
+        tl.destroy()
+        try:
+            tl._set_scaled_min_max()
+            dead_val, dead_tb = None, None
+        except Exception:
+            import sys as _sys
+            _, dead_val, dead_tb = _sys.exc_info()
+        check("падение after закрытого CTkToplevel распознаётся как шум",
+              dead_val is not None
+              and app._dead_window_noise(dead_val, dead_tb) is True,
+              repr(dead_val))
+        try:
+            raise RuntimeError("не шум")
+        except RuntimeError:
+            import sys as _sys
+            _, real_val, real_tb = _sys.exc_info()
+        check("обычная ошибка шумом не считается",
+              app._dead_window_noise(real_val, real_tb) is False)
     finally:
         try:
             app.destroy()
