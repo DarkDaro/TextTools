@@ -235,9 +235,11 @@ _watch = {"label": "", "since": 0.0}
 _WATCH_LIMIT = float(_os.environ.get("TEXTOOLS_CLICK_TIMEOUT", "30") or 30)
 
 
+_watch_stop = _threading.Event()
+
+
 def _watchdog():
-    while True:
-        time.sleep(1.0)
+    while not _watch_stop.wait(1.0):
         label = _watch["label"]
         if label and time.time() - _watch["since"] > _WATCH_LIMIT:
             print(f"FAIL [watchdog] элемент «{label}» завис "
