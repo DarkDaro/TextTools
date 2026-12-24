@@ -141,24 +141,16 @@ def main():
         print("Подними Xvfb: Xvfb :77 -screen 0 1280x900x24 &  и export DISPLAY=:77")
         return 2
 
-    config = gui_config.CONFIG_FILE
-    snapshot = config.read_bytes() if config.exists() else None
     failed = []
     timings = []
     gate_t0 = time.time()
-    try:
+    with gui_config.config_snapshot():
         for name, cmd in steps:
             timeout = 900 if "acceptance_click" in cmd[-1] else 300
             s0 = time.time()
             if not run_step(name, cmd, timeout):
                 failed.append(name)
             timings.append((time.time() - s0, name))
-    finally:
-        if snapshot is not None:
-            config.write_bytes(snapshot)
-        elif config.exists():
-            config.unlink()
-        gui_config.reload()
 
     total = len(steps)
     print(f"\n=== ИТОГ гейта GUI: {total - len(failed)}/{total} зелёные, "

@@ -64,25 +64,16 @@ def main():
     loader.exec_module(gui_ctk)
 
     # 18.12: конфиг пользователя не должен меняться от аудита
-    cfg_file = gui_config.CONFIG_FILE
-    cfg_bytes = cfg_file.read_bytes() if cfg_file.exists() else None
-    app = gui_ctk.App()
-    try:
-        app.update()
-        for tab in app._tabs.values():
-            app._goto_tab(getattr(tab, "LABEL", ""))
-            app.update()
-        fields = collect_field_keys(app)
-    finally:
+    with gui_config.config_snapshot():
+        app = gui_ctk.App()
         try:
-            app.destroy()
+            app.update()
+            for tab in app._tabs.values():
+                app._goto_tab(getattr(tab, "LABEL", ""))
+                app.update()
+            fields = collect_field_keys(app)
         finally:
-            if cfg_bytes is not None:
-                cfg_file.write_bytes(cfg_bytes)
-            else:
-                cfg_file.unlink(missing_ok=True)
-            # не reset(): он оставил бы пустой кэш и затёр файл
-            gui_config.reload()
+            app.destroy()
 
     example_path = HERE / "gui_config.example.json"
     example = json.loads(example_path.read_text(encoding="utf-8"))

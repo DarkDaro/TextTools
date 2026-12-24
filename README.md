@@ -26,7 +26,7 @@ pymorphy3 работают на локальном диске, файлы ник
 включается один раз — по явной команде обновления (`update.bat`,
 кнопка на «Настройках» или `python textools.py update`). Интерфейс —
 окно на восемь вкладок; всё то же самое есть в CLI из 37 подкоманд
-(37 имён) для прогонов скриптом или по расписанию.
+(38 имён, включая псевдоним `pathos`) для прогонов скриптом или по расписанию.
 
 Сделана под русскую прозу в Obsidian: имена и падежи, ё/е, «ёлочки»,
 тире, штампы, вики-ссылки. С версии 1.8.5 английский текст
@@ -148,7 +148,9 @@ textools --version
 Зависимости: `pyyaml`, `python-docx`, `customtkinter`, `pymorphy3`
 (падежные формы имён), `charset-normalizer` (определение кодировок),
 `tkinterdnd2` (перетаскивание файлов в поля; без неё программа работает,
-но без drag&drop). Пакетные метаданные в `pyproject.toml`.
+но без drag&drop). Для разработки и проверок — `requirements-dev.txt`
+(`pytest`, `ruff`) и `python -m pytest test/ -q`. Пакетные метаданные
+в `pyproject.toml`.
 
 Первый прогон лучше делать на копии, а не на рабочем хранилище:
 
@@ -297,8 +299,9 @@ antiresolve, cast) читают и `.html`/`.htm` — текст страниц�
   пресет внешних скриптов `script_preset`: `auto`, `manual` или `off`;
   масштаб и шрифты интерфейса `ui.scale`/`ui.font_*`; редактор `ui.editor`;
   тайминги `toast_ms`, `stop_wait_sec`, `review_timeout_min`; лимит
-  истории путей `path_history_limit`). В git попадает только
-  `gui_config.example.json`.
+  истории путей `path_history_limit`). Переменная `TEXTOOLS_CONFIG`
+  задаёт другой путь к конфигу — для изолированных прогонов и тестов.
+  В git попадает только `gui_config.example.json`.
 
 ## Структура
 
@@ -306,20 +309,21 @@ antiresolve, cast) читают и `.html`/`.htm` — текст страниц�
   кросс-run замену), морфология (pymorphy3), кодировки
 * `tools/`: движки команд (registry_builder, consistency, orphan_finder,
   broken_links, merge_finder, integrity_check, obsidian_check,
-  phrase_check, antiresolve, whitespace_clean, separator_clean,
-  utf8_convert, full_check, morph_forms, character_matrix,
-  registry_merge, backup_restore, backup_archive, moc_builder,
-  text_stats, typography, style_report, icon_replace, yo_audit,
-  echo_finder, export_docx, cast_list, name_check, copy_doctor,
-  app_check)
-  и словари `phrases*.yaml`, `parasites.yaml`; `yo_dict.yaml` —
+  phrase_check, antiresolve, parasite_clean, whitespace_clean,
+  separator_clean, utf8_convert, full_check, morph_forms,
+  character_matrix, registry_merge, backup_restore, backup_archive,
+  moc_builder, text_stats, typography, style_report, icon_replace,
+  yo_audit, echo_finder, export_docx, cast_list, name_check, copy_doctor,
+  app_check) и проверочные скрипты (`audit_*`, `log_audit`,
+  `config_audit`, `probe_click`, `acceptance_click`, `gui_gate`),
+  словари `phrases*.yaml`, `parasites.yaml`; `yo_dict.yaml` —
   опциональный словарь ё-пар (без него — встроенный список)
 * `data/`: YAML-словари правил режима АНТИРЕШИМОСТЬ
   (`resolve_db.yaml`, `pathos_db.yaml`, атрибуция — `SOURCES.md`);
   `name_alerts.yaml` — оффлайн-справочник занятых названий для
   name-check
-* `find_cjk.py`: поиск иероглифов, мойбейка и порчи кодировки (CLI `cjk`,
-  карточка на вкладке «Хранилище»)
+* `core/find_cjk.py`: поиск иероглифов, мойбейка и порчи кодировки
+  (CLI `cjk`, карточка на вкладке «Хранилище»)
 * `wrappers/`: сборка командных строк для внешних скриптов
   (emoji-cleaner — с режимами невидимой зачистки и отчётом о следах
   ИИ, md-replace, char_search, refile, clean_text_files).
@@ -344,9 +348,10 @@ antiresolve, cast) читают и `.html`/`.htm` — текст страниц�
 Основной набор — pytest:
 
 ```
-python -m pytest test/ -q             # 406 тестов: движки, CLI, docx, помодоро, пассив, кодировка запусков, GUI-утилиты, язык, обновление, предохранители, следы ИИ, изоляция хранилищ
+python -m pytest test/ -q             # 413 тестов: движки, CLI, docx, помодоро, пассив, кодировка запусков, GUI-утилиты, язык, обновление, предохранители, следы ИИ, изоляция хранилищ, конфиг и служебные скрипты
 ```
 
+Зависимости для проверок — `py -3.14 -m pip install -r requirements-dev.txt`.
 Проверочные контуры — по нарастающей:
 
 ```
@@ -354,6 +359,8 @@ python textools.py meta-check         # согласованность README/MA
 python textools.py doctor             # целостность репо, словарей, конфига, GUI-wiring
 python textools.py smoke              # смоук всех CLI-подкоманд на полигоне (29 read-only + 10 write)
 python tools/gui_gate.py              # весь гейт GUI одним прогоном: статика + pytest + живые сценарии + клик-приёмка (17 шагов, с таймингами)
+python tools/gui_gate.py --list       # показать шаги гейта без запуска
+python tools/gui_gate.py --only pytest  # выборочный прогон по подстроке имени шага
 ```
 
 Живые GUI-сценарии открывают окно и гоняются гейтом или вручную:

@@ -5,10 +5,13 @@
 - **Изоляция конфига**: `gui_config.CONFIG_FILE` учитывает
   `TEXTOOLS_CONFIG` (путь к временному конфигу); добавлен
   `gui_config.reload()` — перечитка с диска без пустого кэша `reset()`.
-  `gui_gate`, `log_audit --live`, `config_audit`, `probe_click`
-  восстанавливают конфиг и вызывают `reload()`.
+  Общий `gui_config.config_snapshot()` используют `gui_gate`,
+  `log_audit --live`, `config_audit`; `probe_click` восстанавливает
+  конфиг через `reload()`.
 - **`gui_gate`**: флаги `--list` (показать шаги без запуска) и
   `--only <подстрока[,подстрока]>` (выборочный прогон).
+- **`acceptance_click --json <файл|->`**: машинный итог приёмки
+  (`total/ok/warn/skip/fail`, списки WARN/FAIL).
 - **CI**: Linux-матрица ставит зависимости из нового
   `requirements-dev.txt`; добавлен job `windows-pytest` (Python 3.14)
   для Windows-ловушек (сортировка путей, фокус Tk, `DISPLAY`).

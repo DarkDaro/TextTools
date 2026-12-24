@@ -251,9 +251,7 @@ def live():
     loader.exec_module(gui)
 
     import gui_config
-    cfg_file = gui_config.CONFIG_FILE
-    cfg_bytes = cfg_file.read_bytes() if cfg_file.exists() else None
-    try:
+    with gui_config.config_snapshot():
         app = gui.App()
         for _ in range(6):
             app.update()
@@ -304,12 +302,6 @@ def live():
             fail("авто-тег «> …»: строка не помечена как cmd")
 
         app.destroy()
-    finally:
-        if cfg_bytes is not None:
-            cfg_file.write_bytes(cfg_bytes)
-        elif cfg_file.exists():
-            cfg_file.unlink()
-        gui_config.reload()
     return 0
 
 

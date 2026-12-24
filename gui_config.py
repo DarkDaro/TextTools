@@ -1,5 +1,6 @@
 """Обёртка конфига для виджетов (get/set с автосохранением)."""
 import sys
+from contextlib import contextmanager
 from pathlib import Path
 import json
 import os
@@ -55,6 +56,23 @@ def reload():
     global _config
     _config = None
     return _load()
+
+
+@contextmanager
+def config_snapshot():
+    """24.12: байтовый снапшот CONFIG_FILE на время живого прогона.
+    Возвращает файл байт-в-байт (или удаляет созданный) и перечитывает
+    кэш через reload() — один страж для служебных скриптов."""
+    path = CONFIG_FILE
+    data = path.read_bytes() if path.exists() else None
+    try:
+        yield path
+    finally:
+        if data is not None:
+            path.write_bytes(data)
+        elif path.exists():
+            path.unlink()
+        reload()
 
 
 def save():

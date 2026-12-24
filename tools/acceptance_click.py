@@ -27,11 +27,13 @@ WARN, а не тишина.
 
 Запуск (нужен дисплей):  python tools/acceptance_click.py
                          xvfb-run -a python tools/acceptance_click.py
+                         python tools/acceptance_click.py --json report.json
 Код 0 — FAIL нет. Метод: docs/AUDIT_METHOD.md
 """
 import contextlib
 import functools
 import io
+import json
 import sys
 import time
 from pathlib import Path
@@ -305,6 +307,20 @@ for tab, text, st, msg in results:
     if st != "OK":
         print(f"  {st} [{tab}] «{text}» :: {msg}")
 print(f"Собрано команд: {state['cmd']}, диалогов: {state['dialog']}")
+if "--json" in sys.argv[1:]:
+    i = sys.argv.index("--json")
+    if i + 1 < len(sys.argv):
+        payload = {
+            "total": len(results), "ok": ok, "warn": len(warns),
+            "skip": n_skip, "fail": len(fails),
+            "warns": [list(w) for w in warns],
+            "fails": [list(w) for w in fails],
+        }
+        text = json.dumps(payload, ensure_ascii=False, indent=2)
+        if sys.argv[i + 1] == "-":
+            print(text)
+        else:
+            Path(sys.argv[i + 1]).write_text(text, encoding="utf-8")
 app.destroy()
 # 04.12: восстанавливаем конфиг, чтобы приёмка не оставляла после
 # себя сменённые язык/тему/пресет (иначе на живой машине прогон

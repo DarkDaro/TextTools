@@ -329,8 +329,9 @@ textools --version
 Dependencies: `pyyaml`, `python-docx`, `customtkinter`, `pymorphy3`
 (inflected forms of names), `charset-normalizer` (encoding
 detection), `tkinterdnd2` (drag & drop of files into fields; without
-it the program works, just without drag & drop). Package metadata in
-`pyproject.toml`.
+it the program works, just without drag & drop). For development and
+checks use `requirements-dev.txt` (`pytest`, `ruff`) and
+`python -m pytest test/ -q`. Package metadata in `pyproject.toml`.
 
 It is better to run the first pass on a copy, not on the working
 vault:
@@ -377,6 +378,7 @@ python textools.py style-report     --input <folder> [--registry <yaml>] [--wind
 python textools.py whitespace       --input <folder> [--fix] [--keep-breaks]
 python textools.py separators       --input <folder> [--fix] [--symbols ...] [--min-run 3]
 python textools.py emoji-icons      --input <file/folder> [--fix] [--map icons.json]
+python textools.py clean-chars      [path] [--fix] [--emoji]
 ```
 
 Common options: `--out <file>` (report, "-" — to stdout for
@@ -484,7 +486,9 @@ Restoration lives on the Settings tab.
   `manual` or `off`; UI scale and fonts `ui.scale`/`ui.font_*`; the
   editor `ui.editor`; timings `toast_ms`, `stop_wait_sec`,
   `review_timeout_min`; the path-history limit `path_history_limit`).
-  Only `gui_config.example.json` goes into git.
+  The `TEXTOOLS_CONFIG` environment variable overrides the config path
+  for isolated runs and tests. Only `gui_config.example.json` goes into
+  git.
 
 ## Repository layout
 
@@ -492,20 +496,21 @@ Restoration lives on the Settings tab.
   cross-run replacement), morphology (pymorphy3), encodings
 * `tools/`: command engines (registry_builder, consistency,
   orphan_finder, broken_links, merge_finder, integrity_check,
-  obsidian_check, phrase_check, antiresolve, whitespace_clean,
-  separator_clean, utf8_convert, full_check, morph_forms,
-  character_matrix, registry_merge, backup_restore, backup_archive,
-  moc_builder, text_stats, typography, style_report, icon_replace,
-  yo_audit, echo_finder, export_docx, cast_list, name_check,
-  copy_doctor, app_check)
-  and dictionaries `phrases*.yaml`, `parasites.yaml`; `yo_dict.yaml`
-  is an optional dictionary of ё-pairs (without it a built-in list is
-  used)
+  obsidian_check, phrase_check, antiresolve, parasite_clean,
+  whitespace_clean, separator_clean, utf8_convert, full_check,
+  morph_forms, character_matrix, registry_merge, backup_restore,
+  backup_archive, moc_builder, text_stats, typography, style_report,
+  icon_replace, yo_audit, echo_finder, export_docx, cast_list,
+  name_check, copy_doctor, app_check) and verification scripts
+  (`audit_*`, `log_audit`, `config_audit`, `probe_click`,
+  `acceptance_click`, `gui_gate`), plus dictionaries `phrases*.yaml`,
+  `parasites.yaml`; `yo_dict.yaml` is an optional dictionary of
+  ё-pairs (without it a built-in list is used)
 * `data/`: YAML dictionaries of ANTIRESONANCE rules (`resolve_db.yaml`,
   `pathos_db.yaml`, attribution in `SOURCES.md`);
   `name_alerts.yaml` — an offline reference of taken titles for
   name-check
-* `find_cjk.py`: search for CJK characters, mojibake and encoding
+* `core/find_cjk.py`: search for CJK characters, mojibake and encoding
   corruption (CLI `cjk`, a card on the Vault tab)
 * `wrappers/`: building command lines for the external scripts
   (emoji-cleaner — with invisible-cleanup modes and an AI-trace
@@ -528,9 +533,10 @@ Restoration lives on the Settings tab.
 The main suite is pytest:
 
 ```
-python -m pytest test/ -q             # 406 tests: engines, CLI, docx, pomodoro, passive, spawn encodings, GUI utilities, language, updater, fuses, AI traces, storage isolation
+python -m pytest test/ -q             # 413 tests: engines, CLI, docx, pomodoro, passive, spawn encodings, GUI utilities, language, updater, fuses, AI traces, storage isolation, config and service scripts
 ```
 
+Dev dependencies: `py -3.14 -m pip install -r requirements-dev.txt`.
 Verification loops, in increasing order of depth:
 
 ```
@@ -538,6 +544,8 @@ python textools.py meta-check         # README/MANUAL/CLI↔GUI map consistency 
 python textools.py doctor             # repo, dictionaries, config, GUI wiring integrity
 python textools.py smoke              # smoke run of every CLI subcommand on the playground (29 read-only + 10 write)
 python tools/gui_gate.py              # the whole GUI gate in one run: static checks + pytest + live scenarios + click acceptance (17 steps, with timings)
+python tools/gui_gate.py --list       # print gate steps without running
+python tools/gui_gate.py --only pytest  # run only steps whose name matches a substring
 ```
 
 Live GUI scenarios open a window and are run by the gate or manually:
