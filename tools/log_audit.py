@@ -250,7 +250,8 @@ def live():
     sys.modules["gui_ctk"] = gui
     loader.exec_module(gui)
 
-    cfg_file = HERE / "gui_config.json"
+    import gui_config
+    cfg_file = gui_config.CONFIG_FILE
     cfg_bytes = cfg_file.read_bytes() if cfg_file.exists() else None
     try:
         app = gui.App()
@@ -306,8 +307,9 @@ def live():
     finally:
         if cfg_bytes is not None:
             cfg_file.write_bytes(cfg_bytes)
-            import gui_config
-            gui_config.reset()
+        elif cfg_file.exists():
+            cfg_file.unlink()
+        gui_config.reload()
     return 0
 
 

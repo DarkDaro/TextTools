@@ -1,5 +1,23 @@
 # Список изменений
 
+## 24.12.2026: хвосты аудита 18.12 — гигиена и консистентность
+
+- **Изоляция конфига**: `gui_config.CONFIG_FILE` учитывает
+  `TEXTOOLS_CONFIG` (путь к временному конфигу); добавлен
+  `gui_config.reload()` — перечитка с диска без пустого кэша `reset()`.
+  `gui_gate`, `log_audit --live`, `config_audit`, `probe_click`
+  восстанавливают конфиг и вызывают `reload()`.
+- **`gui_gate`**: флаги `--list` (показать шаги без запуска) и
+  `--only <подстрока[,подстрока]>` (выборочный прогон).
+- **CI**: Linux-матрица ставит зависимости из нового
+  `requirements-dev.txt`; добавлен job `windows-pytest` (Python 3.14)
+  для Windows-ловушек (сортировка путей, фокус Tk, `DISPLAY`).
+- **Тесты**: `test_config_env.py` (`TEXTOOLS_CONFIG`, `reload`),
+  `test_tool_hygiene.py` (`--help` без запуска и без порчи конфига,
+  `--list`/`--only`), `test_external_scripts.py` (5 внешних скриптов
+  найдены/подписаны, флаги обёрток есть в скриптах). Всего 413.
+- **Dev-зависимости**: `requirements-dev.txt` — `pytest`, `ruff`.
+
 ## 18.12.2026: аудит 18.12 — правки
 
 - **`separators` на Python 3.14**: экранирован `%` в help `--symbols`

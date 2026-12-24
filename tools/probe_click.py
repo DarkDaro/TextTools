@@ -124,7 +124,7 @@ def walk(w):
 
 def restore_config():
     CONFIG_FILE.write_bytes(CONFIG_BYTES)
-    gcfg.reset()
+    gcfg.reload()
 
 
 def find_tab():

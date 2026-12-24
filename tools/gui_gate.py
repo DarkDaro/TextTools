@@ -22,6 +22,9 @@
 Запуск:
   python tools/gui_gate.py            # полный гейт
   python tools/gui_gate.py --fast     # без клик-приёмки (быстрый контур)
+  python tools/gui_gate.py --list     # список шагов без запуска
+  python tools/gui_gate.py --only pytest   # только шаги, имя которых
+                                           # содержит подстроку (через запятую)
 
 Коды возврата: 0 — все шаги зелёные; 1 — есть провал (имена шагов в
 журнале); 2 — нет дисплея для живого слоя.
@@ -34,6 +37,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE))
+
+import gui_config
 
 PY = sys.executable
 STATIC = [
@@ -92,22 +97,51 @@ def run_step(name, cmd, timeout):
     return True
 
 
+def _arg_value(argv, flag):
+    if flag in argv:
+        i = argv.index(flag)
+        if i + 1 < len(argv):
+            return argv[i + 1]
+    return ""
+
+
+def _select_steps(steps, only):
+    tokens = [t.strip().lower() for t in only.split(",") if t.strip()]
+    if not tokens:
+        return steps
+    picked = []
+    for idx, step in enumerate(steps, 1):
+        name = step[0].lower()
+        if any(tok == str(idx) or tok in name for tok in tokens):
+            picked.append(step)
+    return picked
+
+
 def main():
     if "--help" in sys.argv[1:] or "-h" in sys.argv[1:]:
         print(__doc__)
         return 0
     fast = "--fast" in sys.argv
+    steps = STATIC + BASELINE
+    if not fast:
+        steps += SCENARIOS + ACCEPTANCE
+    only = _arg_value(sys.argv[1:], "--only")
+    if only:
+        steps = _select_steps(steps, only)
+        if not steps:
+            print(f"Нет шагов под --only {only!r}; список: --list")
+            return 1
+    if "--list" in sys.argv[1:]:
+        for idx, (name, cmd) in enumerate(steps, 1):
+            print(f"{idx:2d}. {name}  [{' '.join(cmd)}]")
+        return 0
     need_display = not fast  # сценарии и приёмка требуют дисплей
     if need_display and sys.platform != "win32" and not os.environ.get("DISPLAY"):
         print("Нет DISPLAY: живой слой (сценарии, приёмка) не пойдёт.")
         print("Подними Xvfb: Xvfb :77 -screen 0 1280x900x24 &  и export DISPLAY=:77")
         return 2
 
-    steps = STATIC + BASELINE
-    if not fast:
-        steps += SCENARIOS + ACCEPTANCE
-
-    config = HERE / "gui_config.json"
+    config = gui_config.CONFIG_FILE
     snapshot = config.read_bytes() if config.exists() else None
     failed = []
     timings = []
@@ -122,8 +156,9 @@ def main():
     finally:
         if snapshot is not None:
             config.write_bytes(snapshot)
-            import gui_config
-            gui_config.reset()
+        elif config.exists():
+            config.unlink()
+        gui_config.reload()
 
     total = len(steps)
     print(f"\n=== ИТОГ гейта GUI: {total - len(failed)}/{total} зелёные, "

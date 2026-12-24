@@ -4,12 +4,22 @@ from pathlib import Path
 import json
 import os
 
-# 26.10: exe (PyInstaller one-file): конфиг рядом с exe, не во
-# временном _MEIPASS — иначе настройки молча теряются при перезапусках.
-if getattr(sys, "frozen", False):
-    CONFIG_FILE = Path(sys.executable).parent / "gui_config.json"
-else:
-    CONFIG_FILE = Path(__file__).parent / "gui_config.json"
+def _resolve_config_file():
+    """Путь конфига: TEXTOOLS_CONFIG → рядом с exe/проектом.
+
+    26.10: exe (PyInstaller one-file): конфиг рядом с exe, не во
+    временном _MEIPASS — иначе настройки молча теряются при перезапусках.
+    24.12: TEXTOOLS_CONFIG изолирует прогоны/тесты во временный файл.
+    """
+    env = os.environ.get("TEXTOOLS_CONFIG", "").strip()
+    if env:
+        return Path(env).expanduser()
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).parent / "gui_config.json"
+    return Path(__file__).parent / "gui_config.json"
+
+
+CONFIG_FILE = _resolve_config_file()
 
 # 04.11: подписчик на сбой записи конфига — GUI показывает предупреждение;
 # без подписчика ошибка печатается в stderr
@@ -36,6 +46,15 @@ def reset():
     самое следующее Cfg.set молча восстановит старые настройки."""
     global _config
     _config = {}
+
+
+def reload():
+    """24.12: перечитать конфиг с диска (после внешнего восстановления
+    или подмены CONFIG_FILE). В отличие от reset() не оставляет пустой
+    кэш, который затёр бы файл при первом Cfg.set."""
+    global _config
+    _config = None
+    return _load()
 
 
 def save():

@@ -82,7 +82,7 @@ def main():
             else:
                 cfg_file.unlink(missing_ok=True)
             # не reset(): он оставил бы пустой кэш и затёр файл
-            gui_config._config = None
+            gui_config.reload()
 
     example_path = HERE / "gui_config.example.json"
     example = json.loads(example_path.read_text(encoding="utf-8"))
