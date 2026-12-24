@@ -91,7 +91,7 @@ for name in ("askopenfilename", "askdirectory", "asksaveasfilename",
         "dialog", state["dialog"] + 1) or str(HERE / "test" / "sample.txt"))
 
 import review_dialog
-review_dialog.show_review = lambda *a, **k: state.__setitem__(
+review_dialog.show = lambda *a, **k: state.__setitem__(
     "dialog", state["dialog"] + 1)
 
 

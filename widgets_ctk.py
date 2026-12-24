@@ -726,6 +726,13 @@ class CheckField(ctk.CTkCheckBox):
         return super().pack(**kw)
 
 
+def help_key_for(text):
+    """Стабильный (между запусками) ключ состояния HelpBox по тексту."""
+    import hashlib
+    return "h" + hashlib.sha1(
+        (text or "")[:60].encode("utf-8")).hexdigest()[:8]
+
+
 class HelpBox(ctk.CTkFrame):
     """Блок-пояснение «как это работает».
 
@@ -742,8 +749,10 @@ class HelpBox(ctk.CTkFrame):
         self.pack(fill="x", pady=(0, 12))
         self._text = text
         # состояние блока храним по устойчивому ключу: переданному или
-        # короткому хэшу первых строк текста (тексты справок стабильны)
-        self._cfg_key = "ui.help." + (key or f"h{abs(hash(text[:60])) % 99999}")
+        # короткому хэшу первых строк текста. 24.12: не встроенный hash() —
+        # он рандомизируется на каждый запуск (PYTHONHASHSEED), и
+        # свёрнутость справок не переживала перезапуск
+        self._cfg_key = "ui.help." + (key or help_key_for(text))
         open_now = False
         try:
             open_now = bool(_gcfg.CFG.get(self._cfg_key, False))

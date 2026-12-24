@@ -83,6 +83,10 @@ callback_errors = []
 
 def _record_callback_error(exc, val, tb):
     import traceback
+    # 24.12: шум after-задач закрытого CTkToplevel — тот же фильтр, что
+    # в App.report_callback_exception (иначе приёмка ловит его как FAIL)
+    if app._dead_window_noise(val, tb):
+        return
     frames = traceback.extract_tb(tb)
     where = ""
     if frames:
@@ -148,9 +152,11 @@ import subprocess as _subprocess
 _subprocess.Popen = lambda *a, **k: state.__setitem__(
     "dialog", state["dialog"] + 1)
 
-# витрина ё-аудита (CTkToplevel + grab_set) — перехват
+# витрина ё-аудита (CTkToplevel + grab_set) — перехват.
+# 24.12: кнопки зовут review_dialog.show(), а не show_review — раньше
+# подмена не срабатывала и настоящий Toplevel открывался во время обхода
 import review_dialog
-review_dialog.show_review = lambda *a, **k: state.__setitem__(
+review_dialog.show = lambda *a, **k: state.__setitem__(
     "dialog", state["dialog"] + 1)
 
 # диалог «Отвлечения» помодоро (CTkInputDialog) — подмена

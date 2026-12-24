@@ -184,6 +184,20 @@ def main():
         hb.pack_forget()
         top.destroy()
 
+        print("[3b] HelpBox без явного ключа: ключ стабилен между запусками")
+        import hashlib
+        txt = "Стабильный ключ справки"
+        want_key = "ui.help.h" + hashlib.sha1(
+            txt[:60].encode("utf-8")).hexdigest()[:8]
+        check("help_key_for не зависит от PYTHONHASHSEED",
+              wc.help_key_for(txt) == want_key.split(".")[-1],
+              wc.help_key_for(txt))
+        hb3 = wc.HelpBox(app, txt)
+        pump(app, 0.1)
+        check("HelpBox без key получает стабильный ключ",
+              hb3._cfg_key == want_key, hb3._cfg_key)
+        hb3.pack_forget()
+
         print("[4] Помодоро: диалог «Отвлечение»")
         p = app._tabs["Помодоро"]
         orig_dialog = ctk.CTkInputDialog
