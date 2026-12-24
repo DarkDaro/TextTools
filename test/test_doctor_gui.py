@@ -107,7 +107,6 @@ def test_selftest_spawn_fail(monkeypatch):
                     reason="живое окно: нужен дисплей (локально, не CI)")
 def test_doctor_gui_live():
     """Полный doctor --gui на живом окне: 0 провалов."""
-    from tools import app_check
     root = Path(__file__).resolve().parent.parent
     r = subprocess.run(
         [sys.executable, str(root / "textools.py"), "doctor", "--gui"],

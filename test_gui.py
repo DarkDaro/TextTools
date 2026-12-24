@@ -835,7 +835,6 @@ def main():
                       in t for t in texts), "")
 
             # 03.12: вкладка «Писателям» — та же пересборка app2
-            wr = app2._tabs["Писателям"]
             check("«Запустить АНТИРЕШИМОСТЬ» переведена",
                   any(t == "Run ANTIRESONANCE" for t in texts), "")
             check("«Найти штампы» переведена",

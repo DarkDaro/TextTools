@@ -19,7 +19,6 @@ meta_check — проверка метафайлов проекта (коман�
 
 Код выхода: 0 — всё сходится, 1 — есть провалы.
 """
-import json
 import os
 import re
 import subprocess

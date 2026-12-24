@@ -12,7 +12,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE))
 
-from core.pomodoro import (DEFAULTS, EV_PAUSE, EV_RESUME, EV_START, LONG,
+from core.pomodoro import (DEFAULTS, EV_START, LONG,
                            SHORT, WORK, PomodoroEngine,
                            clamp_min, clamp_rounds, ensure_day, fmt_mmss)
 

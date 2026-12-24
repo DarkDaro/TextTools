@@ -122,7 +122,6 @@ def fake_log(msg, tag=None):
 app.log_line = fake_log
 
 import gui_config as gcfg
-import tkinter as tk
 
 CONFIG_FILE = gcfg.CONFIG_FILE
 CONFIG_BYTES = CONFIG_FILE.read_bytes() if CONFIG_FILE.exists() else None

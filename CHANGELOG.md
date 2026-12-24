@@ -1,5 +1,18 @@
 # Список изменений
 
+## 24.12.2026: ruff чист по проекту и в CI
+
+- **`ruff.toml`**: `external/` (сторонние скрипты) и сборочные папки
+  вынесены из проверки; `archive/` больше не требует раздельных
+  per-file-ignores.
+- Убраны мёртвые импорты и неиспользуемые переменные в `textools.py`,
+  `tools/meta_check.py`, `tools/probe_click.py`, `test_edit_menu.py`,
+  `test_gui.py`, `test_pomodoro_gui.py`, `test/test_pomodoro.py`,
+  `test/test_doctor_gui.py` — `python -m ruff check .` чистый.
+- **CI**: шаг `ruff check .` в Linux-job; **pytest**:
+  `test_ruff_project_is_clean` (если ruff установлен) — регресс
+  pyflakes-ошибок ловится до пуша.
+
 ## 24.12.2026: витрина в приёмке, шум закрытых окон, ключ HelpBox
 
 - **`acceptance_click`/`probe_click`**: перехват витрины теперь вешается

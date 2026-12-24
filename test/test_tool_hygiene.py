@@ -50,6 +50,17 @@ def test_audit_loops_catches_unbounded_loops_and_passes_repo():
     assert r.returncode == 0, r.stdout + r.stderr
 
 
+def test_ruff_project_is_clean():
+    """pyflakes-гигиена проекта (ruff, если установлен — requirements-dev)."""
+    import importlib.util
+    if importlib.util.find_spec("ruff") is None:
+        return
+    r = subprocess.run([PY, "-m", "ruff", "check", "."], cwd=ROOT,
+                       capture_output=True, text=True, encoding="utf-8",
+                       errors="replace", timeout=120)
+    assert r.returncode == 0, r.stdout + r.stderr
+
+
 def test_gui_gate_list_and_only_selection():
     r = subprocess.run([PY, "tools/gui_gate.py", "--list"], cwd=ROOT,
                        capture_output=True, text=True, encoding="utf-8",

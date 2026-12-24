@@ -6,7 +6,6 @@
 Запуск: DISPLAY=:77 python test_edit_menu.py (нужен дисплей).
 """
 import importlib.util
-import os
 import sys
 import time
 from importlib.machinery import SourceFileLoader
@@ -168,7 +167,7 @@ def main():
 
         print("[4] история ▾ и «…» не сломались")
         vault = app._tabs["Хранилище"]
-        field = vault_tab = vault.f_vault
+        field = vault.f_vault
         field._remember("C:/tmp/menu_test")
         check("история путей пишется",
               field._history_list()[0] == "C:/tmp/menu_test",
