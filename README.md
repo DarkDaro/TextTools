@@ -358,7 +358,7 @@ python -m pytest test/ -q             # 419 тестов: движки, CLI, doc
 python textools.py meta-check         # согласованность README/MANUAL/карты CLI↔GUI с кодом
 python textools.py doctor             # целостность репо, словарей, конфига, GUI-wiring
 python textools.py smoke              # смоук всех CLI-подкоманд на полигоне (29 read-only + 10 write)
-python tools/gui_gate.py              # весь гейт GUI одним прогоном: статика + pytest + живые сценарии + клик-приёмка (19 шагов, с таймингами)
+python tools/gui_gate.py              # весь гейт GUI одним прогоном: статика + pytest + живые сценарии + клик-приёмка (20 шагов, с таймингами)
 python tools/gui_gate.py --list       # показать шаги гейта без запуска
 python tools/gui_gate.py --only pytest  # выборочный прогон по подстроке имени шага
 ```

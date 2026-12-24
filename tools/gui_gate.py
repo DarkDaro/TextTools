@@ -59,6 +59,7 @@ SCENARIOS = [
         "test_pomodoro_gui.py", "test_settings.py",
         "test_stale_guard.py", "test_script_presets.py",
         "test_launch_alias.py", "test_review_dialog.py",
+        "test_gui_widgets.py",
     )
 ]
 ACCEPTANCE = [

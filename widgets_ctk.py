@@ -782,7 +782,11 @@ class HelpBox(ctk.CTkFrame):
                 pass
 
     def _toggle(self, _e=None):
-        open_now = str(self._body.cget("text")) and self._body.winfo_ismapped()
+        # 24.12: состояние — по менеджеру размещения, а не по ismapped():
+        # при прокрутке/обрезке край блока не mapped, и клик «раскрывал»
+        # уже раскрытый блок вместо сворачивания
+        open_now = bool(str(self._body.cget("text"))
+                        and self._body.winfo_manager())
         if open_now:
             self._body.pack_forget()
             self._arrow.configure(text="▸")

@@ -543,7 +543,7 @@ Verification loops, in increasing order of depth:
 python textools.py meta-check         # README/MANUAL/CLI↔GUI map consistency against the code
 python textools.py doctor             # repo, dictionaries, config, GUI wiring integrity
 python textools.py smoke              # smoke run of every CLI subcommand on the playground (29 read-only + 10 write)
-python tools/gui_gate.py              # the whole GUI gate in one run: static checks + pytest + live scenarios + click acceptance (19 steps, with timings)
+python tools/gui_gate.py              # the whole GUI gate in one run: static checks + pytest + live scenarios + click acceptance (20 steps, with timings)
 python tools/gui_gate.py --list       # print gate steps without running
 python tools/gui_gate.py --only pytest  # run only steps whose name matches a substring
 ```
